@@ -67,3 +67,29 @@ def film_drag(A, V_plate, layers, mu=None):
         rep.step("Film", "F_i = μ A (V − V_w)/h", f"h = {fmt(si(h))}", f"F_i = {fmt(f)} N")
     rep.results = {"F": F}
     return Result(F=F, report=rep)
+
+
+def slipper_bearing(h_of_x, L, V, mu, P0=0.0, N=2000):
+    """2-D slider (slipper-pad) bearing: steady Reynolds equation d/dx(h³ dP/dx) = 6 μ V dh/dx,
+    P(0) = P(L) = P0, solved by second-order finite volumes for any gap shape h(x).
+    Returns pressure distribution, peak pressure and load per unit width."""
+    import numpy as np
+    L, V, mu, P0 = si(L), si(V), si(mu), si(P0)
+    xs = np.linspace(0, L, N + 1)
+    dx = L / N
+    h = np.array([si(h_of_x(xx)) for xx in xs])
+    hf = 0.5 * (h[:-1] + h[1:])                      # face values
+    A = np.zeros((N + 1, N + 1)); b = np.zeros(N + 1)
+    A[0, 0] = A[N, N] = 1.0; b[0] = b[N] = P0
+    for i in range(1, N):
+        kw, ke = hf[i - 1] ** 3, hf[i] ** 3
+        A[i, i - 1], A[i, i], A[i, i + 1] = kw, -(kw + ke), ke
+        b[i] = 6 * mu * V * (hf[i] - hf[i - 1]) * dx
+    P = np.linalg.solve(A, b)
+    load = float(np.trapezoid(P - P0, xs))
+    rep = Report(problem="Slipper-pad bearing (Reynolds lubrication equation)")
+    rep.step("Reynolds equation", "d/dx(h³ dP/dx) = 6μV dh/dx, P(0) = P(L) = P0", f"N = {N} cells",
+             f"P_max − P0 = {fmt(float(P.max() - P0))} Pa")
+    rep.step("Load per unit width", "W/b = ∫(P − P0) dx", "", f"{fmt(load)} N/m")
+    rep.results = {"Pmax": float(P.max()), "load_per_width": load}
+    return Result(x=xs, P=P, Pmax=float(P.max()), load=load, report=rep)

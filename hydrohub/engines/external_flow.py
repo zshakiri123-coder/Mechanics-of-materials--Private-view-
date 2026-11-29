@@ -123,3 +123,38 @@ def drag_lift(V, A, rho=1.2, CD=None, CL=None):
 
 def lift_required_speed(W, A, CL, rho=1.2):
     return math.sqrt(2 * si(W) / (si(rho) * CL * si(A)))
+
+
+def integral_bl(profile="eta", laminar=True, cf_coeff=None, cf_exp=None):
+    """Kármán momentum-integral analysis for an assumed profile u/U = f(η), η = y/δ (0 ≤ η ≤ 1).
+
+    Laminar: τw = μU f'(0)/δ  ⇒  δ/x = sqrt(2 f'(0) / (θ/δ)) / sqrt(Re_x).
+    Turbulent (cf_coeff, cf_exp given, C_f,x = a Re_x^b):  (θ/δ) dδ/dx = a/2 Re_x^b
+                                                             ⇒ δ/x = a/(2(θ/δ)(1+b)) Re_x^b.
+    Returns δ*/δ, θ/δ, H and the δ/x coefficient (and exponent)."""
+    import sympy as sp
+    eta = sp.Symbol("eta", positive=True)
+    f = sp.nsimplify(sp.sympify(profile, locals={"eta": eta, "pi": sp.pi}), rational=True)
+    ds = sp.integrate(sp.expand(1 - f), (eta, 0, 1))
+    th = sp.integrate(sp.expand(f - f * f), (eta, 0, 1))
+    H = sp.simplify(ds / th)
+    rep = Report(problem="Kármán integral boundary-layer analysis")
+    rep.step("Displacement & momentum thickness", "δ*/δ = ∫(1−f)dη ; θ/δ = ∫f(1−f)dη", f"f = {f}",
+             f"δ*/δ = {fmt(float(ds))}, θ/δ = {fmt(float(th))}, H = {fmt(float(H))}")
+    out = Result(ds=float(ds), th=float(th), H=float(H), report=rep)
+    if laminar and cf_coeff is None:
+        fp0 = sp.limit(sp.diff(f, eta), eta, 0, "+")
+        if not fp0.is_finite:
+            rep.warnings.append("f'(0) is infinite: wall shear undefined, δ/x not available for this profile")
+            rep.results = {k: v for k, v in out.items() if isinstance(v, float)}
+            return out
+        C = float(sp.sqrt(2 * fp0 / th))
+        out["delta_coeff"], out["delta_exp"] = C, -0.5
+        rep.step("Momentum integral (laminar)", "dθ/dx = τw/(ρU²) = ν f'(0)/(Uδ)", f"f'(0) = {fp0}", f"δ/x = {fmt(C)}/√Re_x")
+    else:
+        a, b = float(cf_coeff), float(cf_exp)
+        C = a / (2 * float(th) * (1 + b))
+        out["delta_coeff"], out["delta_exp"] = C, b
+        rep.step("Momentum integral (turbulent)", "dθ/dx = C_f,x/2", f"C_f,x = {a} Re_x^{b}", f"δ/x = {fmt(C)} Re_x^{b}")
+    rep.results = {k: v for k, v in out.items() if isinstance(v, float)}
+    return out
