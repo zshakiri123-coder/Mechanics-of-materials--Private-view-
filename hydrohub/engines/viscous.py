@@ -1,0 +1,69 @@
+"""VDE — Viscous Devices Engine (Chapter 2 extension, added for book problems 2-45..2-51).
+
+Rheology: Newtonian τ = μγ̇, Bingham τ = τy + μγ̇, Herschel–Bulkley τ = τy + K γ̇^m,
+power-law τ = K γ̇^m.  Linear velocity profile across thin gaps (γ̇ = ΔV/h).
+
+* disk_torque      : parallel-disk clutch / damper, N driving disks (2N wetted faces) or any face count,
+                     relative angular speed; numerical quadrature of ∫ τ(ωr/h) 2π r² dr.
+* cylinder_torque  : concentric-cylinder viscometer / journal (thin gap), solves torque or viscosity.
+* film_drag        : plate dragged through one or more oil films (layered Couette), force per layer.
+"""
+from __future__ import annotations
+import math
+from scipy import integrate, optimize
+
+from ..core.units import si
+from ..core.report import Report, Result, fmt
+
+
+def tau_model(model="newtonian", mu=None, tau_y=0.0, K=None, m=1.0):
+    mu = si(mu) if mu is not None else None
+    tau_y = si(tau_y); K = si(K) if K is not None else None
+    if model == "newtonian":
+        return lambda g: mu * g
+    if model == "bingham":
+        return lambda g: tau_y + mu * g
+    if model in ("herschel_bulkley", "hb"):
+        return lambda g: tau_y + K * g ** m
+    if model == "power_law":
+        return lambda g: K * g ** m
+    raise ValueError(model)
+
+
+def disk_torque(R1, R2, h, omega, faces=2, model="newtonian", mu=None, tau_y=0.0, K=None, m=1.0):
+    R1, R2, h, w = si(R1), si(R2), si(h), si(omega)
+    tau = tau_model(model, mu, tau_y, K, m)
+    T1, err = integrate.quad(lambda r: tau(w * r / h) * 2 * math.pi * r * r, R1, R2, limit=200, epsabs=1e-12)
+    T = faces * T1
+    rep = Report(problem=f"Viscous disk torque ({model})")
+    rep.step("Shear rate", "γ̇ = ω r / h (linear profile in gap)", f"ω = {fmt(w)} rad/s, h = {fmt(h)} m", "")
+    rep.step("Torque per wetted face", "T₁ = ∫ τ(γ̇) 2π r² dr, R1→R2", f"quad err {err:.1e}", f"T₁ = {fmt(T1)} N·m")
+    rep.step("Total", "T = n_faces · T₁", f"{faces}·{fmt(T1)}", f"T = {fmt(T)} N·m")
+    rep.results = {"T": T, "T_face": T1, "P": T * w}
+    return Result(T=T, T_face=T1, P=T * w, report=rep)
+
+
+def cylinder_torque(R, L, gap, omega, mu=None, T=None):
+    """Thin-gap concentric cylinders: T = 2π R³ ω L μ / gap. Give mu -> T or T -> mu."""
+    R, L, gap, w = si(R), si(L), si(gap), si(omega)
+    k = 2 * math.pi * R ** 3 * w * L / gap
+    rep = Report(problem="Concentric-cylinder viscometer")
+    if mu is not None:
+        T = k * si(mu); rep.step("Torque", "T = 2πR³ωLμ/ℓ", "", f"T = {fmt(T)} N·m")
+    else:
+        mu = si(T) / k; T = si(T); rep.step("Viscosity", "μ = Tℓ/(2πR³ωL)", "", f"μ = {fmt(mu)} Pa·s")
+    rep.results = {"T": T, "mu": float(si(mu))}
+    return Result(T=T, mu=float(si(mu)), report=rep)
+
+
+def film_drag(A, V_plate, layers, mu=None):
+    """layers: list of (h, V_wall, mu_layer) for each film touching the plate; force = Σ μ A |V−Vw|/h."""
+    A, V = si(A), si(V_plate)
+    F = 0.0
+    rep = Report(problem="Plate dragged through oil films")
+    for h, Vw, mul in layers:
+        f = si(mul if mul is not None else mu) * A * (V - si(Vw)) / si(h)
+        F += f
+        rep.step("Film", "F_i = μ A (V − V_w)/h", f"h = {fmt(si(h))}", f"F_i = {fmt(f)} N")
+    rep.results = {"F": F}
+    return Result(F=F, report=rep)

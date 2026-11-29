@@ -14,6 +14,17 @@ def evaluate(case):
         return {"id": case.id, "status": "FAIL", "details": f"exception: {e!r}",
                 "trace": traceback.format_exc(limit=3)}
     rows, ok = [], True
+    if case.ref is not None:
+        try:
+            refv = case.ref()
+        except Exception as e:  # noqa
+            return {"id": case.id, "status": "FAIL", "details": f"reference calc exception: {e!r}", "got": got}
+        for k, rv in refv.items():
+            v = got.get(k)
+            err = (abs(v - rv) / abs(rv) if rv != 0 else abs(v)) if v is not None else float("inf")
+            good = err <= case.tol
+            ok &= good
+            rows.append((k, v, rv, err, good, "independent"))
     for k, exp in case.expect.items():
         v = got.get(k)
         if isinstance(exp, str):
@@ -23,8 +34,8 @@ def evaluate(case):
             err = (abs(v - exp) / abs(exp) if exp != 0 else abs(v)) if v is not None else float("inf")
             good = err <= case.tol
         ok &= good
-        rows.append((k, v, exp, err, good))
-    return {"id": case.id, "status": "PASS" if ok else "FAIL", "rows": rows, "time": time.time() - t0}
+        rows.append((k, v, exp, err, good, "book"))
+    return {"id": case.id, "status": "PASS" if ok else "FAIL", "rows": rows, "time": time.time() - t0, "got": got}
 
 
 def main(filter_ch=None):
@@ -40,7 +51,7 @@ def main(filter_ch=None):
         detail = ""
         if "rows" in r:
             detail = "; ".join(f"{k}={v:.5g} (book {e}, err {er*100:.2f}%)" if isinstance(v, (int, float))
-                               else f"{k}={v} (book {e})" for k, v, e, er, g in r["rows"])
+                               else f"{k}={v} (book {e})" for k, v, e, er, g, *src in r["rows"])
         else:
             detail = r.get("details", "")
         print(f"[{mark:5}] {c.id:12} ch{c.chapter:<3} {c.family[:38]:38} {detail}")

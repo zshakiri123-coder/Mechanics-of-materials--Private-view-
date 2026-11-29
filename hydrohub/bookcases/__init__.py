@@ -23,12 +23,29 @@ class Case:
     expect: dict = field(default_factory=dict)   # name -> book value
     tol: float = 0.02    # relative tolerance
     note: str = ""
-    status: str = "TEST"  # TEST | RFI | DERIVATION
+    status: str = "TEST"  # TEST | RFI | CONCEPTUAL | PARAMETRIC
+    ref: Optional[Callable] = None   # independent hand calculation (no engine), used when no book answer
 
 
 def all_cases():
-    from . import ch02_03, ch05_06, ch07_08, ch04_09_10_11, ch12, ch13_14
-    out = []
-    for m in (ch02_03, ch05_06, ch07_08, ch04_09_10_11, ch12, ch13_14):
-        out.extend(m.CASES)
+    import importlib, pkgutil, os
+    out, seen = [], set()
+    pkg = os.path.dirname(__file__)
+    for info in sorted(pkgutil.iter_modules([pkg]), key=lambda i: i.name):
+        if not info.name.startswith(("ch", "pr")):
+            continue
+        m = importlib.import_module(f"{__name__}.{info.name}")
+        for c in getattr(m, "CASES", []):
+            if c.id not in seen:
+                seen.add(c.id); out.append(c)
     return out
+
+
+def P(pid, family, engine, run=None, expect=None, ref=None, tol=0.02, note="", status="TEST", kind="problem"):
+    """Compact constructor for end-of-chapter problems: P("3-45", ...)."""
+    ch = int(pid.split("-")[0])
+    return Case(f"Prob {pid}", ch, kind, family, engine, run, expect or {}, tol, note, status, ref)
+
+
+def RFI(pid, family, reason, engine="—"):
+    return P(pid, family, engine, status="RFI", note=reason)

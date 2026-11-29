@@ -135,3 +135,23 @@ def fluid(name: str, T=20.0):
         return air(T)
     rho, mu = LIQUIDS[n]
     return {"rho": rho, "mu": mu, "nu": mu / rho}
+
+
+def water_T_from_Psat(Psat):
+    """Saturation temperature (°C) for a given vapour pressure (inverse of Table A-3, linear interp.)."""
+    P = si(Psat) / 1e3
+    keys = sorted(WATER)
+    ps = [WATER[k][0] for k in keys]
+    if not ps[0] <= P <= ps[-1]:
+        raise ValueError("Psat outside 0.01–100 °C table range")
+    for (t0, p0), (t1, p1) in zip(zip(keys, ps), zip(keys[1:], ps[1:])):
+        if p0 <= P <= p1:
+            return t0 + (P - p0) * (t1 - t0) / (p1 - p0)
+
+
+SURFACE_TENSION = {  # N/m at 20 °C (Table 2-4)
+    "water": 0.073, "mercury": 0.440, "kerosene": 0.028, "soap_solution": 0.025, "ethyl_alcohol": 0.023,
+    "glycerin": 0.063, "sae30_oil": 0.035, "blood": 0.058,
+}
+BETA_WATER = {15: 0.151e-3, 20: 0.207e-3, 25: 0.257e-3, 30: 0.303e-3, 40: 0.385e-3, 50: 0.457e-3,
+              60: 0.523e-3, 70: 0.585e-3, 80: 0.643e-3, 90: 0.698e-3, 100: 0.752e-3}  # 1/K (Table A-3)

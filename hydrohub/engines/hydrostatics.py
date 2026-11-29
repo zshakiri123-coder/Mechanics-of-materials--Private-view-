@@ -133,6 +133,8 @@ def plane_surface(poly=None, shape=None, dims=None, theta="90 deg", s_top=0.0, P
         s_int = dep / math.sin(th) - s_top
         if smin < s_int < smax:
             edges.append(s_int)
+    if smin < -s_top < smax:            # waterline crosses the plate (partially submerged)
+        edges.append(-s_top)
     edges = sorted(set(edges))
     F = Ms = Mx = 0.0
     xg, wg = np.polynomial.legendre.leggauss(8)
@@ -143,7 +145,8 @@ def plane_surface(poly=None, shape=None, dims=None, theta="90 deg", s_top=0.0, P
             for xi, wi in zip(xg, wg):
                 s = (lo + hi) / 2 + (hi - lo) / 2 * xi
                 w, mx = _width_at(poly, s)
-                p = P0 + Pz((s + s_top) * math.sin(th))
+                dep = (s + s_top) * math.sin(th)
+                p = P0 + (Pz(dep) if dep > 0 else 0.0)   # dry part above the free surface: gauge P0 only
                 dF = p * w * wi * (hi - lo) / 2
                 F += dF; Ms += dF * s; Mx += p * mx * wi * (hi - lo) / 2
     sp_ = Ms / F if F else float("nan")
@@ -160,7 +163,7 @@ def plane_surface(poly=None, shape=None, dims=None, theta="90 deg", s_top=0.0, P
     res = Result(F=F, A=A, s_c=sc, x_c=xc, s_p=sp_, x_p=xp, y_p=s_top + sp_,
                  depth_p=(s_top + sp_) * math.sin(th), h_c=hc, P_c=P0 + Pz(hc), report=rep)
     # independent analytic check (single fluid): F = P_C A ; y_P = y_C + I/(y_C A) (+P0 term)
-    if len(layers) == 1:
+    if len(layers) == 1 and s_top >= 0:
         yc = s_top + sc
         Fa = (P0 + rho1 * g * hc) * A
         Ixx_c = Ixx_o - A * sc * sc
