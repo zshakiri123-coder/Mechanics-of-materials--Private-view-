@@ -71,7 +71,7 @@ svg.draw{width:100%;height:auto;max-width:100%;background:var(--water-soft);bord
 svg.draw text{fill:var(--ink);font:12px var(--f-mono)}
 .st{font:600 11px var(--f-mono);padding:3px 8px;border-radius:6px;white-space:nowrap;letter-spacing:.02em}
 .st.PASS{background:var(--ok-soft);color:var(--ok)}.st.FAIL{background:var(--bad-soft);color:var(--bad)}
-.st.RFI{background:var(--warn-soft);color:var(--warn)}.st.PENDING{background:var(--pend-soft);color:var(--pend)}
+.st.RFI{background:var(--warn-soft);color:var(--warn)}.st.BOOKERR{background:var(--warn-soft);color:#c46a2b}.st.PENDING{background:var(--pend-soft);color:var(--pend)}
 .st.CONCEPTUAL,.st.DESIGN{background:var(--grey-soft);color:var(--mute)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .kpi{border-radius:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line)}
@@ -184,7 +184,7 @@ svg.draw text{fill:var(--ink);font:12px var(--f-mono)}
         <tr><td>Akış alanı</td><td>Hız alanından ivme, çevrinti, şekil değiştirme, akım fonksiyonu, basınç alanı (sembolik).</td></tr>
         <tr><td>Diğer</td><td>Boyut analizi, dış akış, viskoz cihazlar, tank boşaltma, su darbesi, hidroloji, basit HAD.</td></tr>
       </tbody></table></div>
-    <p class="hint">Durumlar: UYUMLU (tolerans içinde), UYUMSUZ (fark açıklamasıyla listelenir, gizlenmez), VERİ EKSİK (veri yalnızca okunamayan şekilde/tabloda), SIRADA (henüz motora girilmedi), KAVRAMSAL ve TASARIM/DENEME (sayısal cevabı yok).</p>
+    <p class="hint">Durumlar: UYUMLU (tolerans içinde), UYUMSUZ (fark açıklamasıyla listelenir, gizlenmez), KİTAP FARKI (motorun bağımsız kontrolleri doğru, kitabın basılı cevabı verilerle tutarsız; açıklaması satırda), VERİ EKSİK (veri yalnızca okunamayan şekilde/tabloda), SIRADA (henüz motora girilmedi), KAVRAMSAL ve TASARIM/DENEME (sayısal cevabı yok).</p>
   </div>
 </section>
 
@@ -314,15 +314,15 @@ function draw(r){const d=r.drawing||{};const W=640,H=300;
  return `<svg class="draw" viewBox="0 0 ${W} ${26*ks.length+12}" role="img" aria-label="Sonuçlar">${ks.map(([k,v],i)=>`<rect x="150" y="${8+26*i}" height="17" width="${Math.max(2,460*Math.abs(v)/mx)}" fill="var(--accent)" opacity=".75"/><text x="8" y="${21+26*i}">${esc(k)}</text><text x="${156+Math.max(2,460*Math.abs(v)/mx)}" y="${21+26*i}">${fmt(v)}</text>`).join("")}</svg>`}
 
 // ------------------------------------------------------------------ verification data
-const STC={PASS:"var(--ok)",FAIL:"var(--bad)",RFI:"var(--warn)",PENDING:"var(--pend)",CONCEPTUAL:"var(--mute)",DESIGN:"var(--line)"};
-const STN={PASS:"UYUMLU",FAIL:"UYUMSUZ",RFI:"VERİ EKSİK",PENDING:"SIRADA",CONCEPTUAL:"KAVRAMSAL",DESIGN:"TASARIM/DENEME"};
+const STC={PASS:"var(--ok)",FAIL:"var(--bad)",BOOKERR:"#c46a2b",RFI:"var(--warn)",PENDING:"var(--pend)",CONCEPTUAL:"var(--mute)",DESIGN:"var(--line)"};
+const STN={PASS:"UYUMLU",FAIL:"UYUMSUZ",BOOKERR:"KİTAP FARKI",RFI:"VERİ EKSİK",PENDING:"SIRADA",CONCEPTUAL:"KAVRAMSAL",DESIGN:"TASARIM/DENEME"};
 let DATA=null,shown=60;
 async function loadData(){try{DATA=await (await fetch("results.json")).json()}catch(e){$("#kpis").innerHTML=`<div class="warnbox">Sonuç verisi okunamadı.</div>`;return}
  const s=DATA.meta.status;const tot=DATA.meta.total;
- $("#kpis").innerHTML=[["Toplam soru",tot],["UYUMLU",s.PASS||0],["UYUMSUZ",s.FAIL||0],["VERİ EKSİK",s.RFI||0],["SIRADA",s.PENDING||0],["KAVRAMSAL",(s.CONCEPTUAL||0)+(s.DESIGN||0)]].map(([k,v])=>`<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join("");
+ $("#kpis").innerHTML=[["Toplam soru",tot],["UYUMLU",s.PASS||0],["UYUMSUZ",s.FAIL||0],["KİTAP FARKI",s.BOOKERR||0],["VERİ EKSİK",s.RFI||0],["SIRADA",s.PENDING||0],["KAVRAMSAL",(s.CONCEPTUAL||0)+(s.DESIGN||0)]].map(([k,v])=>`<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join("");
  $("#legend").innerHTML=Object.keys(STN).map(k=>`<span><i style="background:${STC[k]}"></i>${STN[k]}</span>`).join("");
  $("#chTable").innerHTML=`<thead><tr><th>Bölüm</th><th>Başlık</th><th class="num">Soru</th><th class="num">Uyumlu</th><th class="num">Uyumsuz</th><th>Dağılım</th></tr></thead><tbody>`+DATA.summary.map(c=>{const n=c.examples+c.problems;
-  return `<tr><td class="num">${c.ch}</td><td>${esc(c.title)}</td><td class="num">${n}</td><td class="num">${c.PASS}</td><td class="num">${c.FAIL}</td><td><div class="stack">${["PASS","FAIL","RFI","PENDING","CONCEPTUAL","DESIGN"].map(k=>c[k]?`<i style="width:${100*c[k]/n}%;background:${STC[k]}" title="${STN[k]} ${c[k]}"></i>`:"").join("")}</div></td></tr>`}).join("")+`</tbody>`;
+  return `<tr><td class="num">${c.ch}</td><td>${esc(c.title)}</td><td class="num">${n}</td><td class="num">${c.PASS}</td><td class="num">${c.FAIL}</td><td><div class="stack">${["PASS","FAIL","BOOKERR","RFI","PENDING","CONCEPTUAL","DESIGN"].map(k=>c[k]?`<i style="width:${100*c[k]/n}%;background:${STC[k]}" title="${STN[k]} ${c[k]}"></i>`:"").join("")}</div></td></tr>`}).join("")+`</tbody>`;
  const fch=$("#fCh");fch.add(new Option("Hepsi",""));DATA.summary.forEach(c=>fch.add(new Option(c.ch+" · "+c.title,c.ch)));
  const fst=$("#fSt");fst.add(new Option("Hepsi",""));Object.keys(STN).forEach(k=>fst.add(new Option(STN[k],k)));fst.value="";
  for(const id of ["fCh","fSt","fKind","fQ"])$("#"+id).addEventListener("input",()=>{shown=60;list()});
@@ -342,7 +342,7 @@ function list(){const rows=filtered();$("#count").textContent=`${rows.length} so
    const rows=(r.rows||[]).map(x=>`${x[0]} = ${fmt(x[1])} (${x[5]==="book"?"kitap":"bağımsız"} ${fmt(x[2])}, hata %${(x[3]*100).toFixed(2)})`).join(" · ");
    span.textContent=`Canlı sonuç: ${STN[r.status]||r.status} — ${rows} — ${((performance.now()-t0)/1000).toFixed(1)} s`}catch(e){span.textContent=e.message}finally{b.disabled=false}})}
 function inventory(){const S=DATA.summary;let tex=0,tpr=0,tans=0,tsolv=0,tnum=0;
- $("#invTable").innerHTML=`<thead><tr><th class="num">Bölüm</th><th>Başlık</th><th class="num">Çözümlü örnek</th><th class="num">Problem</th><th class="num">Cevap anahtarlı</th><th class="num">Kavramsal</th><th class="num">Çözüldü</th><th class="num">Kapsam</th></tr></thead><tbody>`+S.map(c=>{const num=c.examples+c.problems-c.CONCEPTUAL-c.DESIGN,sol=c.PASS+c.FAIL;
+ $("#invTable").innerHTML=`<thead><tr><th class="num">Bölüm</th><th>Başlık</th><th class="num">Çözümlü örnek</th><th class="num">Problem</th><th class="num">Cevap anahtarlı</th><th class="num">Kavramsal</th><th class="num">Çözüldü</th><th class="num">Kapsam</th></tr></thead><tbody>`+S.map(c=>{const num=c.examples+c.problems-c.CONCEPTUAL-c.DESIGN,sol=c.PASS+c.FAIL+c.BOOKERR;
   tex+=c.examples;tpr+=c.problems;tans+=c.answered;tsolv+=sol;tnum+=num;
   return `<tr><td class="num">${c.ch}</td><td>${esc(c.title)}</td><td class="num">${c.examples}</td><td class="num">${c.problems}</td><td class="num">${c.answered}</td><td class="num">${c.CONCEPTUAL}</td><td class="num">${sol}</td><td class="num">${num?Math.round(100*sol/num):0}%</td></tr>`}).join("")+
   `<tr><td></td><td><b>Toplam</b></td><td class="num"><b>${tex}</b></td><td class="num"><b>${tpr}</b></td><td class="num"><b>${tans}</b></td><td class="num"><b>${S.reduce((a,c)=>a+c.CONCEPTUAL,0)}</b></td><td class="num"><b>${tsolv}</b></td><td class="num"><b>${Math.round(100*tsolv/tnum)}%</b></td></tr></tbody>`;
