@@ -17,7 +17,8 @@ def _tornado():
     inner = ff.Field("0", "omega*r", "0", coords="cylindrical")
     outer = ff.Field("0", "omega*R**2/r", "0", coords="cylindrical")
     Pi, Po = inner.pressure_field(), outer.pressure_field()
-    jump = sp.simplify(sp.sympify(str(Pi)).subs(r, R) - sp.sympify(str(Po)).subs(r, R))
+    rs, Rs = sp.Symbol("r"), sp.Symbol("R")
+    jump = sp.sympify(str(Pi)).subs(rs, Rs) - sp.sympify(str(Po)).subs(rs, Rs)
     return {"vort_in": same(inner.vorticity()[2], 2 * w), "vort_out": same(outer.vorticity()[2], 0),
             "P_outer": same(Po, -rho * w ** 2 * R ** 4 / (2 * r ** 2)), "dP_at_R": same(jump, rho * w ** 2 * R ** 2)}
 
