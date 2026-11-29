@@ -159,7 +159,22 @@ def _ray_V(M1, q):
     return "increases" if r.V2 > r.V1 else "decreases"
 
 
+def _p12_138():
+    import sympy as sp
+    k, R, T, V, rho, dA_A, dV, dT0 = sp.symbols("k R T V rho dA_A dV dT0", positive=True)
+    cp = k * R / (k - 1); Pp = rho * R * T
+    dT = dT0 - V * dV / cp                      # energy
+    dP = -rho * V * dV                          # momentum (frictionless)
+    drho_rho = dP / Pp - dT / T                 # ideal gas
+    cont = sp.Eq(drho_rho + dA_A + dV / V, 0)   # continuity
+    sol = sp.solve(cont, dT0)[0] / T
+    Ma2 = V ** 2 / (k * R * T)
+    return {"ok": float(sp.simplify(sol - (dA_A + (1 - Ma2) * dV / V)) == 0)}
+
+
 CASES = [
+    P("12-138", "dT0/T = dA/A + (1 − Ma²) dV/V (symbolic derivation)", "SYM (continuity + momentum + energy + ideal gas)",
+      _p12_138, {"ok": 1.0}, note="heating or area change accelerates subsonic flow and decelerates supersonic flow"),
     Case("Ex 12-5", 12, "example", "converging nozzle: unchoked and choked mass flow", "CFE.converging_nozzle",
          lambda: {"m_a": _ex12_5(0.7e6), "m_b": _ex12_5(0.4e6)}, {"m_a": 6.77}, 0.005,
          ref=lambda: {"m_b": 50e-4 * 1.045e6 * math.sqrt(1.4 / (287 * 884)) * 1.2 ** -3}),
