@@ -1,0 +1,172 @@
+"""Run the whole verification corpus against the book inventory and export
+  * app/results.json  — for the in-app verification table
+  * dist/HydroHub_Kitap_Dogrulama.xlsx — the Excel workbook (also copied into the app)
+
+    python tools/export_results.py
+"""
+import json, os, sys, time
+from collections import Counter, defaultdict
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+sys.path.insert(0, ROOT)
+from hydrohub.bookcases import all_cases          # noqa: E402
+from hydrohub.bookcases.runner import evaluate    # noqa: E402
+
+TITLES = {1: "Giriş ve temel kavramlar", 2: "Akışkan özellikleri", 3: "Basınç ve akışkan statiği",
+          4: "Akışkan kinematiği", 5: "Kütle, Bernoulli ve enerji", 6: "Momentum analizi",
+          7: "Boyut analizi ve modelleme", 8: "Borularda akış", 9: "Diferansiyel analiz",
+          10: "Navier–Stokes yaklaşık çözümleri", 11: "Cisimler üzerinde akış: sürükleme ve kaldırma",
+          12: "Sıkıştırılabilir akış", 13: "Açık kanal akışı", 14: "Turbomakineler", 15: "HAD (CFD)"}
+TYPE_TR = {"numerical": "sayısal", "conceptual": "kavramsal", "parametric/computer": "parametrik/bilgisayar",
+           "derivation": "türetme", "design/essay": "tasarım/deneme", "example": "çözümlü örnek"}
+STATUS_TR = {"PASS": "UYUMLU", "FAIL": "UYUMSUZ", "RFI": "VERİ EKSİK (şekil/tablo)", "PENDING": "SIRADA",
+             "CONCEPTUAL": "KAVRAMSAL (sayısal cevap yok)", "DESIGN": "TASARIM/DENEME (açık uçlu)"}
+
+
+def num(v):
+    try:
+        f = float(v)
+        return f if f == f and abs(f) != float("inf") else None
+    except Exception:
+        return None
+
+
+def main():
+    t0 = time.time()
+    inv = json.load(open(os.path.join(ROOT, "data", "book_inventory.json")))
+    cases = {c.id: c for c in all_cases()}
+    rows = []
+    seen = set()
+
+    def add(item_id, ch, kind, typ, text, answer):
+        c = cases.get(item_id)
+        rec = {"id": item_id, "ch": ch, "kind": kind, "type": typ, "text": (text or "")[:420], "answer": answer or ""}
+        if c is None:
+            if typ == "conceptual":
+                st = "CONCEPTUAL"
+            elif typ == "design/essay":
+                st = "DESIGN"
+            else:
+                st = "PENDING"
+            rec.update(status=st, family="", engine="", vals=[], note="")
+        else:
+            seen.add(item_id)
+            r = evaluate(c)
+            st = r["status"]
+            vals = []
+            for row in r.get("rows", []):
+                k, v, e, err, good, *src = row
+                src = src[0] if src else "book"
+                vals.append({"q": k, "engine": num(v) if num(v) is not None else (str(v) if v is not None else None),
+                             "ref": num(e) if num(e) is not None else (str(e) if e is not None else None), "src": src,
+                             "err": None if err is None or err != err or err == float("inf") else round(err * 100, 4),
+                             "ok": bool(good)})
+            rec.update(status=st, family=c.family, engine=c.engine, vals=vals, note=c.note)
+            if st == "FAIL" and not vals:
+                rec["note"] = (rec["note"] + " " + r.get("details", "")).strip()
+        rows.append(rec)
+
+    for e in inv["examples"]:
+        add(e["id"], e["chapter"], "örnek", "example", e.get("text", ""), "")
+    for p in inv["problems"]:
+        add(f"Prob {p['id']}", p["chapter"], "problem", p["type"], p.get("text", ""), p.get("answer", ""))
+    for cid, c in cases.items():            # cases not matched to an inventory id (e.g. renumbered)
+        if cid not in seen and cid not in {r["id"] for r in rows}:
+            add(cid, c.chapter, "örnek" if c.kind == "example" else "problem", "numerical", "", "")
+
+    # ---------------- summary
+    summ = []
+    for ch in range(1, 16):
+        rr = [r for r in rows if r["ch"] == ch]
+        cnt = Counter(r["status"] for r in rr)
+        summ.append({"ch": ch, "title": TITLES[ch], "examples": sum(r["kind"] == "örnek" for r in rr),
+                     "problems": sum(r["kind"] == "problem" for r in rr),
+                     "answered": sum(bool(r["answer"]) for r in rr),
+                     **{k: cnt.get(k, 0) for k in ("PASS", "FAIL", "RFI", "PENDING", "CONCEPTUAL", "DESIGN")}})
+    tot = Counter(r["status"] for r in rows)
+    meta = {"generated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "total": len(rows),
+            "status": dict(tot), "book": "Çengel & Cimbala, Fluid Mechanics: Fundamentals and Applications "
+                                          "(kullanıcının PDF'i; metin 1. baskı içeriği)",
+            "status_tr": STATUS_TR, "type_tr": TYPE_TR}
+    os.makedirs(os.path.join(ROOT, "app"), exist_ok=True)
+    json.dump({"meta": meta, "summary": summ, "rows": rows}, open(os.path.join(ROOT, "app", "results.json"), "w"),
+              ensure_ascii=False, separators=(",", ":"))
+    write_xlsx(rows, summ, meta)
+    print(f"{len(rows)} items, {dict(tot)} in {time.time() - t0:.0f}s")
+
+
+def write_xlsx(rows, summ, meta):
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment
+    from openpyxl.utils import get_column_letter
+    wb = Workbook()
+    hdr = Font(bold=True, color="FFFFFF"); fill = PatternFill("solid", fgColor="1F4E78")
+    colors = {"PASS": "C6EFCE", "FAIL": "FFC7CE", "RFI": "FFEB9C", "PENDING": "DDEBF7", "CONCEPTUAL": "EDEDED",
+              "DESIGN": "EDEDED"}
+
+    def header(ws, cols, widths):
+        ws.append(cols)
+        for i, w in enumerate(widths, 1):
+            c = ws.cell(row=1, column=i); c.font = hdr; c.fill = fill
+            c.alignment = Alignment(wrap_text=True, vertical="center")
+            ws.column_dimensions[get_column_letter(i)].width = w
+        ws.freeze_panes = "A2"
+
+    ws = wb.active; ws.title = "Özet"
+    header(ws, ["Bölüm", "Başlık", "Çözümlü örnek", "Problem", "Cevap anahtarlı", "UYUMLU", "UYUMSUZ",
+                "VERİ EKSİK", "SIRADA", "KAVRAMSAL", "TASARIM/DENEME"], [8, 42, 12, 10, 12, 10, 10, 11, 10, 11, 14])
+    for s in summ:
+        ws.append([s["ch"], s["title"], s["examples"], s["problems"], s["answered"], s["PASS"], s["FAIL"], s["RFI"],
+                   s["PENDING"], s["CONCEPTUAL"], s["DESIGN"]])
+    n = len(summ) + 1
+    ws.append(["Σ", "Toplam"] + [f"=SUM({get_column_letter(c)}2:{get_column_letter(c)}{n})" for c in range(3, 12)])
+    for c in ws[n + 1]:
+        c.font = Font(bold=True)
+    ws.append([])
+    ws.append(["Kaynak", meta["book"]]); ws.append(["Üretim", meta["generated"]])
+    ws.append(["Durumlar", "; ".join(f"{k} = {v}" for k, v in STATUS_TR.items())])
+
+    ws2 = wb.create_sheet("Tüm Sorular")
+    header(ws2, ["Kimlik", "Bölüm", "Tür", "Soru tipi", "Durum", "Problem ailesi", "Motor", "Büyüklük",
+                 "Motor sonucu", "Karşılaştırılan değer", "Karşılaştırma kaynağı", "Hata %", "Kitap cevap anahtarı",
+                 "Not", "Soru metni (kısaltılmış)"],
+           [13, 7, 9, 18, 22, 34, 24, 12, 15, 15, 20, 9, 26, 40, 70])
+    for r in rows:
+        base = [r["id"], r["ch"], r["kind"], TYPE_TR.get(r["type"], r["type"]), STATUS_TR.get(r["status"], r["status"]),
+                r["family"], r["engine"]]
+        tail = [r["answer"], r["note"], r["text"][:300]]
+        vals = r["vals"] or [None]
+        for v in vals:
+            if v is None:
+                ws2.append(base + [None, None, None, None, None] + tail)
+            else:
+                ws2.append(base + [v["q"], v["engine"], v["ref"],
+                                   "kitap cevabı" if v["src"] == "book" else "bağımsız el hesabı", v["err"]] + tail)
+            ws2.cell(row=ws2.max_row, column=5).fill = PatternFill("solid", fgColor=colors.get(r["status"], "FFFFFF"))
+    ws2.auto_filter.ref = ws2.dimensions
+
+    ws3 = wb.create_sheet("Motorlar")
+    header(ws3, ["Motor", "Kapsam"], [34, 110])
+    for e in [("UEE — Evrensel denklem motoru", "Her denklem kümesi; ileri/ters çözüm; 60+ şablon; kullanıcı denklemi"),
+              ("HSE — Hidrostatik", "Her çokgen düzlem yüzey, kısmi ıslanma, tabakalı sıvı, eğrisel yüzey, manometre, yüzme"),
+              ("PNE — Boru şebekesi", "Seri/paralel/dallı/çevrimli, pompa, vana; Newton-GGA; kütle/enerji kapanışı"),
+              ("CVE — Kontrol hacmi momentumu", "3-B çok portlu doğrusal ve açısal momentum"),
+              ("OCE — Açık kanal", "Her kesit, normal/kritik derinlik, sıçrama, GVF, kapak, savak, eşik"),
+              ("TME — Turbomakine", "Eğriler, çalışma noktası, benzerlik, özgül hız, Euler, ölçekleme"),
+              ("CFE — Sıkıştırılabilir akış", "İzantropik, şoklar, Prandtl-Meyer, Rayleigh, Fanno, lüleler"),
+              ("FFE — Akış alanı (sembolik)", "İvme, çevrinti, kartezyen+silindirik şekil değiştirme, ψ, φ, NS basınç"),
+              ("DAE — Boyut analizi", "Buckingham Pi, benzerlik"),
+              ("EFE — Dış akış", "Düz levha, sınır tabakası, C_D(Re), çökelme hızı"),
+              ("VDE — Viskoz cihazlar (yeni)", "Newtonian/Bingham/Herschel-Bulkley disk, silindir, film"),
+              ("TKE — Tank boşaltma (yeni)", "Basınçlı/açık tank, kayıplı ODE çözümü"),
+              ("WHE — Su darbesi", "Karakteristikler yöntemi, denge bacası"),
+              ("HYE — Hidroloji", "Rasyonel, SCS-CN, birim hidrograf, Muskingum, seviye-havuz, Gumbel"),
+              ("CFDE — HAD", "FV kanal ağ çalışması, kapak sürümlü boşluk (Ghia)")]:
+        ws3.append(list(e))
+    out = os.path.join(ROOT, "dist", "HydroHub_Kitap_Dogrulama.xlsx")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    wb.save(out)
+
+
+if __name__ == "__main__":
+    main()

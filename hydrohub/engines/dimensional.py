@@ -14,19 +14,39 @@ import sympy as sp
 from ..core.units import parse_unit, si
 from ..core.report import Report, Result, fmt
 
-PRIM = ("M", "L", "t", "T")
+PRIM = ("M", "L", "t", "T", "I", "N", "J")   # mass, length, time, temperature, current, amount, luminous
 
 
-def dims(unit_or_tuple):
-    if isinstance(unit_or_tuple, (tuple, list)):
-        return tuple(unit_or_tuple) + (0,) * (4 - len(unit_or_tuple))
-    return parse_unit(unit_or_tuple)[1]
+def dims(x):
+    """Dimension vector (7 SI primaries) from a unit string, a tuple, or a dict like {"M":1,"L":2,"t":-2}."""
+    if isinstance(x, dict):
+        return tuple(sp.Rational(x.get(k, 0)) for k in PRIM)
+    if isinstance(x, (tuple, list)):
+        return tuple(sp.Rational(v) for v in x) + (0,) * (7 - len(x))
+    return tuple(sp.Rational(v) for v in parse_unit(x)[1]) + (0, 0, 0)
+
+
+def dmul(*terms):
+    """Dimensions of a product: dmul(("Pa",1), ("m3",1), ({"N":1},-1)) -> tuple."""
+    out = [sp.Rational(0)] * 7
+    for x, p in terms:
+        for i, v in enumerate(dims(x)):
+            out[i] += sp.Rational(p) * v
+    return tuple(out)
+
+
+def dimstr(d):
+    return " ".join(f"{k}^{v}" if v != 1 else k for k, v in zip(PRIM, d) if v != 0) or "1"
+
+
+def is_dimensionless(*terms):
+    return all(v == 0 for v in dmul(*terms))
 
 
 def buckingham_pi(variables: dict, repeating=None, dependent=None):
     """variables: {'dP': 'Pa', 'R': 'm', 'sigma': 'N/m'}; returns Pi groups."""
     names = list(variables)
-    D = sp.Matrix([[sp.Rational(dims(variables[n])[i]) for n in names] for i in range(4)])
+    D = sp.Matrix([[sp.Rational(dims(variables[n])[i]) for n in names] for i in range(7)])
     # remove all-zero rows
     D = sp.Matrix([list(D.row(i)) for i in range(D.rows) if any(D.row(i))])
     j = D.rank()
@@ -63,7 +83,7 @@ def buckingham_pi(variables: dict, repeating=None, dependent=None):
     for i, s in enumerate(txt, 1):
         rep.step(f"Π{i}", "", "", s)
     # verification: each group dimensionless
-    ok = all(all(sum(sp.Rational(dims(variables[v])[i]) * e for v, e in g.items()) == 0 for i in range(4))
+    ok = all(all(sum(sp.Rational(dims(variables[v])[i]) * e for v, e in g.items()) == 0 for i in range(7))
              for g in pis)
     rep.check("all Π groups dimensionless", ok)
     rep.results = {"k": k, "j": j}

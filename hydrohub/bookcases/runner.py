@@ -21,8 +21,12 @@ def evaluate(case):
             return {"id": case.id, "status": "FAIL", "details": f"reference calc exception: {e!r}", "got": got}
         for k, rv in refv.items():
             v = got.get(k)
-            err = (abs(v - rv) / abs(rv) if rv != 0 else abs(v)) if v is not None else float("inf")
-            good = err <= case.tol
+            if isinstance(rv, str):
+                good = str(v) == rv
+                err = 0.0 if good else 1.0
+            else:
+                err = (abs(v - rv) / abs(rv) if abs(rv) > 1e-9 else abs(v - rv)) if v is not None else float("inf")
+                good = err <= case.tol
             ok &= good
             rows.append((k, v, rv, err, good, "independent"))
     for k, exp in case.expect.items():
@@ -31,7 +35,7 @@ def evaluate(case):
             good = str(v) == exp
             err = 0.0 if good else 1.0
         else:
-            err = (abs(v - exp) / abs(exp) if exp != 0 else abs(v)) if v is not None else float("inf")
+            err = (abs(v - exp) / abs(exp) if abs(exp) > 1e-9 else abs(v - exp)) if v is not None else float("inf")
             good = err <= case.tol
         ok &= good
         rows.append((k, v, exp, err, good, "book"))

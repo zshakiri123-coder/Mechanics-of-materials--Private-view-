@@ -1,0 +1,366 @@
+<title>HydroHub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: phone-first single column; a sticky header with section tabs, then one working surface per section. */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#14202b; --mute:#5a6a74; --line:#d6dedc;
+  --accent:#0b6e79; --accent-ink:#ffffff; --water:#3f9fb0; --water-soft:#d7eef1;
+  --ok:#1d7a46; --ok-soft:#dcf1e4; --bad:#b3261e; --bad-soft:#fbe0de; --warn:#8a5a00; --warn-soft:#fbefd2;
+  --pend:#3c5a8a; --pend-soft:#e1e9f6; --grey-soft:#eceeed;
+  --f-display:"Archivo",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1519; --surface:#151f25; --ink:#e3ecee; --mute:#93a5ad; --line:#26343b;
+  --accent:#4cc3cf; --accent-ink:#06262a; --water:#3a8fa0; --water-soft:#163238;
+  --ok:#62d08f; --ok-soft:#163626; --bad:#ff8a80; --bad-soft:#3d1d1b; --warn:#f2c060; --warn-soft:#3a2e12;
+  --pend:#9db9ec; --pend-soft:#1c2a40; --grey-soft:#1f2a30; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1519; --surface:#151f25; --ink:#e3ecee; --mute:#93a5ad; --line:#26343b;
+  --accent:#4cc3cf; --accent-ink:#06262a; --water:#3a8fa0; --water-soft:#163238;
+  --ok:#62d08f; --ok-soft:#163626; --bad:#ff8a80; --bad-soft:#3d1d1b; --warn:#f2c060; --warn-soft:#3a2e12;
+  --pend:#9db9ec; --pend-soft:#1c2a40; --grey-soft:#1f2a30; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1080px;margin:0 auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;padding-block:10px;flex-wrap:wrap}
+.brand{font:800 20px/1 var(--f-display);letter-spacing:-.01em;margin-right:auto;display:flex;align-items:center;gap:8px}
+.brand small{font:500 12px var(--f-body);color:var(--mute);letter-spacing:0}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-weight:600;padding:7px 12px;border-radius:999px;font-size:14px}
+nav a.on{background:var(--accent);color:var(--accent-ink)}
+select,input,textarea,button{font:inherit;color:inherit}
+select,input,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+button{cursor:pointer;border:0;border-radius:8px;padding:9px 14px;font-weight:600;background:var(--accent);color:var(--accent-ink)}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:16px 48px;display:grid;gap:16px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:26px;letter-spacing:-.02em}h2{font-size:19px}h3{font-size:16px}
+p{margin:0}
+.lead{color:var(--mute);max-width:68ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);padding:4px 9px;border-radius:999px;background:var(--grey-soft);color:var(--mute);white-space:nowrap}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.ready{background:var(--ok-soft);color:var(--ok)}.pill.busy{background:var(--pend-soft);color:var(--pend)}.pill.err{background:var(--bad-soft);color:var(--bad)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:8px 11px;border-radius:10px;font-weight:500;font-size:14px}
+.chip svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.7;flex:none}
+.chip.on{border-color:var(--accent);background:var(--water-soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid label{display:grid;gap:4px;font-size:12px;color:var(--mute);min-width:0}
+.eqs{font:13px/1.6 var(--f-mono);background:var(--grey-soft);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:pre}
+.hint{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{background:transparent;color:var(--mute);border-radius:0;border-bottom:2px solid transparent;padding:8px 10px}
+.tabs button.on{color:var(--accent);border-color:var(--accent)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+code,.mono{font-family:var(--f-mono);font-size:12.5px}
+.check{font-size:13px}.check.ok{color:var(--ok)}.check.no{color:var(--bad)}
+.warnbox{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:13px}
+svg.draw{width:100%;height:auto;max-width:100%;background:var(--water-soft);border-radius:10px}
+svg.draw text{fill:var(--ink);font:12px var(--f-mono)}
+.st{font:600 11px var(--f-mono);padding:3px 8px;border-radius:6px;white-space:nowrap;letter-spacing:.02em}
+.st.PASS{background:var(--ok-soft);color:var(--ok)}.st.FAIL{background:var(--bad-soft);color:var(--bad)}
+.st.RFI{background:var(--warn-soft);color:var(--warn)}.st.PENDING{background:var(--pend-soft);color:var(--pend)}
+.st.CONCEPTUAL,.st.DESIGN{background:var(--grey-soft);color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.kpi{border-radius:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line)}
+.kpi b{display:block;font:700 24px var(--f-display);font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--mute)}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--grey-soft);min-width:80px}
+.stack i{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.item{border-top:1px solid var(--line);padding-block:10px;display:grid;gap:6px;min-width:0}
+.item:first-child{border-top:0}
+.item .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item .id{font:600 14px var(--f-mono)}
+.item .fam{color:var(--mute);font-size:13px}
+.item details summary{cursor:pointer;color:var(--accent);font-size:13px}
+.qtext{font-size:13px;color:var(--mute);max-width:75ch}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.prog{height:6px;border-radius:3px;background:var(--grey-soft);overflow:hidden}.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+@media (prefers-reduced-motion: reduce){.prog i{transition:none}}
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand">HydroHub <small id="t_sub">Akışkanlar Mekaniği ve Hidrolik</small></div>
+      <span class="pill" id="engState"><span class="dot"></span><span id="engText">motor beklemede</span></span>
+      <select id="lang" aria-label="Language" style="width:auto"></select>
+    </div>
+    <nav id="nav">
+      <a href="#hesapla" data-v="hesapla" id="n_calc">Hesapla</a>
+      <a href="#dogrulama" data-v="dogrulama" id="n_ver">Kitap doğrulama</a>
+      <a href="#envanter" data-v="envanter" id="n_inv">Kitap envanteri</a>
+      <a href="#hakkinda" data-v="hakkinda" id="n_about">Nasıl çalışır</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap"><main id="main">
+
+<!-- ================================================================ HESAPLA -->
+<section data-view="hesapla" style="display:grid;gap:16px">
+  <div class="card">
+    <h1 id="t_calcH">Mühendislik hesap motorları</h1>
+    <p class="lead" id="t_calcP">Her hesap, uygulamanın içinde çalışan gerçek Python motorlarıyla yapılır; sunucu yoktur. Değerleri birimiyle yazın (ör. 5 cm, 0.2 ft3/s, 30 deg). Bilinmeyeni boş bırakın: motor ileri ya da ters çözer.</p>
+    <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+    <div class="chips" id="mods" role="tablist" aria-label="Modules"></div>
+  </div>
+  <div class="card" id="form"></div>
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button class="on" data-out="book" id="t_book">Ayrıntılı kitap</button>
+      <button data-out="quick" id="t_quick">Hızlı</button>
+      <button data-out="graph" id="t_graph">Grafik</button>
+    </div>
+    <div id="out" class="hint">Hesap sonucu burada görünecek.</div>
+  </div>
+</section>
+
+<!-- ================================================================ DOĞRULAMA -->
+<section data-view="dogrulama" style="display:grid;gap:16px" hidden>
+  <div class="card">
+    <h1 id="t_verH">Kitap soruları: motor ile kitabın karşılaştırması</h1>
+    <p class="lead" id="t_verP">Çözümlü örneklerde motorun sonucu kitabın çözümüyle, cevap anahtarı olan problemlerde cevap anahtarıyla, cevabı olmayan problemlerde ise motordan bağımsız yazılmış el hesabıyla karşılaştırılır.</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="legend" id="legend"></div>
+    <div class="row"><button id="xlsx">Excel olarak indir (.xlsx)</button><span class="hint" id="xlsxMsg"></span></div>
+  </div>
+  <div class="card">
+    <h2 id="t_byCh">Bölümlere göre durum</h2>
+    <div class="scroll"><table id="chTable"></table></div>
+  </div>
+  <div class="card">
+    <div class="filters">
+      <label class="hint">Bölüm<select id="fCh"></select></label>
+      <label class="hint">Durum<select id="fSt"></select></label>
+      <label class="hint">Tür<select id="fKind"><option value="">Hepsi</option><option value="örnek">Çözümlü örnek</option><option value="problem">Problem</option></select></label>
+      <label class="hint">Ara<input id="fQ" placeholder="ör. 8-7, savak, Bernoulli"></label>
+    </div>
+    <p class="hint" id="count"></p>
+    <div id="list"></div>
+    <button class="ghost" id="more" hidden>Daha fazla göster</button>
+  </div>
+</section>
+
+<!-- ================================================================ ENVANTER -->
+<section data-view="envanter" style="display:grid;gap:16px" hidden>
+  <div class="card">
+    <h1 id="t_invH">Kitap envanteri</h1>
+    <p class="lead" id="invLead"></p>
+    <div class="scroll"><table id="invTable"></table></div>
+    <p class="hint">Kapsam = motorda çözülüp karşılaştırılan sorular ÷ sayısal cevabı olan sorular (kavramsal ve tasarım/deneme soruları hariç).</p>
+  </div>
+</section>
+
+<!-- ================================================================ HAKKINDA -->
+<section data-view="hakkinda" style="display:grid;gap:16px" hidden>
+  <div class="card">
+    <h1>Nasıl çalışır</h1>
+    <p class="lead">HydroHub, her bölüm için ayrı hesap makinesi yerine az sayıda ama geniş veri girişli motor kullanır. Birçok bölümü tek bir evrensel denklem motoru çözer; geometri, şebeke veya alan gerektiren konular için özel motorlar vardır.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Motor</th><th>Ne çözer</th></tr></thead>
+      <tbody>
+        <tr><td>Evrensel denklem motoru</td><td>Yazdığınız ya da şablondan gelen her denklem kümesi; ileri ve ters problem. Bölüm 2, 3, 5, 6, 8, 10–14'ün çoğu.</td></tr>
+        <tr><td>Hidrostatik</td><td>Her şekilli kapak, eğik/kısmen ıslak yüzey, tabakalı sıvı, eğrisel yüzey, manometre zinciri, yüzme dengesi.</td></tr>
+        <tr><td>Boru şebekesi</td><td>Tek, seri, paralel, dallı, çevrimli şebeke; pompa ve vana; kütle ve enerji kapanış raporu.</td></tr>
+        <tr><td>Kontrol hacmi</td><td>3-boyutlu çok girişli/çıkışlı doğrusal ve açısal momentum.</td></tr>
+        <tr><td>Açık kanal</td><td>Her kesit; normal ve kritik derinlik, hidrolik sıçrama, su yüzü profili, kapak, savak, eşik.</td></tr>
+        <tr><td>Turbomakine</td><td>Pompa eğrisi, çalışma noktası, benzerlik yasaları, özgül hız, Euler denklemi, türbin ölçekleme.</td></tr>
+        <tr><td>Sıkıştırılabilir akış</td><td>İzantropik, normal ve eğik şok, Prandtl–Meyer, Rayleigh, Fanno, lüleler.</td></tr>
+        <tr><td>Akış alanı</td><td>Hız alanından ivme, çevrinti, şekil değiştirme, akım fonksiyonu, basınç alanı (sembolik).</td></tr>
+        <tr><td>Diğer</td><td>Boyut analizi, dış akış, viskoz cihazlar, tank boşaltma, su darbesi, hidroloji, basit HAD.</td></tr>
+      </tbody></table></div>
+    <p class="hint">Durumlar: UYUMLU (tolerans içinde), UYUMSUZ (fark açıklamasıyla listelenir, gizlenmez), VERİ EKSİK (veri yalnızca okunamayan şekilde/tabloda), SIRADA (henüz motora girilmedi), KAVRAMSAL ve TASARIM/DENEME (sayısal cevabı yok).</p>
+  </div>
+</section>
+
+</main></div>
+
+<script>
+// ------------------------------------------------------------------ i18n (interface labels)
+const LANGS={tr:"Türkçe",en:"English",fr:"Français",de:"Deutsch",es:"Español",ar:"العربية",zh:"中文",ru:"Русский",fa:"فارسی",ja:"日本語"};
+const T={
+ n_calc:{tr:"Hesapla",en:"Calculate",fr:"Calculer",de:"Berechnen",es:"Calcular",ar:"احسب",zh:"计算",ru:"Расчёт",fa:"محاسبه",ja:"計算"},
+ n_ver:{tr:"Kitap doğrulama",en:"Book verification",fr:"Vérification",de:"Buchprüfung",es:"Verificación",ar:"التحقق من الكتاب",zh:"教材验证",ru:"Проверка по книге",fa:"صحت‌سنجی کتاب",ja:"教科書検証"},
+ n_inv:{tr:"Kitap envanteri",en:"Book inventory",fr:"Inventaire",de:"Inventar",es:"Inventario",ar:"جرد الكتاب",zh:"教材清单",ru:"Состав книги",fa:"فهرست کتاب",ja:"教科書目録"},
+ n_about:{tr:"Nasıl çalışır",en:"How it works",fr:"Fonctionnement",de:"So funktioniert es",es:"Cómo funciona",ar:"كيف يعمل",zh:"工作原理",ru:"Как это работает",fa:"نحوه کار",ja:"仕組み"},
+ t_sub:{tr:"Akışkanlar Mekaniği ve Hidrolik",en:"Fluid Mechanics & Hydraulics",fr:"Mécanique des fluides et hydraulique",de:"Strömungsmechanik & Hydraulik",es:"Mecánica de fluidos e hidráulica",ar:"ميكانيكا الموائع والهيدروليك",zh:"流体力学与水力学",ru:"Механика жидкости и гидравлика",fa:"مکانیک سیالات و هیدرولیک",ja:"流体力学・水理学"},
+ t_book:{tr:"Ayrıntılı kitap",en:"Detailed book",fr:"Détaillé",de:"Ausführlich",es:"Detallado",ar:"مفصل",zh:"详细",ru:"Подробно",fa:"تشریحی",ja:"詳細"},
+ t_quick:{tr:"Hızlı",en:"Quick",fr:"Rapide",de:"Kurz",es:"Rápido",ar:"سريع",zh:"快速",ru:"Кратко",fa:"سریع",ja:"簡易"},
+ t_graph:{tr:"Grafik",en:"Graphic",fr:"Graphique",de:"Grafik",es:"Gráfico",ar:"رسومي",zh:"图形",ru:"График",fa:"گرافیکی",ja:"図解"},
+ solve:{tr:"Çöz",en:"Solve",fr:"Résoudre",de:"Lösen",es:"Resolver",ar:"حل",zh:"求解",ru:"Решить",fa:"حل",ja:"解く"},
+ step:{tr:"Adım",en:"Step"},formula:{tr:"Genel formül",en:"General formula"},subst:{tr:"Sayısal yerine koyma",en:"Substitution"},result:{tr:"Sonuç",en:"Result"},
+ verif:{tr:"Doğrulama",en:"Verification"},
+};
+let L="tr";const t=k=>(T[k]&&(T[k][L]||T[k].en||T[k].tr))||k;
+function applyLang(){document.documentElement.lang=L;document.documentElement.dir=["ar","fa"].includes(L)?"rtl":"ltr";
+ for(const id of ["n_calc","n_ver","n_inv","n_about","t_sub","t_book","t_quick","t_graph"]){const e=document.getElementById(id);if(e)e.textContent=t(id)}
+ document.querySelectorAll("[data-solve]").forEach(b=>b.textContent=t("solve"));}
+const langSel=document.getElementById("lang");for(const[k,v]of Object.entries(LANGS))langSel.add(new Option(v,k));
+try{const s=localStorage.getItem("hh_lang");if(s&&LANGS[s])L=s}catch(e){}
+langSel.value=L;langSel.onchange=()=>{L=langSel.value;try{localStorage.setItem("hh_lang",L)}catch(e){}applyLang();render()};
+
+// ------------------------------------------------------------------ helpers
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(v){if(v===null||v===undefined)return"—";if(typeof v!=="number")return esc(v);const a=Math.abs(v);
+ if(a!==0&&(a<1e-3||a>=1e6))return v.toExponential(4);return(+v.toPrecision(5)).toString()}
+
+// ------------------------------------------------------------------ engine worker
+let worker=null,seq=0;const waiting=new Map();let engineReady=false;
+function setEng(cls,txt,pct){const p=$("#engState");p.className="pill "+cls;$("#engText").textContent=txt;if(pct!=null)$("#progBar").style.width=pct+"%"}
+function startEngine(){if(worker)return;setEng("busy","motor yükleniyor",3);
+ try{worker=new Worker("engine.js")}catch(e){setEng("err","motor başlatılamadı");return}
+ worker.onmessage=e=>{const m=e.data;if(m.progress){const p=m.progress;setEng(p.pct>=100?"ready":"busy",p.pct>=100?"motor hazır":"yükleniyor: "+p.stage,p.pct);if(p.pct>=100)engineReady=true;return}
+  const w=waiting.get(m.id);if(!w)return;waiting.delete(m.id);m.ok?w.res(m.data):w.rej(new Error(m.error))};
+ worker.onerror=e=>setEng("err","motor hatası");
+ call("boot").then(()=>{engineReady=true;setEng("ready","motor hazır",100)}).catch(e=>setEng("err","motor hatası"));}
+function call(kind,payload){startEngine();return new Promise((res,rej)=>{const id=++seq;waiting.set(id,{res,rej});worker.postMessage({id,kind,payload})})}
+
+// ------------------------------------------------------------------ calculation modules
+const MODS=[
+ ["uee","Evrensel denklem","M4 12h16M12 4v16M6 6l12 12"],
+ ["hydrostatics","Hidrostatik kapak","M4 4v16h16M7 9l9 11"],
+ ["channel","Açık kanal","M2 7l5 10h10l5-10M5 13h14"],
+ ["network","Boru şebekesi","M3 12h6M15 12h6M9 9h6v6H9zM12 3v6M12 15v6"],
+ ["compressible","Sıkıştırılabilir akış","M3 18l9-12 9 12M9 18l3-4 3 4"],
+ ["water_hammer","Su darbesi","M2 16c3-8 5 8 8 0s5 8 8 0 3 8 4 0"],
+ ["external","Sürükleme","M3 12c6-6 12-6 18 0M3 12c6 6 12 6 18 0"],
+ ["hydrology","Hidroloji","M4 20c2-8 4-12 8-12s6 4 8 12M12 3v3"],
+];
+let MOD="uee",VIEW="book",LAST=null,TPL=null;
+function mods(){const box=$("#mods");box.innerHTML="";for(const[id,name,path]of MODS){const b=document.createElement("button");b.className="chip"+(id===MOD?" on":"");b.setAttribute("role","tab");
+ b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;b.append(document.createTextNode(name));b.onclick=()=>{MOD=id;mods();FORMS[id]()};box.appendChild(b)}}
+const field=(id,label,val="")=>`<label>${esc(label)}<input id="${id}" value="${esc(val)}"></label>`;
+async function run(kind,payload){const out=$("#out");out.innerHTML=`<p class="hint">${engineReady?"Hesaplanıyor…":"Motor yükleniyor (ilk açılışta yaklaşık 40 MB indirilir), sonra hesaplanacak…"}</p>`;
+ try{const r=await call(kind,payload);if(r.error){out.innerHTML=`<div class="warnbox">${esc(r.error)}</div>`;return}LAST=r;render()}catch(e){out.innerHTML=`<div class="warnbox">${esc(e.message)}</div>`}}
+const SOLVE=()=>`<div class="row"><button data-solve id="go">${t("solve")}</button><span class="hint" id="preset"></span></div>`;
+const FORMS={
+ async uee(){const f=$("#form");f.innerHTML=`<h2>Evrensel denklem motoru</h2><p class="hint">Şablonlar yalnızca yazım kolaylığıdır; alttaki kutuya kendi denklemlerinizi de ekleyebilirsiniz.</p><div id="tplBox" class="hint">Şablon listesi motor açılınca yüklenir…</div>`;
+  if(!TPL){try{TPL=await call("templates")}catch(e){f.querySelector("#tplBox").textContent="Motor açılamadı: "+e.message;return}}
+  if(MOD!=="uee")return;
+  f.innerHTML=`<h2>Evrensel denklem motoru</h2><label class="hint">Şablon<select id="tpl">${TPL.map(x=>`<option value="${esc(x.id)}">Bölüm ${x.chapter > 100 ? "M" + (x.chapter-100) : x.chapter} · ${esc(x.title)}</option>`).join("")}<option value="">Yalnızca kendi denklemlerim</option></select></label><div class="eqs" id="eqs"></div><div class="grid" id="vars"></div><label class="hint">Ek denklemler (her satıra bir; ör. eta = Wu/W)<textarea id="extra" rows="2"></textarea></label>`+SOLVE();
+  const sel=$("#tpl");sel.value="pipe";
+  const preset={pipe:{Q:"0.2 ft3/s",D:"2 in",L:"200 ft",rho:"62.36 lbm/ft3",mu:"7.536e-4 lbm/ft*s",eps:"0.000007 ft",g:"32.2 ft/s2"}};
+  const fill=(usePreset)=>{const x=TPL.find(z=>z.id===sel.value);const eqs=x?x.equations:[];$("#eqs").textContent=eqs.join("\n")||"—";
+   const keep={};document.querySelectorAll("#vars input").forEach(i=>keep[i.id.slice(2)]=i.value);
+   const names=new Set();eqs.concat($("#extra").value.split("\n")).join(" ").replace(/[A-Za-z_]\w*/g,m=>{if(!/^(sqrt|sin|cos|tan|atan|asin|acos|log10|log|ln|exp|pi|fD|fturb|fHaaland|sinh|cosh|tanh|asinh|abs|Abs|cot|sec|atan2)$/.test(m))names.add(m)});
+   const pv=usePreset&&preset[sel.value]||{};
+   $("#vars").innerHTML=[...names].map(n=>field("v_"+n,n+(x&&x.units[n]?` [${x.units[n]}]`:""),pv[n]??keep[n]??(x&&x.defaults[n]!==undefined?x.defaults[n]:""))).join("");
+   $("#preset").textContent=usePreset&&preset[sel.value]?"Örnek veri: Çengel Ör. 8-3 (kitap: 11.8 psi, 27.3 ft, 461 W)":""};
+  sel.onchange=()=>fill(false);$("#extra").onchange=()=>fill(false);fill(true);
+  $("#go").onclick=()=>{const known={};document.querySelectorAll("#vars input").forEach(i=>{const v=i.value.trim();if(v)known[i.id.slice(2)]=isNaN(v)?v:+v});
+   run("uee",{template:sel.value||null,known,extra:$("#extra").value.split("\n")})};applyLang()},
+ hydrostatics(){$("#form").innerHTML=`<h2>Düzlem yüzeye hidrostatik kuvvet</h2><div class="grid"><label>Şekil<select id="shape"><option value="rectangle">dikdörtgen</option><option value="circle">daire</option><option value="triangle_apex_up">üçgen (tepe yukarı)</option><option value="triangle_apex_down">üçgen (tepe aşağı)</option></select></label>${field("b","b genişlik","1 m")}${field("h","h yükseklik","1.2 m")}${field("D","D (daire)","1 m")}${field("theta","θ yataydan","90 deg")}${field("s_top","yüzeyden üst kenara eğik mesafe (− = kısmen ıslak)","8 m")}${field("P0","yüzey gösterge basıncı","0 kPa")}${field("hinge","menteşe (üst kenardan)","")}</div>`+SOLVE();
+  $("#preset").textContent="Örnek veri: Çengel Ör. 3-8 (kitap: 101.3 kN, 8.61 m)";
+  $("#go").onclick=()=>{const sh=$("#shape").value;const dims=sh==="circle"?{D:$("#D").value}:{b:$("#b").value,h:$("#h").value};
+   const p={shape:sh,dims,theta:$("#theta").value,s_top:$("#s_top").value,P0:$("#P0").value};if($("#hinge").value)p.hinge_s=$("#hinge").value;run("engine",{engine:"plane_surface",params:p})};applyLang()},
+ channel(){$("#form").innerHTML=`<h2>Açık kanal</h2><div class="grid"><label>İş<select id="task"><option value="uniform">düzenli akım (Manning)</option><option value="critical">kritik derinlik</option><option value="jump">hidrolik sıçrama</option><option value="gvf">su yüzü profili (GVF)</option><option value="weir">keskin kenarlı savak</option><option value="sluice">savak kapağı</option></select></label><label>Kesit<select id="sec"><option value="rect">dikdörtgen</option><option value="trap">trapez</option><option value="triangle">üçgen</option><option value="circle">daire</option></select></label>${field("b","b taban / D çap","6 m")}${field("z","şev z (Y:D)","1.5")}${field("n","Manning n","0.014")}${field("S0","taban eğimi S0","0.004")}${field("Q","Q debi","10 m3/s")}${field("y","y (veya y1)","2 m")}${field("L","GVF uzunluğu / savak P_w","1000 m")}${field("a","kapak açıklığı a","0.25 m")}</div>`+SOLVE();
+  $("#preset").textContent="Örnek veri: Çengel Ör. 13-6 (kitap: Q = 61.2 m³/s, y_c = 2.2 m)";
+  $("#go").onclick=()=>{const task=$("#task").value,sec=$("#sec").value;const p={task,section:sec,b:$("#b").value,D:$("#b").value,z:$("#z").value,n:$("#n").value,S0:$("#S0").value,Q:$("#Q").value};
+   if(task==="uniform"&&$("#y").value){p.y=$("#y").value;delete p.Q}if(task==="jump")p.y1=$("#y").value;if(task==="gvf"){p.y_start=$("#y").value;p.L=$("#L").value}
+   if(task==="weir"){p.kind="sharp_rect";p.y1=$("#y").value;p.Pw=$("#L").value}if(task==="sluice"){p.y1=$("#y").value;p.a=$("#a").value}run("engine",{engine:"channel",params:p})};applyLang()},
+ network(){const ex={rho:998,mu:0.001002,nodes:[{kind:"reservoir",name:"A",head:5},{kind:"reservoir",name:"B",head:13},{kind:"junction",name:"J",z:0}],links:[{type:"pump",name:"P",a:"A",b:"J",power:"8 kW",eff:0.7},{type:"pipe",name:"1",a:"J",b:"B",L:36,D:0.04,eps:4.5e-5},{type:"pipe",name:"2",a:"J",b:"B",L:36,D:0.08,eps:4.5e-5}]};
+  $("#form").innerHTML=`<h2>Boru şebekesi</h2><p class="hint">Düğümler: reservoir (sabit yük) veya junction (talep). Bağlantılar: pipe (L, D, eps, K), pump (curve, table, power, head), valve (D, K).</p><textarea id="net" rows="10" class="mono">${esc(JSON.stringify(ex,null,1))}</textarea>`+SOLVE();
+  $("#preset").textContent="Örnek veri: Çengel Ör. 8-7 (kitap: Q = 0.0300, Q₁ = 0.00415, Q₂ = 0.0259 m³/s)";
+  $("#go").onclick=()=>{let p;try{p=JSON.parse($("#net").value)}catch(e){$("#out").innerHTML=`<div class="warnbox">JSON okunamadı: ${esc(e.message)}</div>`;return}run("engine",{engine:"network",params:p})};applyLang()},
+ compressible(){$("#form").innerHTML=`<h2>Sıkıştırılabilir akış</h2><div class="grid"><label>İş<select id="kind"><option value="normal">normal şok</option><option value="oblique">eğik şok</option><option value="isentropic">izantropik oranlar</option><option value="pm">Prandtl–Meyer genişlemesi</option></select></label>${field("M","Ma (Ma1)","2.0")}${field("theta","θ sapma açısı","10 deg")}${field("k","k","1.4")}</div>`+SOLVE();
+  $("#preset").textContent="Örnek veri: Çengel Ör. 12-9 / 12-11";
+  $("#go").onclick=()=>run("engine",{engine:"compressible",params:{kind:$("#kind").value,M1:$("#M").value,M:$("#M").value,theta:$("#theta").value,k:$("#k").value}});applyLang()},
+ water_hammer(){$("#form").innerHTML=`<h2>Su darbesi (karakteristikler yöntemi)</h2><div class="grid">${field("L","boru uzunluğu","1000 m")}${field("D","çap","0.5 m")}${field("a","dalga hızı a","1000 m/s")}${field("f","Darcy f","0.02")}${field("H","rezervuar yükü","100 m")}${field("V0","başlangıç hızı","1.5 m/s")}${field("tc","vana kapanma süresi","0 s")}${field("N","parça sayısı","20")}</div>`+SOLVE();
+  $("#go").onclick=()=>{const p={};["L","D","a","f","H","V0","tc","N"].forEach(k=>p[k]=$("#"+k).value);run("engine",{engine:"water_hammer",params:p})};applyLang()},
+ external(){$("#form").innerHTML=`<h2>Düz levha sürtünme sürüklemesi</h2><div class="grid">${field("V","akım hızı V","2 m/s")}${field("L","levha boyu","5 m")}${field("b","genişlik","1 m")}${field("rho","ρ","876")}${field("mu","μ","0.2177")}</div>`+SOLVE();
+  $("#preset").textContent="Örnek veri: Çengel Ör. 11-3 (kitap: 58.0 N)";
+  $("#go").onclick=()=>{const p={};["V","L","b","rho","mu"].forEach(k=>p[k]=$("#"+k).value);run("engine",{engine:"flat_plate",params:p})};applyLang()},
+ hydrology(){$("#form").innerHTML=`<h2>Rasyonel yöntem</h2><div class="grid">${field("C","akış katsayısı C","0.6")}${field("i","yağış şiddeti i (mm/sa)","50")}${field("A","alan A (km²)","2")}</div>`+SOLVE();
+  $("#go").onclick=()=>run("engine",{engine:"rational",params:{C:$("#C").value,i:$("#i").value,A:$("#A").value}});applyLang()},
+};
+document.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-out]").forEach(x=>x.classList.remove("on"));b.classList.add("on");VIEW=b.dataset.out;render()});
+function checks(r){let h="";if(r.checks&&r.checks.length)h+=`<h3>${t("verif")}</h3>`+r.checks.map(c=>`<div class="check ${c.passed?"ok":"no"}">${c.passed?"✔":"✘"} ${esc(c.name)} <span class="hint">${esc(c.detail||"")}</span></div>`).join("");
+ if(r.warnings&&r.warnings.length)h+=r.warnings.map(w=>`<div class="warnbox">${esc(w)}</div>`).join("");return h}
+function render(){const o=$("#out");if(!LAST)return;const r=LAST;
+ if(VIEW==="book"){o.innerHTML=`<h3>${esc(r.problem||"")}</h3>`+(r.assumptions&&r.assumptions.length?`<p class="hint">${esc(r.assumptions.join("; "))}</p>`:"")+
+  `<div class="scroll"><table><thead><tr><th>${t("step")}</th><th>${t("formula")}</th><th>${t("subst")}</th><th>${t("result")}</th></tr></thead><tbody>${(r.steps||[]).map(s=>`<tr><td>${esc(s.title)}</td><td><code>${esc(s.formula)}</code></td><td><code>${esc(s.substitution)}</code></td><td>${esc(s.result)}${s.note?`<div class="hint">${esc(s.note)}</div>`:""}</td></tr>`).join("")}</tbody></table></div>`+checks(r)}
+ else if(VIEW==="quick"){o.innerHTML=`<div class="scroll"><table><tbody>${Object.entries(r.results||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${fmt(v)}</td></tr>`).join("")}</tbody></table></div><p class="hint">Sonuçlar SI birimindedir; girişler SI ya da ABD birimiyle yazılabilir.</p>`+checks(r)}
+ else o.innerHTML=draw(r)+checks(r)}
+function poly(pts,W,H,pad=28){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const sx=v=>pad+(v-x0)/((x1-x0)||1)*(W-2*pad),sy=v=>H-pad-(v-y0)/((y1-y0)||1)*(H-2*pad);return{sx,sy,path:pts.map((p,i)=>(i?"L":"M")+sx(p[0]).toFixed(1)+" "+sy(p[1]).toFixed(1)).join(" ")}}
+function draw(r){const d=r.drawing||{};const W=640,H=300;
+ if(d.type==="channel"){const sh=d.shape;const left=sh.map(([T,y])=>[-T/2,y]).reverse(),right=sh.map(([T,y])=>[T/2,y]);const all=left.concat(right);const P=poly(all,W,H);
+  const Ty=sh.reduce((a,b)=>Math.abs(b[1]-d.y)<Math.abs(a[1]-d.y)?b:a)[0];
+  const wet=all.filter(p=>p[1]<=d.y).map((p,i)=>(i?"L":"M")+P.sx(p[0]).toFixed(1)+" "+P.sy(p[1]).toFixed(1)).join(" ")+"Z";
+  return `<svg class="draw" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kanal kesiti"><path d="${wet}" fill="var(--water)" opacity=".55"/><path d="${P.path}" stroke="var(--ink)" fill="none" stroke-width="2.5"/><line x1="${P.sx(-Ty/2)}" x2="${P.sx(Ty/2)}" y1="${P.sy(d.y)}" y2="${P.sy(d.y)}" stroke="var(--accent)" stroke-width="2"/><line x1="28" x2="${W-28}" y1="${P.sy(d.yc)}" y2="${P.sy(d.yc)}" stroke="var(--bad)" stroke-dasharray="6 4"/><text x="32" y="${P.sy(d.yc)-5}">y_c = ${fmt(d.yc)} m</text><text x="${W/2-40}" y="${P.sy(d.y)-6}">y = ${fmt(d.y)} m</text></svg>`}
+ if(d.type==="gvf"){const pts=d.x.map((x,i)=>[x,d.y[i]-d.S0*x]),bed=d.x.map(x=>[x,-d.S0*x]);const P=poly(pts.concat(bed),W,H);const pth=a=>a.map((p,i)=>(i?"L":"M")+P.sx(p[0]).toFixed(1)+" "+P.sy(p[1]).toFixed(1)).join(" ");
+  return `<svg class="draw" viewBox="0 0 ${W} ${H}" role="img" aria-label="Su yüzü profili"><path d="${pth(pts)} ${pth(bed.slice().reverse()).replace("M","L")}Z" fill="var(--water)" opacity=".45"/><path d="${pth(pts)}" stroke="var(--accent)" fill="none" stroke-width="2"/><path d="${pth(bed)}" stroke="var(--ink)" stroke-width="3" fill="none"/><text x="32" y="22">${esc((r.results||{}).type||"")}  y_n=${fmt(d.yn)}  y_c=${fmt(d.yc)}</text></svg>`}
+ if(d.type==="water_hammer"){const pts=d.t.map((x,i)=>[x,d.H[i]]);const P=poly(pts,W,H);return `<svg class="draw" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vana yükü"><path d="${P.path}" stroke="var(--accent)" fill="none" stroke-width="1.6"/><text x="32" y="22">H(t) vana — maks ${fmt(Math.max(...d.H))} m</text></svg>`}
+ if(d.type==="plane_gate"){const s0=d.s_top,s1=s0+Math.max(...d.poly.map(p=>p[1]));const top=Math.min(0,-s0*0);const P=poly([[0,Math.max(0,-s0)+0.3],[1,-s1*1.1]],W,H);const k=0.55/Math.max(1e-9,Math.abs(s1));const ws=Math.max(s0,0);
+  return `<svg class="draw" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kapak basınç dağılımı"><line x1="28" x2="${W-28}" y1="${P.sy(0)}" y2="${P.sy(0)}" stroke="var(--water)" stroke-width="2"/><line x1="${P.sx(.3)}" x2="${P.sx(.3)}" y1="${P.sy(-s0)}" y2="${P.sy(-s1)}" stroke="var(--ink)" stroke-width="5"/><path d="M${P.sx(.3)} ${P.sy(-ws)} L${P.sx(.3+ws*k)} ${P.sy(-ws)} L${P.sx(.3+s1*k)} ${P.sy(-s1)} L${P.sx(.3)} ${P.sy(-s1)}Z" fill="var(--water)" opacity=".5"/><line x1="${P.sx(.95)}" x2="${P.sx(.33)}" y1="${P.sy(-(s0+d.s_p))}" y2="${P.sy(-(s0+d.s_p))}" stroke="var(--bad)" stroke-width="3"/><path d="M${P.sx(.33)} ${P.sy(-(s0+d.s_p))} l10 -6 v12z" fill="var(--bad)"/><text x="${P.sx(.55)}" y="${P.sy(-(s0+d.s_p))-8}">F_R = ${fmt(d.F/1000)} kN</text></svg>`}
+ if(d.type==="jump"){const r1=d.y1/d.y2;return `<svg class="draw" viewBox="0 0 ${W} 200" role="img" aria-label="Hidrolik sıçrama"><path d="M20 180 L620 180" stroke="var(--ink)" stroke-width="3"/><path d="M20 180 L20 ${180-120*r1} L280 ${180-120*r1} C330 ${180-120*r1} 330 60 380 60 L620 60 L620 180Z" fill="var(--water)" opacity=".5"/><text x="34" y="${170-120*r1}">y1 = ${fmt(d.y1)} m</text><text x="450" y="52">y2 = ${fmt(d.y2)} m</text></svg>`}
+ const ks=Object.entries(r.results||{}).filter(([k,v])=>typeof v==="number");if(!ks.length)return "<p class='hint'>Bu hesap için grafik yok.</p>";const mx=Math.max(...ks.map(([k,v])=>Math.abs(v)))||1;
+ return `<svg class="draw" viewBox="0 0 ${W} ${26*ks.length+12}" role="img" aria-label="Sonuçlar">${ks.map(([k,v],i)=>`<rect x="150" y="${8+26*i}" height="17" width="${Math.max(2,460*Math.abs(v)/mx)}" fill="var(--accent)" opacity=".75"/><text x="8" y="${21+26*i}">${esc(k)}</text><text x="${156+Math.max(2,460*Math.abs(v)/mx)}" y="${21+26*i}">${fmt(v)}</text>`).join("")}</svg>`}
+
+// ------------------------------------------------------------------ verification data
+const STC={PASS:"var(--ok)",FAIL:"var(--bad)",RFI:"var(--warn)",PENDING:"var(--pend)",CONCEPTUAL:"var(--mute)",DESIGN:"var(--line)"};
+const STN={PASS:"UYUMLU",FAIL:"UYUMSUZ",RFI:"VERİ EKSİK",PENDING:"SIRADA",CONCEPTUAL:"KAVRAMSAL",DESIGN:"TASARIM/DENEME"};
+let DATA=null,shown=60;
+async function loadData(){try{DATA=await (await fetch("results.json")).json()}catch(e){$("#kpis").innerHTML=`<div class="warnbox">Sonuç verisi okunamadı.</div>`;return}
+ const s=DATA.meta.status;const tot=DATA.meta.total;
+ $("#kpis").innerHTML=[["Toplam soru",tot],["UYUMLU",s.PASS||0],["UYUMSUZ",s.FAIL||0],["VERİ EKSİK",s.RFI||0],["SIRADA",s.PENDING||0],["KAVRAMSAL",(s.CONCEPTUAL||0)+(s.DESIGN||0)]].map(([k,v])=>`<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join("");
+ $("#legend").innerHTML=Object.keys(STN).map(k=>`<span><i style="background:${STC[k]}"></i>${STN[k]}</span>`).join("");
+ $("#chTable").innerHTML=`<thead><tr><th>Bölüm</th><th>Başlık</th><th class="num">Soru</th><th class="num">Uyumlu</th><th class="num">Uyumsuz</th><th>Dağılım</th></tr></thead><tbody>`+DATA.summary.map(c=>{const n=c.examples+c.problems;
+  return `<tr><td class="num">${c.ch}</td><td>${esc(c.title)}</td><td class="num">${n}</td><td class="num">${c.PASS}</td><td class="num">${c.FAIL}</td><td><div class="stack">${["PASS","FAIL","RFI","PENDING","CONCEPTUAL","DESIGN"].map(k=>c[k]?`<i style="width:${100*c[k]/n}%;background:${STC[k]}" title="${STN[k]} ${c[k]}"></i>`:"").join("")}</div></td></tr>`}).join("")+`</tbody>`;
+ const fch=$("#fCh");fch.add(new Option("Hepsi",""));DATA.summary.forEach(c=>fch.add(new Option(c.ch+" · "+c.title,c.ch)));
+ const fst=$("#fSt");fst.add(new Option("Hepsi",""));Object.keys(STN).forEach(k=>fst.add(new Option(STN[k],k)));fst.value="";
+ for(const id of ["fCh","fSt","fKind","fQ"])$("#"+id).addEventListener("input",()=>{shown=60;list()});
+ $("#more").onclick=()=>{shown+=60;list()};list();inventory()}
+function filtered(){const ch=$("#fCh").value,st=$("#fSt").value,kd=$("#fKind").value,q=$("#fQ").value.trim().toLowerCase();
+ return DATA.rows.filter(r=>(!ch||r.ch==ch)&&(!st||r.status===st)&&(!kd||r.kind===kd)&&(!q||(r.id+" "+r.family+" "+r.text+" "+r.engine).toLowerCase().includes(q)))}
+function valsTable(vals){if(!vals||!vals.length)return"";return `<div class="scroll"><table><thead><tr><th>Büyüklük</th><th class="num">Motor</th><th class="num">Karşılaştırılan</th><th>Kaynak</th><th class="num">Hata %</th></tr></thead><tbody>${vals.map(v=>`<tr><td><code>${esc(v.q)}</code></td><td class="num">${fmt(v.engine)}</td><td class="num">${fmt(v.ref)}</td><td>${v.src==="book"?"kitap":"bağımsız el hesabı"}</td><td class="num" style="color:${v.ok?"var(--ok)":"var(--bad)"}">${v.err==null?"—":(+v.err).toFixed(2)}</td></tr>`).join("")}</tbody></table></div>`}
+function list(){const rows=filtered();$("#count").textContent=`${rows.length} soru listeleniyor`;
+ $("#list").innerHTML=rows.slice(0,shown).map((r,i)=>`<div class="item"><div class="head"><span class="id">${esc(r.id)}</span><span class="st ${r.status}">${STN[r.status]||esc(r.status)}</span><span class="fam">${esc(r.family||DATA.meta.type_tr[r.type]||"")}</span></div>
+  ${r.engine?`<div class="hint">Motor: <span class="mono">${esc(r.engine)}</span></div>`:""}${valsTable(r.vals)}${r.note?`<div class="hint">${esc(r.note)}</div>`:""}
+  <details><summary>Soru metni${r.answer?" ve cevap anahtarı":""}${r.vals&&r.vals.length?" · motorda yeniden çöz":""}</summary><p class="qtext">${esc(r.text)}</p>${r.answer?`<p class="qtext"><b>Cevap anahtarı:</b> ${esc(r.answer)}</p>`:""}
+  ${r.vals&&r.vals.length?`<div class="row"><button class="ghost" data-rerun="${esc(r.id)}">Motorda şimdi yeniden çöz</button><span class="hint" data-live="${esc(r.id)}"></span></div>`:""}</details></div>`).join("")||`<p class="hint">Bu filtreye uyan soru yok.</p>`;
+ $("#more").hidden=rows.length<=shown;
+ document.querySelectorAll("[data-rerun]").forEach(b=>b.onclick=async()=>{const id=b.dataset.rerun;const span=document.querySelector(`[data-live="${CSS.escape(id)}"]`);b.disabled=true;
+  span.textContent=engineReady?"çözülüyor…":"motor yükleniyor, sonra çözülecek…";const t0=performance.now();
+  try{const r=await call("case",{id});if(r.error){span.textContent=r.error;return}
+   const rows=(r.rows||[]).map(x=>`${x[0]} = ${fmt(x[1])} (${x[5]==="book"?"kitap":"bağımsız"} ${fmt(x[2])}, hata %${(x[3]*100).toFixed(2)})`).join(" · ");
+   span.textContent=`Canlı sonuç: ${STN[r.status]||r.status} — ${rows} — ${((performance.now()-t0)/1000).toFixed(1)} s`}catch(e){span.textContent=e.message}finally{b.disabled=false}})}
+function inventory(){const S=DATA.summary;let tex=0,tpr=0,tans=0,tsolv=0,tnum=0;
+ $("#invTable").innerHTML=`<thead><tr><th class="num">Bölüm</th><th>Başlık</th><th class="num">Çözümlü örnek</th><th class="num">Problem</th><th class="num">Cevap anahtarlı</th><th class="num">Kavramsal</th><th class="num">Çözüldü</th><th class="num">Kapsam</th></tr></thead><tbody>`+S.map(c=>{const num=c.examples+c.problems-c.CONCEPTUAL-c.DESIGN,sol=c.PASS+c.FAIL;
+  tex+=c.examples;tpr+=c.problems;tans+=c.answered;tsolv+=sol;tnum+=num;
+  return `<tr><td class="num">${c.ch}</td><td>${esc(c.title)}</td><td class="num">${c.examples}</td><td class="num">${c.problems}</td><td class="num">${c.answered}</td><td class="num">${c.CONCEPTUAL}</td><td class="num">${sol}</td><td class="num">${num?Math.round(100*sol/num):0}%</td></tr>`}).join("")+
+  `<tr><td></td><td><b>Toplam</b></td><td class="num"><b>${tex}</b></td><td class="num"><b>${tpr}</b></td><td class="num"><b>${tans}</b></td><td class="num"><b>${S.reduce((a,c)=>a+c.CONCEPTUAL,0)}</b></td><td class="num"><b>${tsolv}</b></td><td class="num"><b>${Math.round(100*tsolv/tnum)}%</b></td></tr></tbody>`;
+ $("#invLead").textContent=`${DATA.meta.book}. Kitapta 15 bölüm, ${tex} çözümlü örnek ve ${tpr} numaralı problem bulundu (metinden çıkarılan). Son güncelleme: ${DATA.meta.generated}.`}
+
+// ------------------------------------------------------------------ Excel download
+$("#xlsx").onclick=async()=>{const msg=$("#xlsxMsg");msg.textContent="hazırlanıyor…";
+ try{const dl=window.claude&&await window.claude.use("downloads");if(!dl){msg.textContent="Bu görünümde dosya kaydı desteklenmiyor; sayfayı tarayıcıda açın.";return}
+  const buf=await (await fetch("results.xlsx.wasm")).arrayBuffer();
+  await dl.save({filename:"HydroHub_Kitap_Dogrulama.xlsx",data:new Blob([buf])});msg.textContent="Excel kaydedildi."}
+ catch(e){msg.textContent=e&&e.code==="declined"?"İndirme iptal edildi.":e&&e.code==="host_unavailable"?"Bu uygulama dosya kaydedemiyor; sayfayı tarayıcıda açın.":"İndirilemedi: "+(e&&(e.message||e.code)||e)}};
+
+// ------------------------------------------------------------------ routing
+const VIEWS=["hesapla","dogrulama","envanter","hakkinda"];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"hesapla";
+ document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
+ document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+ if(v==="hesapla")startEngine();}
+addEventListener("hashchange",route);
+applyLang();mods();route();loadData();FORMS.uee();
+</script>

@@ -9,6 +9,7 @@ Interpolation: linear (as in textbook practice).
 """
 from __future__ import annotations
 import bisect
+import math
 from .units import si
 
 # T(°C): (Psat kPa, rho kg/m3, mu kg/m·s, sigma N/m)
@@ -155,3 +156,16 @@ SURFACE_TENSION = {  # N/m at 20 °C (Table 2-4)
 }
 BETA_WATER = {15: 0.151e-3, 20: 0.207e-3, 25: 0.257e-3, 30: 0.303e-3, 40: 0.385e-3, 50: 0.457e-3,
               60: 0.523e-3, 70: 0.585e-3, 80: 0.643e-3, 90: 0.698e-3, 100: 0.752e-3}  # 1/K (Table A-3)
+
+
+def std_atmosphere(z):
+    """ISA standard atmosphere (0–20 km): T [K], P [Pa], rho [kg/m3] at geometric altitude z."""
+    z = si(z)
+    g, R = 9.80665, 287.05
+    if z <= 11000:
+        T = 288.15 - 0.0065 * z
+        P = 101325.0 * (T / 288.15) ** (g / (R * 0.0065))
+    else:
+        T = 216.65
+        P = 22632.06 * math.exp(-g * (z - 11000) / (R * T))
+    return {"T": T, "P": P, "rho": P / (R * T)}

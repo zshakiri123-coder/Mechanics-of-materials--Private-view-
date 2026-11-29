@@ -103,7 +103,15 @@ class Field:
     def strain_rate(self):
         X = [x, y, z]; U = [self.u, self.v, self.w]
         if self.coords != "cartesian":
-            raise NotImplementedError("strain tensor: Cartesian only")
+            ur, ut, uz = U
+            e = {
+                "rr": sp.diff(ur, r), "tt": sp.diff(ut, th) / r + ur / r, "zz": sp.diff(uz, z),
+                "rt": (r * sp.diff(ut / r, r) + sp.diff(ur, th) / r) / 2,
+                "rz": (sp.diff(ur, z) + sp.diff(uz, r)) / 2,
+                "tz": (sp.diff(ut, z) + sp.diff(uz, th) / r) / 2,
+            }
+            return sp.Matrix([[e["rr"], e["rt"], e["rz"]], [e["rt"], e["tt"], e["tz"]],
+                              [e["rz"], e["tz"], e["zz"]]]).applyfunc(sp.simplify)
         return sp.Matrix(3, 3, lambda i, j: sp.simplify((sp.diff(U[i], X[j]) + sp.diff(U[j], X[i])) / 2))
 
     def is_incompressible(self):
