@@ -158,3 +158,28 @@ def integral_bl(profile="eta", laminar=True, cf_coeff=None, cf_exp=None):
         rep.step("Momentum integral (turbulent)", "dθ/dx = C_f,x/2", f"C_f,x = {a} Re_x^{b}", f"δ/x = {fmt(C)} Re_x^{b}")
     rep.results = {k: v for k, v in out.items() if isinstance(v, float)}
     return out
+
+
+def blasius(eta_max=10.0):
+    """Blasius flat-plate boundary layer: f''' + ½ f f'' = 0, f(0) = f'(0) = 0, f'(∞) = 1 (shooting + RK45).
+
+    Returns f''(0), η at u/U = 0.99, and the displacement / momentum thickness integrals (in units of √(νx/U))."""
+    from scipy import integrate, optimize
+    import numpy as np
+
+    def shoot(s, dense=False):
+        sol = integrate.solve_ivp(lambda e, F: [F[1], F[2], -0.5 * F[0] * F[2]], (0, eta_max), [0, 0, s],
+                                  rtol=1e-11, atol=1e-13, dense_output=dense)
+        return sol
+    s = optimize.brentq(lambda s: shoot(s).y[1, -1] - 1.0, 0.1, 1.0, xtol=1e-14)
+    sol = shoot(s, True)
+    e = np.linspace(0, eta_max, 20001)
+    fp = sol.sol(e)[1]
+    eta99 = float(optimize.brentq(lambda q: sol.sol(q)[1] - 0.99, 1.0, eta_max))
+    ds = float(np.trapezoid(1 - fp, e)); th = float(np.trapezoid(fp * (1 - fp), e))
+    rep = Report(problem="Blasius boundary layer (similarity ODE)")
+    rep.step("Shooting", "f''' + ½ f f'' = 0, f'(∞) = 1", "Brent on f''(0)", f"f''(0) = {fmt(s)}")
+    rep.step("Thicknesses", "δ99: f' = 0.99; δ* = ∫(1−f')dη; θ = ∫f'(1−f')dη", "",
+             f"η99 = {fmt(eta99)}, δ*·√(U/νx) = {fmt(ds)}, θ·√(U/νx) = {fmt(th)}")
+    rep.results = {"fpp0": s, "eta99": eta99, "ds": ds, "th": th}
+    return Result(fpp0=s, eta99=eta99, ds=ds, th=th, Cf_coeff=2 * s, report=rep)
