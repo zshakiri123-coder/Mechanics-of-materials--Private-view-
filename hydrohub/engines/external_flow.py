@@ -67,8 +67,8 @@ def boundary_layer(x, V, nu, regime="laminar"):
 
 
 def cd_sphere(Re):
-    """White (2006) curve fit, 0 < Re < 2e5."""
-    return 24 / Re + 6 / (1 + math.sqrt(Re)) + 0.4
+    """Smooth-sphere standard drag curve, Clift & Gauvin (1970): ±6 % for Re < 3×10⁵."""
+    return 24 / Re * (1 + 0.15 * Re ** 0.687) + 0.42 / (1 + 42500 * Re ** -1.16)
 
 
 def cd_cylinder(Re):
