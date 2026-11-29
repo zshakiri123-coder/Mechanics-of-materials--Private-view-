@@ -461,8 +461,13 @@ def best_section(kind, Q, S0, n, kn=1.0):
         b = optimize.brentq(f, 1e-6, 1e3)
         y = b * math.sqrt(3) / 2
         sec = Trap(b, theta=th)
+    elif kind == "circle":
+        # half-full semicircle: A = πD²/8, R = D/4  (b returned as the diameter D)
+        b = (Q * n / (kn * math.pi / 8 * 0.25 ** (2 / 3) * math.sqrt(S0))) ** (3 / 8)
+        y = b / 2
+        sec = Circle(b)
     else:
         raise ValueError(kind)
-    rep.step("Optimum proportions", "rect: y=b/2; trap: θ=60°, y=√3 b/2", "", f"b = {fmt(b)} m, y = {fmt(y)} m")
+    rep.step("Optimum proportions", "rect: y=b/2; trap: θ=60°, y=√3 b/2; circle: half-full (y=D/2)", "", f"b = {fmt(b)} m, y = {fmt(y)} m")
     rep.results = {"b": b, "y": y, "A": sec.A(y), "P": sec.P(y)}
     return Result(b=b, y=y, A=sec.A(y), P=sec.P(y), report=rep)
