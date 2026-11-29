@@ -19,7 +19,7 @@ TITLES = {1: "Giriş ve temel kavramlar", 2: "Akışkan özellikleri", 3: "Bası
           12: "Sıkıştırılabilir akış", 13: "Açık kanal akışı", 14: "Turbomakineler", 15: "HAD (CFD)"}
 TYPE_TR = {"numerical": "sayısal", "conceptual": "kavramsal", "parametric/computer": "parametrik/bilgisayar",
            "derivation": "türetme", "design/essay": "tasarım/deneme", "example": "çözümlü örnek"}
-STATUS_TR = {"PASS": "UYUMLU", "FAIL": "UYUMSUZ", "RFI": "VERİ EKSİK (şekil/tablo)", "PENDING": "SIRADA",
+STATUS_TR = {"PASS": "UYUMLU", "FAIL": "UYUMSUZ", "BOOKERR": "KİTAP FARKI (açıklamalı)", "RFI": "VERİ EKSİK (şekil/tablo)", "PENDING": "SIRADA",
              "CONCEPTUAL": "KAVRAMSAL (sayısal cevap yok)", "DESIGN": "TASARIM/DENEME (açık uçlu)"}
 
 
@@ -82,7 +82,7 @@ def main():
         summ.append({"ch": ch, "title": TITLES[ch], "examples": sum(r["kind"] == "örnek" for r in rr),
                      "problems": sum(r["kind"] == "problem" for r in rr),
                      "answered": sum(bool(r["answer"]) for r in rr),
-                     **{k: cnt.get(k, 0) for k in ("PASS", "FAIL", "RFI", "PENDING", "CONCEPTUAL", "DESIGN")}})
+                     **{k: cnt.get(k, 0) for k in ("PASS", "FAIL", "BOOKERR", "RFI", "PENDING", "CONCEPTUAL", "DESIGN")}})
     tot = Counter(r["status"] for r in rows)
     meta = {"generated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "total": len(rows),
             "status": dict(tot), "book": "Çengel & Cimbala, Fluid Mechanics: Fundamentals and Applications "
@@ -101,7 +101,7 @@ def write_xlsx(rows, summ, meta):
     from openpyxl.utils import get_column_letter
     wb = Workbook()
     hdr = Font(bold=True, color="FFFFFF"); fill = PatternFill("solid", fgColor="1F4E78")
-    colors = {"PASS": "C6EFCE", "FAIL": "FFC7CE", "RFI": "FFEB9C", "PENDING": "DDEBF7", "CONCEPTUAL": "EDEDED",
+    colors = {"PASS": "C6EFCE", "FAIL": "FFC7CE", "BOOKERR": "F8CBAD", "RFI": "FFEB9C", "PENDING": "DDEBF7", "CONCEPTUAL": "EDEDED",
               "DESIGN": "EDEDED"}
 
     def header(ws, cols, widths):
@@ -113,13 +113,13 @@ def write_xlsx(rows, summ, meta):
         ws.freeze_panes = "A2"
 
     ws = wb.active; ws.title = "Özet"
-    header(ws, ["Bölüm", "Başlık", "Çözümlü örnek", "Problem", "Cevap anahtarlı", "UYUMLU", "UYUMSUZ",
-                "VERİ EKSİK", "SIRADA", "KAVRAMSAL", "TASARIM/DENEME"], [8, 42, 12, 10, 12, 10, 10, 11, 10, 11, 14])
+    header(ws, ["Bölüm", "Başlık", "Çözümlü örnek", "Problem", "Cevap anahtarlı", "UYUMLU", "UYUMSUZ", "KİTAP FARKI",
+                "VERİ EKSİK", "SIRADA", "KAVRAMSAL", "TASARIM/DENEME"], [8, 42, 12, 10, 12, 10, 10, 11, 11, 10, 11, 14])
     for s in summ:
-        ws.append([s["ch"], s["title"], s["examples"], s["problems"], s["answered"], s["PASS"], s["FAIL"], s["RFI"],
-                   s["PENDING"], s["CONCEPTUAL"], s["DESIGN"]])
+        ws.append([s["ch"], s["title"], s["examples"], s["problems"], s["answered"], s["PASS"], s["FAIL"], s["BOOKERR"],
+                   s["RFI"], s["PENDING"], s["CONCEPTUAL"], s["DESIGN"]])
     n = len(summ) + 1
-    ws.append(["Σ", "Toplam"] + [f"=SUM({get_column_letter(c)}2:{get_column_letter(c)}{n})" for c in range(3, 12)])
+    ws.append(["Σ", "Toplam"] + [f"=SUM({get_column_letter(c)}2:{get_column_letter(c)}{n})" for c in range(3, 13)])
     for c in ws[n + 1]:
         c.font = Font(bold=True)
     ws.append([])

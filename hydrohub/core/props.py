@@ -169,3 +169,13 @@ def std_atmosphere(z):
         T = 216.65
         P = 22632.06 * math.exp(-g * (z - 11000) / (R * T))
     return {"T": T, "P": P, "rho": P / (R * T)}
+
+
+# Unused engine oil (Cengel Table A-7 style values): T °C -> (rho, mu)
+ENGINE_OIL = {0: (899.0, 3.814), 20: (888.1, 0.8374), 40: (876.1, 0.2177), 60: (864.0, 0.07399),
+              80: (852.0, 0.03232), 100: (840.0, 0.01718)}
+
+
+def engine_oil(T=20.0):
+    rho, mu = _interp(ENGINE_OIL, si(T) - 273.15 if isinstance(T, str) else T)
+    return {"rho": rho, "mu": mu, "nu": mu / rho}

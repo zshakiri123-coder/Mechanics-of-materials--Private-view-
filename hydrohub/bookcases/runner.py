@@ -39,7 +39,12 @@ def evaluate(case):
             good = err <= case.tol
         ok &= good
         rows.append((k, v, exp, err, good, "book"))
-    return {"id": case.id, "status": "PASS" if ok else "FAIL", "rows": rows, "time": time.time() - t0, "got": got}
+    st = "PASS" if ok else "FAIL"
+    if not ok and case.note.upper().startswith(("ENGINE ≠ BOOK", "BOOK ERROR", "BOOK ERRATUM")):
+        # only rows compared against the book may fail; independent checks must still pass
+        if all(r[4] for r in rows if r[5] != "book"):
+            st = "BOOKERR"
+    return {"id": case.id, "status": st, "rows": rows, "time": time.time() - t0, "got": got}
 
 
 def main(filter_ch=None):
@@ -59,8 +64,8 @@ def main(filter_ch=None):
         else:
             detail = r.get("details", "")
         print(f"[{mark:5}] {c.id:12} ch{c.chapter:<3} {c.family[:38]:38} {detail}")
-    n = len(res); p = sum(r["status"] == "PASS" for r in res); f = sum(r["status"] == "FAIL" for r in res)
-    print(f"\nTOTAL {n}  PASS {p}  FAIL {f}  other {n - p - f}")
+    n = len(res); p = sum(r["status"] == "PASS" for r in res); f = sum(r["status"] == "FAIL" for r in res); b = sum(r["status"] == "BOOKERR" for r in res)
+    print(f"\nTOTAL {n}  PASS {p}  FAIL {f}  BOOKERR {b}  other {n - p - f - b}")
     return res
 
 

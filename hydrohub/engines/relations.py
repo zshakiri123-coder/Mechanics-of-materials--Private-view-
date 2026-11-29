@@ -100,6 +100,9 @@ tpl("pipe", 8, "Single pipe: Darcy–Weisbach + Colebrook/laminar + minor losses
     ["V = Q/(pi*D**2/4)", "Re = rho*V*D/mu", "f = fD(Re, eps/D)",
      "hL = (f*L/D + K)*V**2/(2*g)", "dP = rho*g*hL", "Wpump = Q*dP"],
     {"V": "m/s", "Q": "m3/s", "hL": "m", "dP": "Pa", "Wpump": "W"}, defaults={**G, "K": 0.0, "eps": 0.0})
+tpl("duct", 8, "Non-circular duct: flow area A and hydraulic diameter Dh = 4A/P (Darcy–Colebrook)",
+    ["V = Q/A", "Re = rho*V*Dh/mu", "f = fD(Re, eps/Dh)", "hL = (f*L/Dh + K)*V**2/(2*g)", "dP = rho*g*hL",
+     "Wpump = Q*dP"], {"V": "m/s", "hL": "m", "dP": "Pa"}, defaults={**G, "K": 0.0, "eps": 0.0})
 tpl("pipe_laminar_inclined", 8, "Hagen–Poiseuille flow in an inclined pipe",
     ["Q = (dP - rho*g*L*sin(th))*pi*D**4/(128*mu*L)", "V = Q/(pi*D**2/4)", "Re = rho*V*D/mu"],
     {"Q": "m3/s"}, defaults={**G, "th": 0.0})
