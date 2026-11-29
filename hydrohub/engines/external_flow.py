@@ -1,0 +1,125 @@
+"""EFE — External Flow Engine (Chapters 10–11): drag, lift, boundary layers.
+
+Flat plate (laminar / turbulent / mixed / rough), boundary-layer thicknesses
+(Blasius laminar, 1/7-power turbulent), drag coefficient correlations for
+spheres and cylinders across Re, Stokes creeping flow and terminal velocity,
+drag/lift from user coefficients, tabulated C_D of common bodies.
+"""
+from __future__ import annotations
+import math
+from scipy import optimize
+
+from ..core.units import si
+from ..core.report import Report, Result, fmt
+
+CD_TABLE = {   # representative values, Re > 1e4 (Çengel Tables 11-1/11-2)
+    "sphere_laminar": 0.5, "sphere_turbulent": 0.2, "cylinder_laminar": 1.2, "cylinder_turbulent": 0.3,
+    "flat_plate_normal_3d": 1.1, "flat_plate_normal_2d": 2.0, "cube": 1.05, "hemisphere_concave_front": 1.2,
+    "hemisphere_convex_front": 0.4, "disk": 1.1, "car_sedan": 0.3, "bicycle_upright": 1.1,
+    "semi_truck": 0.9, "person_standing": 1.2, "square_rod_2d": 2.2, "parachute": 1.3,
+}
+
+
+def flat_plate_cf(ReL, regime="auto", eps_L=None, Re_cr=5e5):
+    """Average friction coefficient over a plate of length L (one side)."""
+    if eps_L:
+        return (1.89 - 1.62 * math.log10(eps_L)) ** -2.5, "rough"
+    if regime == "laminar" or (regime == "auto" and ReL < Re_cr):
+        return 1.328 / math.sqrt(ReL), "laminar"
+    if regime == "turbulent":
+        return 0.074 / ReL ** 0.2, "turbulent"
+    # combined laminar + turbulent (Re_cr = 5e5): Cf = 0.074/Re^0.2 − 1742/Re
+    return 0.074 / ReL ** 0.2 - 1742.0 / ReL, "mixed"
+
+
+def flat_plate(V, L, b=1.0, rho=1.2, mu=1.8e-5, regime="auto", sides=1, eps=None):
+    V, L, b, rho, mu = map(si, (V, L, b, rho, mu))
+    ReL = rho * V * L / mu
+    Cf, reg = flat_plate_cf(ReL, regime, eps_L=si(eps) / L if eps else None)
+    FD = sides * Cf * b * L * rho * V * V / 2
+    rep = Report(problem="Flat-plate friction drag")
+    rep.step("Reynolds number", "Re_L = ρVL/μ", "", f"Re_L = {fmt(ReL)} ({reg})")
+    rep.step("Friction coefficient", {"laminar": "C_f = 1.328/Re_L^{1/2}", "turbulent": "C_f = 0.074/Re_L^{1/5}",
+                                      "mixed": "C_f = 0.074/Re_L^{1/5} − 1742/Re_L",
+                                      "rough": "C_f = (1.89 − 1.62 log ε/L)^{−2.5}"}[reg], "", f"C_f = {fmt(Cf)}")
+    rep.step("Drag force", "F_D = C_f A ρV²/2", "", f"F_D = {fmt(FD)} N")
+    rep.results = {"ReL": ReL, "Cf": Cf, "FD": FD}
+    return Result(ReL=ReL, Cf=Cf, FD=FD, regime=reg, report=rep)
+
+
+def boundary_layer(x, V, nu, regime="laminar"):
+    x, V, nu = si(x), si(V), si(nu)
+    Re = V * x / nu
+    if regime == "laminar":
+        d, ds, th, cf = 4.91 * x / Re ** 0.5, 1.72 * x / Re ** 0.5, 0.664 * x / Re ** 0.5, 0.664 / Re ** 0.5
+        f = "δ = 4.91x/Re^{1/2}, δ* = 1.72x/Re^{1/2}, θ = 0.664x/Re^{1/2}"
+    elif regime == "turbulent_1/7":
+        d, ds, th, cf = 0.16 * x / Re ** (1 / 7), 0.020 * x / Re ** (1 / 7), 0.016 * x / Re ** (1 / 7), \
+            0.027 / Re ** (1 / 7)
+        f = "δ = 0.16x/Re^{1/7}, δ* = 0.020x/Re^{1/7}, θ = 0.016x/Re^{1/7} (Table 10-4 col. a)"
+    else:
+        d, ds, th, cf = 0.38 * x / Re ** 0.2, 0.048 * x / Re ** 0.2, 0.037 * x / Re ** 0.2, 0.059 / Re ** 0.2
+        f = "δ = 0.38x/Re^{1/5}, δ* = 0.048x/Re^{1/5}, θ = 0.037x/Re^{1/5} (1/7 power)"
+    rep = Report(problem=f"Boundary layer ({regime})")
+    rep.step("Thicknesses", f, f"Re_x = {fmt(Re)}", f"δ = {fmt(d)} m, δ* = {fmt(ds)} m, θ = {fmt(th)} m")
+    rep.results = {"Re_x": Re, "delta": d, "delta_star": ds, "theta": th, "Cf_x": cf}
+    return Result(Re_x=Re, delta=d, delta_star=ds, theta=th, Cf_x=cf, H=ds / th, report=rep)
+
+
+def cd_sphere(Re):
+    """White (2006) curve fit, 0 < Re < 2e5."""
+    return 24 / Re + 6 / (1 + math.sqrt(Re)) + 0.4
+
+
+def cd_cylinder(Re):
+    """White fit for a smooth circular cylinder, 1 < Re < 2e5."""
+    return 1 + 10 / Re ** (2 / 3)
+
+
+def body_drag(shape, V, D, rho=1.2, mu=1.8e-5, L=1.0, CD=None):
+    V, D, rho, mu, L = map(si, (V, D, rho, mu, L))
+    Re = rho * V * D / mu
+    if CD is None:
+        CD = cd_sphere(Re) if shape == "sphere" else cd_cylinder(Re)
+    A = math.pi * D * D / 4 if shape == "sphere" else D * L
+    FD = CD * A * rho * V * V / 2
+    rep = Report(problem=f"Drag on a {shape}")
+    rep.step("Re and C_D", "Re = ρVD/μ; C_D(Re)", "", f"Re = {fmt(Re)}, C_D = {fmt(CD)}")
+    rep.step("Drag", "F_D = C_D A ρV²/2", "", f"F_D = {fmt(FD)} N")
+    rep.results = {"Re": Re, "CD": CD, "FD": FD}
+    return Result(Re=Re, CD=CD, FD=FD, report=rep)
+
+
+def terminal_velocity(D, rho_p, rho=1.2, mu=1.8e-5, g=9.81, shape="sphere", law="auto"):
+    """Settling velocity: Stokes if Re<1 else iterate with C_D(Re)."""
+    D, rho_p, rho, mu = map(si, (D, rho_p, rho, mu))
+    Vs = (rho_p - rho) * g * D * D / (18 * mu)
+    Re = rho * Vs * D / mu
+    rep = Report(problem="Terminal velocity")
+    rep.step("Stokes estimate", "V = (ρ_p − ρ) g D²/(18μ)", "", f"V = {fmt(Vs)} m/s, Re = {fmt(Re)}")
+    if law == "stokes" or (law == "auto" and Re < 1):
+        V = Vs
+    else:
+        f = lambda V: (rho_p - rho) * g * math.pi * D ** 3 / 6 - cd_sphere(rho * V * D / mu) * \
+            math.pi * D * D / 4 * rho * V * V / 2
+        V = optimize.brentq(f, 1e-9, 1e4)
+        rep.step("Drag-law iteration", "W − F_B = C_D(Re) A ρV²/2", "", f"V = {fmt(V)} m/s")
+    rep.results = {"V": V, "Re": rho * V * D / mu}
+    return Result(V=V, Re=rho * V * D / mu, report=rep)
+
+
+def drag_lift(V, A, rho=1.2, CD=None, CL=None):
+    V, A, rho = map(si, (V, A, rho))
+    q = rho * V * V / 2
+    out = Result(report=Report(problem="Drag & lift"))
+    if CD is not None:
+        out["FD"] = CD * A * q; out["P_drag"] = out["FD"] * V
+    if CL is not None:
+        out["FL"] = CL * A * q
+    out.report.step("Forces", "F = C A ρV²/2", f"q = {fmt(q)} Pa", ", ".join(f"{k} = {fmt(v)}" for k, v in out.items()))
+    out.report.results = dict(out)
+    return out
+
+
+def lift_required_speed(W, A, CL, rho=1.2):
+    return math.sqrt(2 * si(W) / (si(rho) * CL * si(A)))
