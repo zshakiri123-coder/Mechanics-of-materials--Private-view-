@@ -56,3 +56,8 @@ def RFI(pid, family, reason, engine="—"):
 def CON(pid, family, reason, kind="problem"):
     """Qualitative item (explain / sketch / discuss / open plot) — no numeric outcome to verify."""
     return P(pid, family, "—", status="CONCEPTUAL", note=reason, kind=kind)
+
+
+def DES(pid, family, reason, kind="problem"):
+    """Open-ended design / software exercise (no unique numeric answer in the book)."""
+    return P(pid, family, "—", status="DESIGN", note=reason, kind=kind)
