@@ -82,14 +82,20 @@ def parallel(*pumps, Qmax=100.0):
         s = 0.0
         for p in pumps:
             if p(0) > H:
-                s += optimize.brentq(lambda q: p(q) - H, 0, Qmax)
+                hi = Qmax
+                while p(hi) > H and hi < 1e12:
+                    hi *= 2
+                s += optimize.brentq(lambda q: p(q) - H, 0, hi)
         return s
     Hmax = max(p(0) for p in pumps)
 
     def H_of_Q(Q):
         if Q <= 0:
             return Hmax
-        return optimize.brentq(lambda H: Qtot(H) - Q, -1e6, Hmax - 1e-12)
+        lo = -1.0
+        while Qtot(lo) < Q:
+            lo *= 2
+        return optimize.brentq(lambda H: Qtot(H) - Q, lo, Hmax - 1e-12)
     return H_of_Q
 
 
@@ -189,6 +195,8 @@ def npsh_available(P_inlet_abs, V_inlet, Pv, rho=998.0, g=G):
 def turbine_scaling(DA, nA, QA, HA, bhpA, etaA, HB, nB=None, DB=None, rho=998.0, g=G):
     """Geometrically similar turbine at the same C_H, C_Q, C_P (BEP) + Moody step-up."""
     DA, nA, QA, HA, bhpA, HB = map(si, (DA, nA, QA, HA, bhpA, HB))
+    if nB is None and DB is not None:          # same C_H at a given diameter → speed
+        nB = nA * (DA / si(DB)) * math.sqrt(HB / HA)
     nB = si(nB) if nB is not None else nA
     if DB is None:
         DB = DA * (nA / nB) * math.sqrt(HB / HA)
@@ -201,4 +209,55 @@ def turbine_scaling(DA, nA, QA, HA, bhpA, etaA, HB, nB=None, DB=None, rho=998.0,
     rep.step("Flow & power", "Q ∝ nD³, bhp ∝ n³D⁵", "", f"Q_B = {fmt(QB)} m³/s, bhp_B = {fmt(bhpB)} W")
     rep.step("Moody efficiency step-up", "η_B = 1 − (1 − η_A)(D_A/D_B)^{1/5}", "", f"η_B = {fmt(etaB)}")
     rep.results = {"DB": DB, "QB": QB, "bhpB": bhpB, "etaB": etaB}
-    return Result(DB=DB, QB=QB, bhpB=bhpB, etaB=etaB, report=rep)
+    return Result(DB=DB, nB=nB, QB=QB, bhpB=bhpB, etaB=etaB, report=rep)
+
+
+def pipe_system(dz, D, L, eps=0.0, sumK=0.0, nu=1.004e-6, alpha_exit=0.0, g=G):
+    """Required head H(Q) = Δz + (f L/D + ΣK + α_exit) V²/2g with Darcy f from Colebrook / 64/Re."""
+    from .equation_engine import _fD
+    dz, D, L, eps, nu = si(dz), si(D), si(L), si(eps), si(nu)
+    A = math.pi * D * D / 4
+
+    def H(q):
+        if q <= 0:
+            return dz
+        V = q / A
+        f = _fD(V * D / nu, eps / D)
+        return dz + (f * L / D + sumK + alpha_exit) * V * V / (2 * g)
+    return H
+
+
+def pelton(r, Vj, Dj, beta, eta=1.0, n=None, rho=998.0):
+    """Pelton wheel: Q = Vj·A_jet; optimum ωr = Vj/2; bhp = η ρ Q ωr (Vj − ωr)(1 − cos β)."""
+    r, Vj, Dj, b, rho = si(r), si(Vj), si(Dj), si(beta), si(rho)
+    Q = Vj * math.pi * Dj * Dj / 4
+    w = si(n) if n is not None else Vj / (2 * r)
+    bhp = eta * rho * Q * w * r * (Vj - w * r) * (1 - math.cos(b))
+    rep = Report(problem="Pelton wheel")
+    rep.step("Flow", "Q = V_j π D_j²/4", "", f"Q = {fmt(Q)} m³/s")
+    rep.step("Optimum speed", "ω r = V_j/2", "", f"n = {fmt(w * 60 / (2 * math.pi))} rpm")
+    rep.step("Shaft power", "bhp = η ρ Q ωr (V_j − ωr)(1 − cos β)", "", f"bhp = {fmt(bhp)} W")
+    rep.results = {"Q": Q, "n_rpm": w * 60 / (2 * math.pi), "bhp": bhp}
+    return Result(Q=Q, n_rpm=w * 60 / (2 * math.pi), bhp=bhp, report=rep)
+
+
+def francis(n, Q, r1, b1, r2, b2, alpha2=None, alpha1=None, beta2=None, beta1=None, rho=998.0, g=G):
+    """Francis runner (2 = inlet, 1 = outlet), Çengel convention: α from radial, β blade angle from
+    the tangential direction. Give either the flow angles (α2, α1) or the blade angles (β2, β1)."""
+    w = si(n); Q = si(Q); r1, b1, r2, b2 = map(si, (r1, b1, r2, b2))
+    V2n = Q / (2 * math.pi * r2 * b2); V1n = Q / (2 * math.pi * r1 * b1)
+    V2t = V2n * math.tan(si(alpha2)) if alpha2 is not None else w * r2 - V2n / math.tan(si(beta2))
+    V1t = V1n * math.tan(si(alpha1)) if alpha1 is not None else w * r1 - V1n / math.tan(si(beta1))
+    a2 = math.degrees(math.atan2(V2t, V2n)); a1 = math.degrees(math.atan2(V1t, V1n))
+    B2 = math.degrees(math.atan2(V2n, w * r2 - V2t)); B1 = math.degrees(math.atan2(V1n, w * r1 - V1t))
+    bhp = si(rho) * Q * w * (r2 * V2t - r1 * V1t)
+    H = bhp / (si(rho) * g * Q)
+    swirl = "none" if abs(V1t) < 1e-9 else ("forward" if V1t > 0 else "reverse")
+    rep = Report(problem="Francis turbine runner (Euler)")
+    rep.step("Normal velocities", "V_n = V̇/(2π r b)", "", f"V2n = {fmt(V2n)}, V1n = {fmt(V1n)} m/s")
+    rep.step("Tangential velocities", "V_t = V_n tan α  or  ωr − V_n/tan β", "", f"V2t = {fmt(V2t)}, V1t = {fmt(V1t)} m/s")
+    rep.step("Angles", "α = atan(V_t/V_n), β = atan(V_n/(ωr − V_t))", "",
+             f"α2 = {fmt(a2)}°, α1 = {fmt(a1)}°, β2 = {fmt(B2)}°, β1 = {fmt(B1)}° ({swirl} swirl)")
+    rep.step("Power & head", "bhp = ρ V̇ ω (r2V2t − r1V1t),  H = bhp/(ρ g V̇)", "", f"bhp = {fmt(bhp)} W, H = {fmt(H)} m")
+    rep.results = {"bhp": bhp, "H": H, "alpha2": a2, "alpha1": a1, "beta2": B2, "beta1": B1}
+    return Result(bhp=bhp, H=H, alpha2=a2, alpha1=a1, beta2=B2, beta1=B1, swirl=swirl, report=rep)
