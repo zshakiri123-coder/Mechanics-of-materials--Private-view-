@@ -43,9 +43,16 @@ def all_cases():
 
 def P(pid, family, engine, run=None, expect=None, ref=None, tol=0.02, note="", status="TEST", kind="problem"):
     """Compact constructor for end-of-chapter problems: P("3-45", ...)."""
+    if pid.startswith("Ex "):
+        return Case(pid, int(pid[3:].split("-")[0]), "example", family, engine, run, expect or {}, tol, note, status, ref)
     ch = int(pid.split("-")[0])
     return Case(f"Prob {pid}", ch, kind, family, engine, run, expect or {}, tol, note, status, ref)
 
 
 def RFI(pid, family, reason, engine="—"):
     return P(pid, family, engine, status="RFI", note=reason)
+
+
+def CON(pid, family, reason, kind="problem"):
+    """Qualitative item (explain / sketch / discuss / open plot) — no numeric outcome to verify."""
+    return P(pid, family, "—", status="CONCEPTUAL", note=reason, kind=kind)

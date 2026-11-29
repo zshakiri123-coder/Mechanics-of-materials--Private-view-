@@ -10,6 +10,7 @@ field from Navier–Stokes / Euler (with integrability check), circulation,
 flow rate between streamlines, stagnation points.
 """
 from __future__ import annotations
+import math
 import sympy as sp
 
 from ..core.report import Report, Result
@@ -172,8 +173,10 @@ class Field:
         rho = sp.Symbol(rho, positive=True) if isinstance(rho, str) else rho
         mu = sp.Symbol(mu, positive=True) if isinstance(mu, str) else mu
         a = self.acceleration()
-        lap = lambda c: sp.diff(c, x, 2) + sp.diff(c, y, 2) + sp.diff(c, z, 2)
         U = [self.u, self.v, self.w]
+        if self.coords != "cartesian":
+            return self._pressure_cyl(rho, mu, a, g_vec)
+        lap = lambda c: sp.diff(c, x, 2) + sp.diff(c, y, 2) + sp.diff(c, z, 2)
         grad = [sp.simplify(-rho * a[i] + mu * lap(U[i]) + rho * sp.sympify(g_vec[i])) for i in range(3)]
         # integrability: mixed partials equal
         X = [x, y, z]
@@ -184,6 +187,25 @@ class Field:
         P = sp.integrate(grad[0], x)
         P += sp.integrate(sp.simplify(grad[1] - sp.diff(P, y)), y)
         P += sp.integrate(sp.simplify(grad[2] - sp.diff(P, z)), z)
+        return sp.simplify(P)
+
+    def _pressure_cyl(self, rho, mu, a, g_vec):
+        """Cylindrical (r, θ, z): ∂P/∂r, (1/r)∂P/∂θ, ∂P/∂z from NS with the cylindrical viscous terms."""
+        ur, ut, uz = self.u, self.v, self.w
+        L = lambda c: sp.diff(r * sp.diff(c, r), r) / r + sp.diff(c, th, 2) / r ** 2 + sp.diff(c, z, 2)
+        vis = [L(ur) - ur / r ** 2 - 2 / r ** 2 * sp.diff(ut, th), L(ut) - ut / r ** 2 + 2 / r ** 2 * sp.diff(ur, th), L(uz)]
+        G = [sp.sympify(gv) for gv in g_vec]
+        dPr = sp.simplify(-rho * a[0] + mu * vis[0] + rho * G[0])
+        dPt = sp.simplify(r * (-rho * a[1] + mu * vis[1] + rho * G[1]))      # ∂P/∂θ
+        dPz = sp.simplify(-rho * a[2] + mu * vis[2] + rho * G[2])
+        Q = [(dPr, r), (dPt, th), (dPz, z)]
+        for i in range(3):
+            for j in range(i + 1, 3):
+                if sp.simplify(sp.diff(Q[i][0], Q[j][1]) - sp.diff(Q[j][0], Q[i][1])) != 0:
+                    raise ValueError("∇P not integrable: velocity field is not a Navier–Stokes solution")
+        P = sp.integrate(dPr, r)
+        P += sp.integrate(sp.simplify(dPt - sp.diff(P, th)), th)
+        P += sp.integrate(sp.simplify(dPz - sp.diff(P, z)), z)
         return sp.simplify(P)
 
     def stagnation_points(self):
@@ -248,3 +270,48 @@ def superpose(*elements):
     def psi(xp, yp):
         return float(sp.im(sp.N(F.subs(Z, xp + 1j * yp))))
     return {"F": F, "W": W, "velocity": velocity, "psi": psi}
+
+
+# ---------------------------------------------------------------------------
+# Coordinate transforms and exact fully-developed (parallel) flow solutions
+# ---------------------------------------------------------------------------
+def cyl_to_cart(ur, ut, theta):
+    """(u_r, u_θ) at angle θ → (u, v).  Works with numbers or sympy expressions."""
+    c, s = (sp.cos(theta), sp.sin(theta)) if isinstance(theta, sp.Basic) else (math.cos(theta), math.sin(theta))
+    return ur * c - ut * s, ur * s + ut * c
+
+
+def cart_to_cyl(u, v, theta):
+    c, s = (sp.cos(theta), sp.sin(theta)) if isinstance(theta, sp.Basic) else (math.cos(theta), math.sin(theta))
+    return u * c + v * s, -u * s + v * c
+
+
+def fully_developed(rhs, bcs, geometry="planar", var=None):
+    """Exact solution of a 1-D fully developed viscous flow.
+
+    planar : d²u/dξ² = rhs                (Couette / Poiseuille / films)
+    axial  : (1/r) d/dr (r du/dr) = rhs    (pipes, annuli)
+    swirl  : d/dr [(1/r) d(r u)/dr] = rhs  (rotating cylinders)
+    bcs    : list of (ξ0, value) for no-slip, (ξ0, "slope", value) for a shear condition,
+             or ("regular",) for finiteness on the axis (axial geometry).
+    """
+    X = var if var is not None else (r if geometry != "planar" else sp.Symbol("xi", real=True))
+    f = sp.Function("U")
+    if geometry == "planar":
+        ode = sp.Eq(sp.diff(f(X), X, 2), rhs)
+    elif geometry == "axial":
+        ode = sp.Eq(sp.diff(X * sp.diff(f(X), X), X) / X, rhs)
+    else:
+        ode = sp.Eq(sp.diff(sp.diff(X * f(X), X) / X, X), rhs)
+    sol = sp.dsolve(ode, f(X)).rhs
+    C = sorted([s for s in sol.free_symbols if s.name.startswith("C")], key=str)
+    eqs = []
+    for bc in bcs:
+        if bc[0] == "regular":
+            eqs.append(sp.limit(X * sp.diff(sol, X), X, 0))
+        elif len(bc) == 3:
+            eqs.append(sp.diff(sol, X).subs(X, bc[0]) - bc[2])
+        else:
+            eqs.append(sol.subs(X, bc[0]) - bc[1])
+    cs = sp.solve(eqs, C, dict=True)[0]
+    return sp.simplify(sol.subs(cs))
