@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HydroHub Engines</title>
+<style>
+:root{--bg:#f6f8fb;--panel:#fff;--ink:#1c2733;--mute:#5b6b7c;--line:#d7dee7;--acc:#1565c0;--water:#4fa3e0;--ok:#2e7d32;--bad:#c62828}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1720;--panel:#16212d;--ink:#e3eaf2;--mute:#9fb0c2;--line:#2a3a4b;--acc:#64b5f6;--water:#3d8fd0}}
+:root[data-theme="dark"]{--bg:#0f1720;--panel:#16212d;--ink:#e3eaf2;--mute:#9fb0c2;--line:#2a3a4b;--acc:#64b5f6;--water:#3d8fd0}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:16px;margin:0 auto 0 0}select,input,textarea,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+button{cursor:pointer;background:var(--acc);color:#fff;border:none}button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+main{display:grid;grid-template-columns:240px 1fr;gap:14px;padding:14px 16px;max-width:1400px;margin:auto}
+nav{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}nav div{display:flex;gap:8px;align-items:center;padding:6px;border-radius:6px;cursor:pointer}
+nav div:hover,nav div.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}nav svg{width:22px;height:22px;flex:none;stroke:var(--acc);fill:none;stroke-width:1.6}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.grid label{display:flex;flex-direction:column;font-size:12px;color:var(--mute)}
+.tabs button{background:transparent;color:var(--mute);border:none;border-bottom:2px solid transparent;border-radius:0}.tabs button.on{color:var(--acc);border-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}th{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.mute{color:var(--mute);font-size:12px}code{font-size:12px}
+svg.draw{width:100%;max-width:640px;height:auto;background:color-mix(in srgb,var(--water) 5%,transparent);border-radius:8px}
+@media (max-width:760px){main{grid-template-columns:1fr}nav{display:flex;overflow-x:auto}nav div span{display:none}td,th{font-size:12px}}
+@media print{header,nav,.noprint{display:none}main{display:block;padding:0}section.card{border:none;padding:0}table{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="t_title">Fluid Mechanics &amp; Hydraulic Engineering AI Hub</h1>
+  <select id="lang"></select>
+  <select id="units"><option value="SI">SI</option><option value="US">US Customary</option></select>
+  <select id="mode"><option>MANUAL</option><option disabled>AUTO (AI)</option><option disabled>HYBRID (AI)</option></select>
+  <button class="ghost" id="theme">◐</button>
+</header>
+<main>
+  <nav id="nav"></nav>
+  <div>
+    <section class="card" id="form"></section>
+    <section class="card">
+      <div class="tabs noprint"><button data-v="book" class="on" id="t_book">Detailed Book</button><button data-v="quick" id="t_quick">Quick</button><button data-v="graph" id="t_graph">Graphic</button>
+        <span style="float:right"><button class="ghost" onclick="window.print()" id="t_print">Print</button> <button class="ghost" id="pdf">PDF</button></span></div>
+      <div id="out" class="mute">—</div>
+    </section>
+  </div>
+</main>
+<script>
+const LANGS={en:"English",tr:"Türkçe",fr:"Français",de:"Deutsch",es:"Español",ar:"العربية",zh:"中文",ru:"Русский",fa:"فارسی",ja:"日本語"};
+const I18N={
+ title:{en:"Fluid Mechanics & Hydraulic Engineering AI Hub",tr:"Akışkanlar Mekaniği ve Hidrolik Mühendisliği AI Merkezi",fr:"Centre IA de mécanique des fluides et d'hydraulique",de:"KI-Zentrum Strömungsmechanik & Wasserbau",es:"Centro IA de mecánica de fluidos e hidráulica",ar:"مركز الذكاء الاصطناعي لميكانيكا الموائع والهندسة الهيدروليكية",zh:"流体力学与水利工程 AI 中心",ru:"ИИ-центр механики жидкости и гидротехники",fa:"مرکز هوش مصنوعی مکانیک سیالات و مهندسی هیدرولیک",ja:"流体力学・水理工学 AI ハブ"},
+ book:{en:"Detailed Book",tr:"Ayrıntılı Kitap",fr:"Détaillé",de:"Ausführlich",es:"Detallado",ar:"مفصل",zh:"详细",ru:"Подробно",fa:"تشریحی",ja:"詳細"},
+ quick:{en:"Quick",tr:"Hızlı",fr:"Rapide",de:"Schnell",es:"Rápido",ar:"سريع",zh:"快速",ru:"Кратко",fa:"سریع",ja:"簡易"},
+ graph:{en:"Graphic",tr:"Grafik",fr:"Graphique",de:"Grafik",es:"Gráfico",ar:"رسومي",zh:"图形",ru:"График",fa:"گرافیکی",ja:"図解"},
+ print:{en:"Print",tr:"Yazdır",fr:"Imprimer",de:"Drucken",es:"Imprimir",ar:"طباعة",zh:"打印",ru:"Печать",fa:"چاپ",ja:"印刷"},
+ solve:{en:"Solve",tr:"Çöz",fr:"Résoudre",de:"Lösen",es:"Resolver",ar:"حل",zh:"求解",ru:"Решить",fa:"حل",ja:"解く"},
+ step:{en:"Step",tr:"Adım",fr:"Étape",de:"Schritt",es:"Paso",ar:"خطوة",zh:"步骤",ru:"Шаг",fa:"گام",ja:"手順"},
+ formula:{en:"General formula",tr:"Genel formül",fr:"Formule générale",de:"Allgemeine Formel",es:"Fórmula general",ar:"الصيغة العامة",zh:"通用公式",ru:"Общая формула",fa:"فرمول کلی",ja:"一般式"},
+ subst:{en:"Substitution",tr:"Sayısal yerine koyma",fr:"Application numérique",de:"Einsetzen",es:"Sustitución",ar:"التعويض",zh:"代入",ru:"Подстановка",fa:"جایگذاری",ja:"代入"},
+ result:{en:"Result",tr:"Sonuç",fr:"Résultat",de:"Ergebnis",es:"Resultado",ar:"النتيجة",zh:"结果",ru:"Результат",fa:"نتیجه",ja:"結果"},
+ verif:{en:"Verification",tr:"Doğrulama",fr:"Vérification",de:"Prüfung",es:"Verificación",ar:"التحقق",zh:"校核",ru:"Проверка",fa:"صحت‌سنجی",ja:"検証"},
+ extra:{en:"Additional equations (one per line)",tr:"Ek denklemler (her satıra bir)",fr:"Équations supplémentaires",de:"Zusätzliche Gleichungen",es:"Ecuaciones adicionales",ar:"معادلات إضافية",zh:"附加方程",ru:"Доп. уравнения",fa:"معادلات اضافی",ja:"追加の式"},
+ hint:{en:"Enter any subset of values with units (e.g. 5 cm, 0.2 ft3/s, 30 deg). Leave unknowns empty — the engine solves forward or inverse.",tr:"Bilinen değerleri birimleriyle girin (ör. 5 cm, 0.2 ft3/s, 30 deg). Bilinmeyenleri boş bırakın — motor ileri veya ters çözer."}
+};
+const MODULES=[
+ ["uee","Universal equation engine","M4 12h16M12 4v16M6 6l12 12"],
+ ["hydrostatics","01 Hydrostatics — plane surfaces","M4 4v16M4 20h16M6 8l8 12"],
+ ["channel","06/07 Open channel & structures","M2 7l5 10h10l5-10M5 13h14"],
+ ["network","03/04 Pipes & networks","M3 12h6M15 12h6M9 9h6v6H9zM12 3v6M12 15v6"],
+ ["compressible","Compressible flow","M3 18l9-12 9 12M9 18l3-4 3 4"],
+ ["water_hammer","09 Water hammer (MOC)","M2 16c3-8 5 8 8 0s5 8 8 0 3 8 4 0"],
+ ["external","10/11 Drag & boundary layer","M3 12c6-6 12-6 18 0M3 12c6 6 12 6 18 0"],
+ ["hydrology","08 Hydrology","M4 20c2-8 4-12 8-12s6 4 8 12M12 3v3"],
+];
+let L="en",VIEW="book",LAST=null,TPL=[];
+const $=s=>document.querySelector(s);const t=k=>(I18N[k]&&(I18N[k][L]||I18N[k].en))||k;
+function initLang(){const s=$("#lang");for(const[k,v]of Object.entries(LANGS))s.add(new Option(v,k));s.onchange=()=>{L=s.value;document.documentElement.dir=["ar","fa"].includes(L)?"rtl":"ltr";applyI18n();render()}}
+function applyI18n(){$("#t_title").textContent=t("title");$("#t_book").textContent=t("book");$("#t_quick").textContent=t("quick");$("#t_graph").textContent=t("graph");$("#t_print").textContent=t("print");document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i))}
+function nav(){const n=$("#nav");n.innerHTML="";MODULES.forEach(([id,name,path],i)=>{const d=document.createElement("div");d.innerHTML=`<svg viewBox="0 0 24 24"><path d="${path}"/></svg><span>${name}</span>`;d.onclick=()=>{document.querySelectorAll("nav div").forEach(x=>x.classList.remove("on"));d.classList.add("on");FORMS[id]()};if(!i)d.classList.add("on");n.appendChild(d)})}
+async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+function field(id,label,val=""){return `<label>${label}<input id="${id}" value="${val}"></label>`}
+// ---------------------------------------------------------------- forms
+const FORMS={
+ uee(){const opts=TPL.map(x=>`<option value="${x.id}">Ch.${x.chapter} — ${x.title}</option>`).join("");
+  $("#form").innerHTML=`<select id="tpl" style="max-width:100%">${opts}<option value="">(custom equations only)</option></select><p class="mute" data-i="hint">${t("hint")}</p><div id="eqs" class="mute"></div><div class="grid" id="vars"></div><label class="mute" data-i="extra">${t("extra")}</label><textarea id="extra" rows="3" style="width:100%"></textarea><p><button id="go">${t("solve")}</button></p>`;
+  const fill=()=>{const x=TPL.find(z=>z.id==$("#tpl").value);const eqs=x?x.equations:[];$("#eqs").innerHTML=eqs.map(e=>`<code>${e}</code>`).join("<br>");
+   const names=new Set();eqs.concat($("#extra").value.split("\n")).join(" ").replace(/[A-Za-z_]\w*/g,m=>{if(!/^(sqrt|sin|cos|tan|atan|asin|acos|log10|log|exp|pi|fD|fturb|fHaaland|sinh|cosh|tanh|abs|ln)$/.test(m))names.add(m)});
+   const keep={};document.querySelectorAll("#vars input").forEach(i=>keep[i.id.slice(2)]=i.value);
+   $("#vars").innerHTML=[...names].map(n=>field("v_"+n,n+(x&&x.units[n]?` [${x.units[n]}]`:""),keep[n]??(x&&x.defaults[n]!==undefined?x.defaults[n]:""))).join("")};
+  $("#tpl").onchange=fill;$("#extra").onchange=fill;fill();
+  $("#go").onclick=async()=>{const known={};document.querySelectorAll("#vars input").forEach(i=>{if(i.value.trim())known[i.id.slice(2)]=isNaN(i.value)?i.value:+i.value});
+   try{LAST=await post("/api/uee",{template:$("#tpl").value||null,known,extra:$("#extra").value.split("\n")});render()}catch(e){$("#out").textContent=e.message}}},
+ hydrostatics(){$("#form").innerHTML=`<div class="grid"><label>shape<select id="shape"><option>rectangle</option><option>circle</option><option>triangle_apex_up</option><option>triangle_apex_down</option><option>trapezoid</option></select></label>${field("b","b (width)","1 m")}${field("h","h (height)","1.2 m")}${field("D","D (circle)","1 m")}${field("theta","θ from horizontal","90 deg")}${field("s_top","slant distance surface→top edge","8 m")}${field("P0","surface gage pressure","0 kPa")}${field("layers","layers JSON [[thick,rho],...,[null,rho]]","")}${field("hinge","hinge (slant from top edge)","")}</div><p><button id="go">${t("solve")}</button></p>`;
+  $("#go").onclick=async()=>{const sh=$("#shape").value;const dims=sh=="circle"?{D:$("#D").value}:{b:$("#b").value,h:$("#h").value,b_top:$("#b").value,b_bottom:$("#D").value};
+   const p={shape:sh,dims,theta:$("#theta").value,s_top:$("#s_top").value,P0:$("#P0").value};if($("#layers").value)p.layers=JSON.parse($("#layers").value);if($("#hinge").value)p.hinge_s=$("#hinge").value;
+   try{LAST=await post("/api/engine",{engine:"plane_surface",params:p});render()}catch(e){$("#out").textContent=e.message}}},
+ channel(){$("#form").innerHTML=`<div class="grid"><label>task<select id="task"><option>uniform</option><option>critical</option><option>jump</option><option>gvf</option><option>weir</option><option>sluice</option></select></label><label>section<select id="sec"><option>rect</option><option>trap</option><option>triangle</option><option>circle</option></select></label>${field("b","b / D","4 m")}${field("z","side slope z (H:V)","1.5")}${field("n","Manning n","0.014")}${field("S0","slope S0","0.002")}${field("Q","Q","10 m3/s")}${field("y","y (or y1)","")}${field("L","GVF length / weir P_w","1000 m")}${field("y3","sluice: opening a / tailwater y3","0.25 m")}</div><p><button id="go">${t("solve")}</button></p>`;
+  $("#go").onclick=async()=>{const task=$("#task").value,sec=$("#sec").value;const p={task,section:sec,b:$("#b").value,D:$("#b").value,z:$("#z").value,n:$("#n").value,S0:$("#S0").value,Q:$("#Q").value};
+   if(task=="uniform"&&$("#y").value){p.y=$("#y").value;delete p.Q}if(task=="jump")p.y1=$("#y").value;if(task=="gvf"){p.y_start=$("#y").value;p.L=$("#L").value}
+   if(task=="weir"){p.kind="sharp_rect";p.y1=$("#y").value;p.Pw=$("#L").value}if(task=="sluice"){p.y1=$("#y").value;p.a=$("#y3").value}
+   try{LAST=await post("/api/engine",{engine:"channel",params:p});render()}catch(e){$("#out").textContent=e.message}}},
+ network(){const ex={rho:998,mu:0.001002,nodes:[{kind:"reservoir",name:"A",head:5},{kind:"reservoir",name:"B",head:13},{kind:"junction",name:"J",z:0}],links:[{type:"pump",name:"P",a:"A",b:"J",power:"8 kW",eff:0.7},{type:"pipe",name:"1",a:"J",b:"B",L:36,D:0.04,eps:4.5e-5},{type:"pipe",name:"2",a:"J",b:"B",L:36,D:0.08,eps:4.5e-5}]};
+  $("#form").innerHTML=`<p class="mute">Nodes: reservoir / junction (demand). Links: pipe (L, D, eps, K, C_hw), pump (curve [a0,a1,a2] | table | power | head), valve (D, K). Example = Çengel Ex. 8-7.</p><textarea id="net" rows="12" style="width:100%">${JSON.stringify(ex,null,1)}</textarea><p><button id="go">${t("solve")}</button></p>`;
+  $("#go").onclick=async()=>{try{LAST=await post("/api/engine",{engine:"network",params:JSON.parse($("#net").value)});render()}catch(e){$("#out").textContent=e.message}}},
+ compressible(){$("#form").innerHTML=`<div class="grid"><label>kind<select id="kind"><option>normal</option><option>oblique</option><option>isentropic</option><option>pm</option></select></label>${field("M","Ma (Ma1)","2.0")}${field("theta","θ (deflection)","10 deg")}${field("k","k","1.4")}</div><p><button id="go">${t("solve")}</button></p>`;
+  $("#go").onclick=async()=>{const p={kind:$("#kind").value,M1:$("#M").value,M:$("#M").value,theta:$("#theta").value,k:$("#k").value};try{LAST=await post("/api/engine",{engine:"compressible",params:p});render()}catch(e){$("#out").textContent=e.message}}},
+ water_hammer(){$("#form").innerHTML=`<div class="grid">${field("L","pipe length","1000 m")}${field("D","diameter","0.5 m")}${field("a","wave speed a","1000 m/s")}${field("f","Darcy f","0.02")}${field("H","reservoir head","100 m")}${field("V0","initial velocity","1.5 m/s")}${field("tc","closure time (linear)","0 s")}${field("N","reaches","20")}</div><p><button id="go">${t("solve")}</button></p>`;
+  $("#go").onclick=async()=>{const p={};["L","D","a","f","H","V0","tc","N"].forEach(k=>p[k]=$("#"+k).value);try{LAST=await post("/api/engine",{engine:"water_hammer",params:p});render()}catch(e){$("#out").textContent=e.message}}},
+ external(){$("#form").innerHTML=`<div class="grid">${field("V","free-stream V","2 m/s")}${field("L","plate length","5 m")}${field("b","width","1 m")}${field("rho","ρ","876")}${field("mu","μ","0.2177")}</div><p><button id="go">${t("solve")}</button></p>`;
+  $("#go").onclick=async()=>{const p={};["V","L","b","rho","mu"].forEach(k=>p[k]=$("#"+k).value);try{LAST=await post("/api/engine",{engine:"flat_plate",params:p});render()}catch(e){$("#out").textContent=e.message}}},
+ hydrology(){$("#form").innerHTML=`<div class="grid">${field("C","runoff coefficient C","0.6")}${field("i","intensity i (mm/h)","50")}${field("A","area A (km²)","2")}</div><p><button id="go">${t("solve")}</button></p>`;
+  $("#go").onclick=async()=>{const p={C:$("#C").value,i:$("#i").value,A:$("#A").value};try{LAST=await post("/api/engine",{engine:"rational",params:p});render()}catch(e){$("#out").textContent=e.message}}},
+};
+// ---------------------------------------------------------------- output
+const US={"m":[3.28084,"ft"],"m3/s":[35.3147,"ft³/s"],"Pa":[1.450377e-4,"psi"],"N":[0.224809,"lbf"],"W":[1.341022e-3,"hp"],"m/s":[3.28084,"ft/s"],"kg/s":[2.20462,"lbm/s"],"kN":[224.809,"lbf"]};
+function fmt(v){if(typeof v!=="number")return String(v);const a=Math.abs(v);return a!==0&&(a<1e-3||a>=1e6)?v.toExponential(4):(+v.toPrecision(5)).toString()}
+function render(){const o=$("#out");if(!LAST){o.textContent="—";return}const r=LAST;
+ if(VIEW=="book"){o.innerHTML=`<p><b>${r.problem||""}</b></p>${r.assumptions&&r.assumptions.length?`<p class="mute">${r.assumptions.join("; ")}</p>`:""}<table><tr><th>${t("step")}</th><th>${t("formula")}</th><th>${t("subst")}</th><th>${t("result")}</th></tr>${r.steps.map(s=>`<tr><td>${s.title}</td><td><code>${s.formula}</code></td><td><code>${s.substitution}</code></td><td>${s.result}${s.note?`<div class="mute">${s.note}</div>`:""}</td></tr>`).join("")}</table>${checks(r)}`}
+ else if(VIEW=="quick"){const us=$("#units").value=="US";o.innerHTML=`<table>${Object.entries(r.results).map(([k,v])=>{let s=fmt(v)+" (SI)";return `<tr><td>${k}</td><td>${s}</td></tr>`}).join("")}</table>${checks(r)}<p class="mute">Inputs accept SI and US units directly (e.g. "51 ft3/s", "2 in"). Results are SI; use the unit field of each input to work in US Customary.</p>`}
+ else o.innerHTML=draw(r)+checks(r)}
+function checks(r){return r.checks&&r.checks.length?`<p><b>${t("verif")}</b></p>`+r.checks.map(c=>`<div class="${c.passed?"pass":"fail"}">${c.passed?"✔":"✘"} ${c.name} <span class="mute">${c.detail||""}</span></div>`).join(""):""+(r.warnings||[]).map(w=>`<div class="fail">⚠ ${w}</div>`).join("")}
+function poly(pts,W,H,pad=30){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const sx=v=>pad+(v-x0)/((x1-x0)||1)*(W-2*pad),sy=v=>H-pad-(v-y0)/((y1-y0)||1)*(H-2*pad);return{sx,sy,path:pts.map((p,i)=>(i?"L":"M")+sx(p[0]).toFixed(1)+" "+sy(p[1]).toFixed(1)).join(" ")}}
+function draw(r){const d=r.drawing||{};const W=640,H=300;
+ if(d.type=="channel"){const sh=d.shape;const left=sh.map(([T,y])=>[-T/2,y]).reverse(),right=sh.map(([T,y])=>[T/2,y]);const all=left.concat(right);const P=poly(all,W,H);
+  const Ty=sh.reduce((a,b)=>Math.abs(b[1]-d.y)<Math.abs(a[1]-d.y)?b:a)[0];
+  return `<svg class="draw" viewBox="0 0 ${W} ${H}"><path d="${P.path}" stroke="currentColor" fill="none" stroke-width="2"/><path d="${all.filter(p=>p[1]<=d.y).map((p,i)=>(i?"L":"M")+P.sx(p[0]).toFixed(1)+" "+P.sy(p[1]).toFixed(1)).join(" ")}Z" fill="var(--water)" opacity=".45"/><line x1="${P.sx(-Ty/2)}" x2="${P.sx(Ty/2)}" y1="${P.sy(d.y)}" y2="${P.sy(d.y)}" stroke="var(--acc)" stroke-width="2"/><line x1="30" x2="${W-30}" y1="${P.sy(d.yc)}" y2="${P.sy(d.yc)}" stroke="#e65100" stroke-dasharray="6 4"/><text x="34" y="${P.sy(d.yc)-4}" fill="#e65100" font-size="12">y_c = ${fmt(d.yc)} m</text><text x="${W/2}" y="${P.sy(d.y)-6}" fill="var(--acc)" font-size="12">y = ${fmt(d.y)} m</text></svg>`}
+ if(d.type=="gvf"){const pts=d.x.map((x,i)=>[x,d.y[i]-d.S0*x]);const bed=d.x.map(x=>[x,-d.S0*x]);const all=pts.concat(bed);const P=poly(all,W,H);const b=poly(all,W,H);
+  return `<svg class="draw" viewBox="0 0 ${W} ${H}"><path d="${P.path.split("M").slice(0,2).join("M")}" stroke="var(--acc)" fill="none" stroke-width="2"/><path d="${bed.map((p,i)=>(i?"L":"M")+P.sx(p[0]).toFixed(1)+" "+P.sy(p[1]).toFixed(1)).join(" ")}" stroke="currentColor" stroke-width="3" fill="none"/><text x="40" y="20" font-size="12">${r.results.type||""}  y_n=${fmt(d.yn)}  y_c=${fmt(d.yc)}</text></svg>`}
+ if(d.type=="water_hammer"){const pts=d.t.map((x,i)=>[x,d.H[i]]);const P=poly(pts,W,H);return `<svg class="draw" viewBox="0 0 ${W} ${H}"><path d="${P.path}" stroke="var(--acc)" fill="none" stroke-width="1.6"/><text x="40" y="20" font-size="12">H(t) at valve — max ${fmt(Math.max(...d.H))} m</text></svg>`}
+ if(d.type=="plane_gate"){const s0=d.s_top,s1=s0+Math.max(...d.poly.map(p=>p[1]));const P=poly([[0,0],[1,-s1*1.1]],W,H);const k=0.6/Math.max(1e-9,s1);
+  return `<svg class="draw" viewBox="0 0 ${W} ${H}"><line x1="30" x2="${W-30}" y1="${P.sy(0)}" y2="${P.sy(0)}" stroke="var(--water)" stroke-width="2"/><line x1="${P.sx(0.3)}" x2="${P.sx(0.3)}" y1="${P.sy(-s0)}" y2="${P.sy(-s1)}" stroke="currentColor" stroke-width="5"/><path d="M${P.sx(0.3)} ${P.sy(-s0)} L${P.sx(0.3+s0*k)} ${P.sy(-s0)} L${P.sx(0.3+s1*k)} ${P.sy(-s1)} L${P.sx(0.3)} ${P.sy(-s1)}Z" fill="var(--water)" opacity=".4"/><line x1="${P.sx(0.95)}" x2="${P.sx(0.32)}" y1="${P.sy(-(s0+d.s_p))}" y2="${P.sy(-(s0+d.s_p))}" stroke="#c62828" stroke-width="3" marker-end="url(#a)"/><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4 0 8z" fill="#c62828"/></marker></defs><text x="${P.sx(0.6)}" y="${P.sy(-(s0+d.s_p))-6}" font-size="12" fill="#c62828">F_R = ${fmt(d.F/1000)} kN</text></svg>`}
+ if(d.type=="jump"){return `<svg class="draw" viewBox="0 0 ${W} 200"><path d="M20 180 L620 180" stroke="currentColor" stroke-width="3"/><path d="M20 180 L20 ${180-120*d.y1/d.y2} L280 ${180-120*d.y1/d.y2} C330 ${180-120*d.y1/d.y2} 330 60 380 60 L620 60 L620 180Z" fill="var(--water)" opacity=".45"/><text x="40" y="${170-120*d.y1/d.y2}" font-size="12">y1 = ${fmt(d.y1)} m</text><text x="460" y="52" font-size="12">y2 = ${fmt(d.y2)} m</text></svg>`}
+ if(d.type=="network"){return `<p class="mute">Heads (m): ${Object.entries(d.heads).map(([k,v])=>k+"="+fmt(v)).join(", ")}</p>`}
+ const ks=Object.entries(r.results).filter(([k,v])=>typeof v=="number");if(!ks.length)return "<p class='mute'>—</p>";const mx=Math.max(...ks.map(([k,v])=>Math.abs(v)))||1;
+ return `<svg class="draw" viewBox="0 0 ${W} ${24*ks.length+10}">${ks.map(([k,v],i)=>`<rect x="140" y="${8+24*i}" height="16" width="${470*Math.abs(v)/mx}" fill="var(--acc)" opacity=".7"/><text x="8" y="${20+24*i}" font-size="12">${k}</text><text x="146" y="${20+24*i}" font-size="11" fill="#fff">${fmt(v)}</text>`).join("")}</svg>`}
+document.querySelectorAll(".tabs button[data-v]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");VIEW=b.dataset.v;render()});
+$("#theme").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme=="dark"?"light":"dark"};
+$("#pdf").onclick=async()=>{if(!LAST)return;const r=await fetch("/api/pdf",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({report:LAST,lang:L})});const b=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="hydrohub-report.pdf";a.click()};
+(async()=>{initLang();nav();TPL=await (await fetch("/api/templates")).json();FORMS.uee();applyI18n()})();
+</script>
+</body>
+</html>
