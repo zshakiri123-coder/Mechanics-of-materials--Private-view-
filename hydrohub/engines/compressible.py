@@ -260,3 +260,36 @@ def cd_nozzle(P0, T0, A_throat, A_exit, Pb, R=287.0, k=1.4):
     rep.results = {"Me": Me, "Pe": Pe, "mdot": m, "regime": regime}
     return Result(Me=Me, Pe=Pe, mdot=m, regime=regime, A_shock=Ashock, P_sub=P_sub, P_sup=P_sup,
                   P_shock_exit=P_shock_exit, report=rep)
+
+
+# ----------------------------------------------------------- real-gas speed of sound
+def speed_of_sound_eos(eos, T, P, params, k=None, cv=None):
+    """Speed of sound for any explicit equation of state P(v, T) (specific volume v in m³/kg, SI units).
+    eos: expression string in v, T and the names in `params` (e.g. "R*T/(v - b) - a/v**2").
+    With cv: exact isentropic route (∂P/∂v)_s = (∂P/∂v)_T − T (∂P/∂T)_v² / cv  (Maxwell relation),
+    which also gives k = cp/cv with cp − cv = −T (∂P/∂T)_v² / (∂P/∂v)_T.
+    With k only: Eq. 12-10, c² = k (∂P/∂ρ)_T = −k v² (∂P/∂v)_T."""
+    import sympy as sp
+    v_, T_ = sp.symbols("v T", positive=True)
+    loc = {"v": v_, "T": T_, **{n: sp.Float(float(si(x))) for n, x in params.items()}}
+    Pe = sp.sympify(eos, locals=loc)
+    T, P = float(si(T)), float(si(P))
+    Pv = sp.lambdify(v_, sp.diff(Pe, v_).subs(T_, T)); PT = sp.lambdify(v_, sp.diff(Pe, T_).subs(T_, T))
+    f = sp.lambdify(v_, Pe.subs(T_, T) - P)
+    v0 = float(loc["R"]) * T / P if "R" in loc else 1.0
+    v = optimize.brentq(f, v0 * 0.2, v0 * 5)
+    dPv, dPT = float(Pv(v)), float(PT(v))
+    rep = Report(problem="Speed of sound from an equation of state")
+    rep.step("Specific volume", "P(v, T) = P", f"T = {fmt(T)} K, P = {fmt(P)} Pa", f"v = {fmt(v)} m³/kg")
+    rep.step("Derivatives", "(∂P/∂v)_T, (∂P/∂T)_v", "", f"{fmt(dPv)} Pa·kg/m³, {fmt(dPT)} Pa/K")
+    if cv is not None:
+        cv = float(si(cv))
+        dPvs = dPv - T * dPT ** 2 / cv
+        k = (cv - T * dPT ** 2 / dPv) / cv
+        rep.step("Isentropic slope", "(∂P/∂v)_s = (∂P/∂v)_T − T(∂P/∂T)_v²/cv", "", f"k = {fmt(k)}")
+    else:
+        dPvs = k * dPv
+    c = math.sqrt(-v * v * dPvs)
+    rep.step("Speed of sound", "c² = −v² (∂P/∂v)_s", "", f"c = {fmt(c)} m/s")
+    rep.results = {"c": c, "v": v, "k": k}
+    return Result(c=c, v=v, k=k, dPdv_T=dPv, dPdT_v=dPT, report=rep)
