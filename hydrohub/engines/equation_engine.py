@@ -74,7 +74,7 @@ fHaaland = sp.Function("fHaaland")
 CUSTOM_NUMERIC = {"fD": _fD, "fturb": _fturb, "fHaaland": _haaland}
 LOCALS = {
     "fD": fD, "fturb": fturb, "fHaaland": fHaaland,
-    "log10": lambda x: sp.log(x, 10), "ln": sp.log, "log": sp.log, "cot": sp.cot, "sec": sp.sec, "atan2": sp.atan2, "pi": sp.pi, "e": sp.E,
+    "log10": lambda x: sp.log(x, 10), "ln": sp.log, "log": sp.log, "cot": sp.cot, "sec": sp.sec, "atan2": sp.atan2, "pi": sp.pi,
     "sqrt": sp.sqrt, "exp": sp.exp, "sin": sp.sin, "cos": sp.cos, "tan": sp.tan,
     "asin": sp.asin, "acos": sp.acos, "atan": sp.atan, "sinh": sp.sinh, "cosh": sp.cosh,
     "tanh": sp.tanh, "asinh": sp.asinh, "Abs": sp.Abs, "abs": sp.Abs,
