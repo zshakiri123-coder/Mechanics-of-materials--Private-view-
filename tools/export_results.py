@@ -31,28 +31,65 @@ def num(v):
         return None
 
 
-def _eval_chapter(ch, out):
-    """Worker: evaluate the TEST cases of one chapter and dump the results (keeps peak memory low)."""
+def _row(x):
+    conv = lambda v: num(v) if isinstance(v, (int, float)) or type(v).__module__ == "numpy" else (
+        None if v is None else str(v))
+    e = x[3]
+    return [x[0], conv(x[1]), conv(x[2]), None if e is None else num(e) if isinstance(e, (int, float)) or
+            type(e).__module__ == "numpy" else None, bool(x[4]), *(x[5:6])]
+
+
+def _eval_chapter(ch, out, only=None):
+    """Worker: evaluate the TEST cases of one chapter (or the listed ids) and dump the results. Each case gets a
+    120-s alarm; a case that overruns is reported on stderr and left for the parent to retry in a fresh process."""
+    import signal
+
+    class _TO(Exception):
+        pass
+
+    def _alarm(*_):
+        raise _TO()
+    signal.signal(signal.SIGALRM, _alarm)
     res = {}
     for c in all_cases():
-        if c.chapter == ch and c.status == "TEST":
+        if c.status != "TEST" or (only is not None and c.id not in only) or (only is None and c.chapter != ch):
+            continue
+        signal.alarm(120)
+        try:
             r = evaluate(c)
-            res[c.id] = {"status": r["status"], "details": r.get("details", ""),
-                         "rows": [[x[0], num(x[1]) if num(x[1]) is not None else (None if x[1] is None else str(x[1])),
-                                   num(x[2]) if num(x[2]) is not None else (None if x[2] is None else str(x[2])),
-                                   (lambda e: None if e is None else (float(e) if num(e) is not None else None))(x[3]),
-                                   bool(x[4]), *(x[5:6])] for x in r.get("rows", [])]}
+            res[c.id] = {"status": r["status"], "details": r.get("details", ""), "rows": [_row(x) for x in r.get("rows", [])]}
+        except _TO:
+            print(f"timeout: {c.id}", file=sys.stderr, flush=True)
+        finally:
+            signal.alarm(0)
+        json.dump(res, open(out, "w"))
     json.dump(res, open(out, "w"))
 
 
 def _eval_all():
     import subprocess, tempfile
-    ev = {}
+    ev, want = {}, {c.id: c.chapter for c in all_cases() if c.status == "TEST"}
     with tempfile.TemporaryDirectory() as d:
         for ch in range(1, 16):
             out = os.path.join(d, f"{ch}.json")
-            subprocess.run([sys.executable, __file__, "--eval", str(ch), out], check=True)
-            ev.update(json.load(open(out)))
+            try:
+                subprocess.run([sys.executable, __file__, "--eval", str(ch), out], check=True, timeout=1800)
+            except subprocess.TimeoutExpired:
+                print(f"chapter {ch}: worker timed out", file=sys.stderr)
+            if os.path.exists(out):
+                ev.update(json.load(open(out)))
+        for attempt, seed in enumerate(("11", "23", "37")):          # retry overrun cases in fresh processes
+            miss = [i for i in want if i not in ev]
+            if not miss:
+                break
+            out = os.path.join(d, f"retry{attempt}.json")
+            env = dict(os.environ, PYTHONHASHSEED=seed)
+            try:
+                subprocess.run([sys.executable, __file__, "--eval", "0", out, ",".join(miss)], env=env, timeout=1800)
+            except subprocess.TimeoutExpired:
+                pass
+            if os.path.exists(out):
+                ev.update(json.load(open(out)))
     return ev
 
 
@@ -203,6 +240,6 @@ def write_xlsx(rows, summ, meta):
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--eval":
-        _eval_chapter(int(sys.argv[2]), sys.argv[3])
+        _eval_chapter(int(sys.argv[2]), sys.argv[3], set(sys.argv[4].split(",")) if len(sys.argv) > 4 else None)
     else:
         main()
