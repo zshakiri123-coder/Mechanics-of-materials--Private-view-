@@ -93,3 +93,23 @@ def slipper_bearing(h_of_x, L, V, mu, P0=0.0, N=2000):
     rep.step("Load per unit width", "W/b = ∫(P − P0) dx", "", f"{fmt(load)} N/m")
     rep.results = {"Pmax": float(P.max()), "load_per_width": load}
     return Result(x=xs, P=P, Pmax=float(P.max()), load=load, report=rep)
+
+
+def body_torque(r_of_z, L, gap, omega, mu, end_radii=(), n=4000):
+    """Viscous torque on an axisymmetric body of any profile r(z), 0 ≤ z ≤ L, rotating at ω inside a casing
+    with a uniform film `gap` (linear velocity profile): side dT = (μωr/gap)·r·2πr·ds, plus flat end disks
+    of the given radii (πμωR⁴/(2·gap) each). Numerical quadrature along the meridian."""
+    import numpy as np
+    L, gap, omega, mu = si(L), si(gap), si(omega), si(mu)
+    z = np.linspace(0, L, n + 1)
+    r = np.array([si(r_of_z(zz)) for zz in z])
+    drdz = np.gradient(r, z)
+    side = np.trapezoid(2 * np.pi * mu * omega / gap * r ** 3 * np.sqrt(1 + drdz ** 2), z)
+    ends = sum(np.pi * mu * omega * si(R) ** 4 / (2 * gap) for R in end_radii)
+    T = float(side + ends)
+    rep = Report(problem="Viscous torque on a rotating body")
+    rep.step("Side surface", "T_side = ∫ 2πμω r³/h · ds", f"h = {fmt(gap)} m", f"T_side = {fmt(float(side))} N·m")
+    rep.step("End disks", "T_end = πμωR⁴/(2h)", "", f"T_end = {fmt(float(ends))} N·m")
+    rep.step("Power", "W = Tω", "", f"T = {fmt(T)} N·m, W = {fmt(T * omega)} W")
+    rep.results = {"T": T, "W": T * omega}
+    return Result(T=T, W=T * omega, report=rep)
