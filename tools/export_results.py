@@ -44,7 +44,7 @@ def _eval_chapter(ch, out, only=None):
     120-s alarm; a case that overruns is reported on stderr and left for the parent to retry in a fresh process."""
     import signal
 
-    class _TO(Exception):
+    class _TO(BaseException):          # not caught by evaluate()'s `except Exception`
         pass
 
     def _alarm(*_):

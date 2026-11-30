@@ -115,16 +115,15 @@ def _p3_131_ref():
 
 
 def _p3_132():
-    z, C, n, gg, P0, r0 = sp.symbols("z C n g P_0 rho_0", positive=True)
-    Pf = sp.Function("P")
-    rho = (Pf(z) / C) ** (1 / n)
-    sol = sp.dsolve(sp.Eq(sp.diff(Pf(z), z), -rho * gg), Pf(z))
-    sol = sol[0] if isinstance(sol, list) else sol
-    expr = sp.simplify(sol.rhs)
-    Cc = sp.solve(sp.Eq(expr.subs(z, 0), P0), [s for s in expr.free_symbols if s.name.startswith("C")][0])
-    f = sp.lambdify((z,), expr.subs({[s for s in expr.free_symbols if s.name.startswith("C") and s.name != "C"][0]: Cc[0]}
-                                    if Cc else {}).subs({C: 1e5 / 1.2 ** 1.4, n: 1.4, gg: 9.81, P0: 1e5}))
-    return {"P_1km": float(f(1000.0))}
+    """dP/dz = −ρg with P = Cρⁿ: separate variables symbolically, ∫ P^(−1/n) dP = −g C^(−1/n) ∫ dz
+    (exact rational n = 7/5; deterministic, unlike sympy.dsolve whose run time depends on the hash seed)."""
+    Pv, Pd, z = sp.symbols("P P_d z", positive=True)
+    n, gg, P0, r0 = sp.Rational(7, 5), sp.Float(9.81), sp.Integer(100000), sp.Rational(6, 5)
+    C = P0 / r0 ** n
+    lhs = sp.integrate(Pv ** (-1 / n), (Pv, P0, Pd))
+    rhs = -gg * C ** (-1 / n) * z
+    roots = [complex(r.subs(z, 1000).evalf()) for r in sp.solve(sp.Eq(lhs, rhs), Pd)]
+    return {"P_1km": max(r.real for r in roots if abs(r.imag) < 1e-9 and r.real > 0)}   # physical (positive) root
 
 
 def _p3_132_ref():
