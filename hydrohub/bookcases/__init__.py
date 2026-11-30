@@ -38,7 +38,7 @@ def all_cases():
         for c in getattr(m, "CASES", []):
             if c.id not in pos:
                 pos[c.id] = len(out); out.append(c)
-            elif out[pos[c.id]].status != "TEST" and c.status == "TEST":
+            elif (out[pos[c.id]].status != "TEST" and c.status == "TEST") or (out[pos[c.id]].status == "RFI" and c.status != "RFI"):
                 out[pos[c.id]] = c          # a solved case (figure data read) supersedes an earlier RFI entry
     return out
 
