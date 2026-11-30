@@ -1,7 +1,7 @@
 """Chapter 1 end-of-chapter problems (units, weight, EES-type equation systems)."""
 import math
 from scipy import optimize
-from . import P, RFI
+from . import P, RFI, ART
 from ..core.units import si, to
 from ..engines.equation_engine import solve
 
@@ -62,6 +62,6 @@ CASES = [
       ref=lambda: {"usd_kg_12oz": 3.15 / (0.75 * 0.45359237), "usd_kg_320g": 8.75, "better": "320 g"}),
     P("1-34", "jet thrust in N and kgf", "units", lambda: {"N": si("85000 lbf"), "kgf": si("85000 lbf") / 9.80665},
       ref=lambda: {"N": 85000 * 4.4482216, "kgf": 85000 * 0.45359237}),
-    *[RFI(i, "inventory artefact", "chapter body text captured as a problem number (no problem statement)")
+    *[ART(i, "inventory artefact", "chapter body text captured as a problem number (no problem statement)")
       for i in ("1-1", "1-2", "1-5")],
 ]

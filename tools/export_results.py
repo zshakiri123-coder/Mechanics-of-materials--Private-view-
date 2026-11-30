@@ -20,7 +20,7 @@ TITLES = {1: "Giriş ve temel kavramlar", 2: "Akışkan özellikleri", 3: "Bası
 TYPE_TR = {"numerical": "sayısal", "conceptual": "kavramsal", "parametric/computer": "parametrik/bilgisayar",
            "derivation": "türetme", "design/essay": "tasarım/deneme", "example": "çözümlü örnek"}
 STATUS_TR = {"PASS": "UYUMLU", "FAIL": "UYUMSUZ", "BOOKERR": "KİTAP FARKI (açıklamalı)", "RFI": "VERİ EKSİK (şekil/tablo)", "PENDING": "SIRADA",
-             "CONCEPTUAL": "KAVRAMSAL (sayısal cevap yok)", "DESIGN": "TASARIM/DENEME (açık uçlu)"}
+             "CONCEPTUAL": "KAVRAMSAL (sayısal cevap yok)", "DESIGN": "TASARIM/DENEME (açık uçlu)", "ARTEFACT": "SORU DEĞİL (envanter artığı)"}
 
 
 def num(v):
@@ -89,7 +89,7 @@ def main():
         summ.append({"ch": ch, "title": TITLES[ch], "examples": sum(r["kind"] == "örnek" for r in rr),
                      "problems": sum(r["kind"] == "problem" for r in rr),
                      "answered": sum(bool(r["answer"]) for r in rr),
-                     **{k: cnt.get(k, 0) for k in ("PASS", "FAIL", "BOOKERR", "RFI", "PENDING", "CONCEPTUAL", "DESIGN")}})
+                     **{k: cnt.get(k, 0) for k in ("PASS", "FAIL", "BOOKERR", "RFI", "PENDING", "CONCEPTUAL", "DESIGN", "ARTEFACT")}})
     tot = Counter(r["status"] for r in rows)
     meta = {"generated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "total": len(rows),
             "status": dict(tot), "book": "Çengel & Cimbala, Fluid Mechanics: Fundamentals and Applications "
@@ -109,7 +109,7 @@ def write_xlsx(rows, summ, meta):
     wb = Workbook()
     hdr = Font(bold=True, color="FFFFFF"); fill = PatternFill("solid", fgColor="1F4E78")
     colors = {"PASS": "C6EFCE", "FAIL": "FFC7CE", "BOOKERR": "F8CBAD", "RFI": "FFEB9C", "PENDING": "DDEBF7", "CONCEPTUAL": "EDEDED",
-              "DESIGN": "EDEDED"}
+              "DESIGN": "EDEDED", "ARTEFACT": "F2F2F2"}
 
     def header(ws, cols, widths):
         ws.append(cols)
@@ -121,12 +121,12 @@ def write_xlsx(rows, summ, meta):
 
     ws = wb.active; ws.title = "Özet"
     header(ws, ["Bölüm", "Başlık", "Çözümlü örnek", "Problem", "Cevap anahtarlı", "UYUMLU", "UYUMSUZ", "KİTAP FARKI",
-                "VERİ EKSİK", "SIRADA", "KAVRAMSAL", "TASARIM/DENEME"], [8, 42, 12, 10, 12, 10, 10, 11, 11, 10, 11, 14])
+                "VERİ EKSİK", "SIRADA", "KAVRAMSAL", "TASARIM/DENEME", "SORU DEĞİL"], [8, 42, 12, 10, 12, 10, 10, 11, 11, 10, 11, 14, 11])
     for s in summ:
         ws.append([s["ch"], s["title"], s["examples"], s["problems"], s["answered"], s["PASS"], s["FAIL"], s["BOOKERR"],
-                   s["RFI"], s["PENDING"], s["CONCEPTUAL"], s["DESIGN"]])
+                   s["RFI"], s["PENDING"], s["CONCEPTUAL"], s["DESIGN"], s["ARTEFACT"]])
     n = len(summ) + 1
-    ws.append(["Σ", "Toplam"] + [f"=SUM({get_column_letter(c)}2:{get_column_letter(c)}{n})" for c in range(3, 13)])
+    ws.append(["Σ", "Toplam"] + [f"=SUM({get_column_letter(c)}2:{get_column_letter(c)}{n})" for c in range(3, 14)])
     for c in ws[n + 1]:
         c.font = Font(bold=True)
     ws.append([])

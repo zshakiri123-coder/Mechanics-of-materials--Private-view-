@@ -23,7 +23,7 @@ class Case:
     expect: dict = field(default_factory=dict)   # name -> book value
     tol: float = 0.02    # relative tolerance
     note: str = ""
-    status: str = "TEST"  # TEST | RFI | CONCEPTUAL | PARAMETRIC
+    status: str = "TEST"  # TEST | RFI | CONCEPTUAL | DESIGN | ARTEFACT
     ref: Optional[Callable] = None   # independent hand calculation (no engine), used when no book answer
 
 
@@ -58,6 +58,11 @@ def RFI(pid, family, reason, engine="—"):
 def CON(pid, family, reason, kind="problem"):
     """Qualitative item (explain / sketch / discuss / open plot) — no numeric outcome to verify."""
     return P(pid, family, "—", status="CONCEPTUAL", note=reason, kind=kind)
+
+
+def ART(pid, family, reason):
+    """Inventory entry that is not a question (chapter text, a caption or a table number captured as a problem id)."""
+    return P(pid, family, "—", status="ARTEFACT", note=reason)
 
 
 def DES(pid, family, reason, kind="problem"):

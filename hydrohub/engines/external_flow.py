@@ -7,6 +7,7 @@ drag/lift from user coefficients, tabulated C_D of common bodies.
 """
 from __future__ import annotations
 import math
+import numpy as np
 from scipy import optimize
 
 from ..core.units import si
@@ -183,3 +184,47 @@ def blasius(eta_max=10.0):
              f"η99 = {fmt(eta99)}, δ*·√(U/νx) = {fmt(ds)}, θ·√(U/νx) = {fmt(th)}")
     rep.results = {"fpp0": s, "eta99": eta99, "ds": ds, "th": th}
     return Result(fpp0=s, eta99=eta99, ds=ds, th=th, Cf_coeff=2 * s, report=rep)
+
+
+# ----------------------------------------------------------- digitized book charts
+# Curves digitized from the rendered pages of the supplied PDF (pixel colour tracing of the plotted line,
+# axes calibrated from the frame lines).  Used where the book itself reads a coefficient off a chart.
+FIGS = {
+    # Fig. 11-43, NACA 64(1)-412: (alpha deg, C_L/C_D)
+    "11-43:LD": [(-3.24, 0.0), (-2.10, 18.0), (-0.95, 36.3), (0.19, 53.7), (1.33, 69.5), (1.90, 76.1), (2.48, 82.1),
+                 (3.05, 87.6), (3.62, 92.4), (4.19, 96.1)],
+    # Fig. 11-45, NACA 23012 without flaps: (alpha deg, C_L); C_L,max = 1.52 (labelled)
+    "11-45:CL": [(-1.43, 0.033), (-0.59, 0.111), (0.25, 0.200), (1.09, 0.290), (1.93, 0.379), (2.77, 0.468),
+                 (3.61, 0.557), (4.45, 0.646), (5.29, 0.735), (6.13, 0.824), (6.97, 0.913), (7.82, 1.002),
+                 (8.66, 1.102), (9.50, 1.192), (10.34, 1.269), (11.18, 1.336), (12.02, 1.403), (12.86, 1.448)],
+    # Fig. 11-45, clean polar: (C_L, C_D)
+    "11-45:polar": [(0.156, 0.0057), (0.290, 0.0069), (0.423, 0.0080), (0.557, 0.0103), (0.690, 0.0114),
+                    (0.824, 0.0149), (0.958, 0.0172), (1.091, 0.0218), (1.225, 0.0321), (1.359, 0.0366),
+                    (1.492, 0.0401)],
+    # Fig. 11-53, smooth spinning sphere at Re = 6e4: (omega D / 2V, C_D) and (omega D / 2V, C_L)
+    "11-53:CD": [(0.0, 0.487), (0.21, 0.474), (0.36, 0.462), (0.51, 0.458), (0.67, 0.462), (0.82, 0.476),
+                 (0.97, 0.496), (1.13, 0.519), (1.28, 0.541), (1.44, 0.561), (1.59, 0.579), (1.74, 0.597),
+                 (1.90, 0.605), (2.05, 0.605)],
+    "11-53:CL": [(0.0, 0.0), (0.21, 0.036), (0.36, 0.072), (0.51, 0.111), (0.67, 0.153), (0.82, 0.200),
+                 (0.97, 0.259), (1.13, 0.308), (1.28, 0.336), (1.44, 0.353), (1.59, 0.363), (1.74, 0.369),
+                 (1.90, 0.370), (2.05, 0.366)],
+    # Fig. 11-34, smooth sphere through the drag crisis: (log10 Re, C_D)
+    "11-34:sphere": [(5.0, 0.432), (5.1, 0.417), (5.2, 0.399), (5.3, 0.378), (5.4, 0.323), (5.5, 0.111),
+                     (5.6, 0.083), (5.7, 0.082), (5.8, 0.093), (5.9, 0.113)],
+}
+
+
+def fig_value(fig, x):
+    """Linear interpolation on a digitized book chart (see FIGS)."""
+    pts = FIGS[fig]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    if not xs[0] <= x <= xs[-1]:
+        raise ValueError(f"{fig}: {x} outside the digitized range {xs[0]}…{xs[-1]}")
+    return float(np.interp(x, xs, ys))
+
+
+def fig_inverse(fig, y):
+    """x at which a monotonic digitized curve reaches y."""
+    pts = FIGS[fig]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return float(np.interp(y, ys, xs))

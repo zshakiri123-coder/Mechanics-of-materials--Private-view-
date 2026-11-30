@@ -239,5 +239,6 @@ CASES = [
       ref=lambda: {"h_cm": 100 * 0.2 / 2.1, "F": W * g * 0.2 * math.pi * 0.0225 - 79}),
     RFI("3-68E", "L-shaped gate", "book answer 30,900 lbm not reproducible from the drawn geometry (reading of Fig. P3-68E uncertain)"),
     RFI("3-69E", "L-shaped gate", "depends on Prob. 3-68E"),
-    RFI("3-134", "two gages and a manometer", "connection of the manometer arms in Fig. P3-134 is ambiguous"),
+    RFI("3-134", "two gages and a manometer", "Fig. P3-134 re-read at 150 dpi: gage P2 sits at the bottom of the oil layer "
+        "(SG 0.87) whose depth is neither drawn with a dimension nor stated, so P2 − P1 is not determined by the data"),
 ]

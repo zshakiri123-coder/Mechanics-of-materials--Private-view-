@@ -1,7 +1,7 @@
 """Chapter 8 review problems 8-80, 8-125E…8-138."""
 import math
 from scipy import integrate, optimize
-from . import P, RFI
+from . import P, RFI, ART
 from ..core.units import si, to
 from ..core.props import water, ROUGHNESS
 from ..engines.relations import run
@@ -120,5 +120,5 @@ CASES = [
     RFI("8-77E", "parametric on 8-76E", "depends on Prob. 8-76E (elevation truncated)"),
     RFI("8-121", "parametric on 8-120", "depends on Prob. 8-120 (data split across columns)"),
     RFI("8-131E", "truncated", "statement truncated in the PDF text"),
-    *[RFI(i, "inventory artefact", "chapter body text captured as a problem number (no problem statement)") for i in ("8-1", "8-7")],
+    *[ART(i, "inventory artefact", "chapter body text captured as a problem number (no problem statement)") for i in ("8-1", "8-7")],
 ]

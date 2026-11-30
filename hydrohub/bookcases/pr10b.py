@@ -2,7 +2,7 @@
 import math
 import numpy as np
 import sympy as sp
-from . import P, RFI, CON
+from . import P, RFI, CON, ART
 from ..core.props import air
 from ..engines import flow_field as ff
 from ..engines import external_flow as ef
@@ -118,7 +118,7 @@ CASES = [
       ref=lambda: {"delta_coeff": 0.027 * 72 / (2 * 7) * 7 / 6}, tol=1e-6),
     RFI("10-49", "Laplace in cylindrical coordinates", "velocity components of Prob. 10-48 not in the PDF text"),
     RFI("10-59", "spherical continuity", "statement truncated in the PDF text"),
-    *[RFI(i, "inventory artefact", "chapter body text captured as a problem number") for i in ("10-1", "10-3")],
+    *[ART(i, "inventory artefact", "chapter body text captured as a problem number") for i in ("10-1", "10-3")],
     *[CON(i, "qualitative", "explain / discuss / scaling argument — no numeric outcome")
       for i in ("10-13", "10-22", "10-24", "10-28", "10-39", "10-52", "10-89", "10-90", "10-91", "10-108")],
 ]

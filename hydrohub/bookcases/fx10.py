@@ -106,6 +106,7 @@ CASES = [
                           ff.fully_developed(-S("dP") / (S("L") * S("mu")), [("regular",), (S("R"), 0)], geometry="axial").subs(S("dP"), S("rho") * S("g") * S("L")))},
       {"ok": 1.0}, note="ΔP = ρg(z2 − z1): same driving term ⇒ same profile"),
     *[CON(i, "discussion", "explain / sketch / summarise — no numeric outcome") for i in QUAL],
-    RFI("10-19", "sperm speed", "speed must be scaled off Fig. 10-10"),
+    RFI("10-19", "sperm speed", "graphical estimate: Fig. 10-10 is a photograph without scale bar or time information, "
+        "so the swimming speed cannot be measured from the PDF"),
     RFI("10-61", "garbled", "statement text replaced by figure captions in the PDF"),
 ]

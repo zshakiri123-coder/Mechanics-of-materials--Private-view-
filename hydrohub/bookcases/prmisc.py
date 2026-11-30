@@ -4,7 +4,7 @@ import math
 import numpy as np
 import sympy as sp
 from scipy import integrate, optimize
-from . import P, RFI, CON
+from . import P, RFI, CON, ART
 from ..core.units import si, to
 from ..core.props import water, air
 from ..engines import flow_field as ff
@@ -20,7 +20,7 @@ X, Y = ff.x, ff.y
 same = lambda a_, b_: float(sp.simplify(sp.sympify(str(a_)) - sp.sympify(str(b_))) == 0)
 ok = lambda e: float(sp.simplify(e) == 0)
 S = lambda n: sp.Symbol(n, positive=True)
-ART = "chapter body text / figure caption captured as a problem number (no problem statement)"
+ART_NOTE = "chapter body text / figure caption captured as a problem number (no problem statement)"
 
 
 def _re_ratio_41_45():
@@ -112,14 +112,14 @@ CASES = [
     P("2-69", "slurry specific gravity vs solid mass fraction", "SYM",
       lambda: (lambda C, SGs: {"ok": ok(1 / (C / SGs + (1 - C)) - 1 / (1 + C * (1 / SGs - 1)))})(S("C"), S("SG_s")), {"ok": 1.0},
       note="volume additivity: 1/SG_m = C/SG_s + (1 − C)"),
-    RFI("2-72", "inventory artefact", ART),
+    ART("2-72", "inventory artefact", ART_NOTE),
     # ------------------------------------------------------------------ chapter 3
     CON("3-13E", "Pascal's law example", "qualitative"),
     P("3-88", "body fat fraction from average density", "SYM",
       lambda: (lambda rm, rf, ra: {"ok": ok(sp.solve(sp.Eq(ra, sp.Symbol("x") * rf + (1 - sp.Symbol("x")) * rm), sp.Symbol("x"))[0] -
                                              (rm - ra) / (rm - rf))})(S("rho_m"), S("rho_f"), S("rho_a")), {"ok": 1.0},
       note="book answer x_fat = (ρ_muscle − ρ_ave)/(ρ_muscle − ρ_fat) (volume fractions)"),
-    RFI("3-106", "inventory artefact", ART),
+    ART("3-106", "inventory artefact", ART_NOTE),
     # ------------------------------------------------------------------ chapter 4
     P("Ex 4-4", "analytic streamlines of the Ex 4-1 field", "FFE.stream_function",
       lambda: {"ok": same(ff.Field("0.5 + 0.8*x", "1.5 - 0.8*y").stream_function(), "0.5*y + 0.8*x*y - 1.5*x")}, {"ok": 1.0},
@@ -146,14 +146,14 @@ CASES = [
       lambda: (lambda h3: {"h3_ft": h3, "h2_ft": h3 + (155 * 5280 / 3600) ** 2 / (2 * 32.174) * 0.076 / 64})(848 * 8 / 64 / 12),
       ref=lambda: {"h3_ft": 8.0 * 848 / 64 / 12, "h2_ft": 8.0 * 848 / 64 / 12 + 227.33 ** 2 / 64.348 * 0.076 / 64}, tol=0.002),
     *[CON(i, "derivation", "derivation, no numeric outcome") for i in ("Ex 5-10", "Ex 5-11")],
-    RFI("5-1", "inventory artefact", ART),
+    ART("5-1", "inventory artefact", ART_NOTE),
     P("5-91", "average velocity from V(r): check with a parabolic profile", "SYM",
       lambda: (lambda R, Vm: {"ok": ok(2 / R ** 2 * sp.integrate(Vm * (1 - r_ ** 2 / R ** 2) * r_, (r_, 0, R)) - Vm / 2)})(S("R"), S("V_max")),
       {"ok": 1.0}, note="V_avg = (2/R²)∫V(r) r dr"),
     # ------------------------------------------------------------------ chapter 6
     CON("6-20", "jet force ∝ V²", "proportionality argument"),
     P("6-51", "Pelton power: maximum at bucket speed = Vj/2", "TME.pelton (optimiser)", _pelton_opt, {"omega_r/Vj": 0.5}, tol=1e-6),
-    RFI("6-52", "inventory artefact", ART),
+    ART("6-52", "inventory artefact", ART_NOTE),
     *[RFI(i, "truncated derivation", "statement truncated in the PDF text") for i in ("6-69", "6-70", "6-75")],
     P("6-72", "radial turbine maximum power = πnṁDV sin α", "SYM (Euler)",
       lambda: (lambda n, m, D, V, a: {"ok": ok(m * (2 * sp.pi * n) * (D / 2) * V * sp.sin(a) - sp.pi * n * m * D * V * sp.sin(a))})(
@@ -171,7 +171,7 @@ CASES = [
       lambda: {"Vm": solve(["rho_m*Vm*Lm/mu = rho_p*Vp*Lp/mu"], {"rho_m": 5 * 1.184, "rho_p": 1.184, "Vp": 52.0, "Lp": 1.12, "Lm": 0.112,
                                                                  "mu": 1.849e-5})["Vm"]},
       {"Vm": 104}, tol=0.003, note="5 atm at the same T ⇒ ρ_m = 5ρ_p; μ unchanged"),
-    RFI("7-1", "inventory artefact", ART),
+    ART("7-1", "inventory artefact", ART_NOTE),
     *[RFI(i, "merged text", "problem statement merged with figure text of another problem") for i in ("7-21", "7-97")],
     CON("7-95", "mass- vs force-based primary dimensions", "comparison/discussion"),
     P("7-103", "dimensional homogeneity of I = C dE/dt", "DAE.dims",
@@ -186,9 +186,9 @@ CASES = [
     P("Ex 11-4", "drag on a pipe spanning a river", "EFE.body_drag (cylinder)",
       lambda: {"FD": ef.body_drag("cylinder", 4.0, 0.022, rho=999.1, mu=water(15)["mu"], L=30).FD}, {"FD": 5275}, tol=0.01,
       note="engine C_D(Re = 7.7×10⁴) = 1.006 vs book chart 1.0"),
-    *[RFI(i, "inventory artefact / merged text", ART) for i in ("11-1", "11-2", "11-98", "11-100")],
+    *[ART(i, "inventory artefact / merged text", ART_NOTE) for i in ("11-1", "11-2", "11-98", "11-100")],
     # ------------------------------------------------------------------ chapter 13
-    RFI("13-3", "inventory artefact", "Table 13-3 text captured as a problem number"),
+    ART("13-3", "inventory artefact", "Table 13-3 text captured as a problem number"),
     P("13-129", "V-notch flow with Torricelli velocity (H = 1 m)", "OCE.Triangle + quadrature",
       lambda: {f"Q_{a}": integrate.quad(lambda yy: oc.Triangle(theta=f"{90 - a / 2} deg").T(yy) * math.sqrt(2 * g * (1 - yy)), 0, 1)[0]
                for a in (25, 40, 60, 75)},

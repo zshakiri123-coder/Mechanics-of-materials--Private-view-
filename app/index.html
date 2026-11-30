@@ -92,7 +92,7 @@ svg.draw{width:100%;height:auto;max-width:100%;background:var(--water-soft);bord
 svg.draw text{fill:var(--ink);font:12px var(--f-mono)}
 .st{font:600 11px var(--f-mono);padding:3px 8px;border-radius:6px;white-space:nowrap;letter-spacing:.02em}
 .st.PASS{background:var(--ok-soft);color:var(--ok)}.st.FAIL{background:var(--bad-soft);color:var(--bad)}
-.st.RFI{background:var(--warn-soft);color:var(--warn)}.st.BOOKERR{background:var(--warn-soft);color:#c46a2b}.st.PENDING{background:var(--pend-soft);color:var(--pend)}
+.st.RFI{background:var(--warn-soft);color:var(--warn)}.st.BOOKERR{background:var(--warn-soft);color:#c46a2b}.st.PENDING{background:var(--pend-soft);color:var(--pend)}.st.ARTEFACT{background:transparent;color:var(--mute);border:1px dashed var(--line)}
 .st.CONCEPTUAL,.st.DESIGN{background:var(--grey-soft);color:var(--mute)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .kpi{border-radius:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line)}
@@ -431,6 +431,8 @@ kpi_total:["Toplam soru","Total items","Total","Gesamt","Total","المجموع"
 PASS:["UYUMLU","MATCH","CONFORME","STIMMT","COINCIDE","مطابق","一致","СОВПАДАЕТ","منطبق","一致"],
 FAIL:["UYUMSUZ","MISMATCH","ÉCART","ABWEICHUNG","DISCREPANCIA","غير مطابق","不一致","РАСХОЖДЕНИЕ","نامنطبق","不一致"],
 BOOKERR:["KİTAP FARKI","BOOK ERROR","ERREUR DU LIVRE","BUCHFEHLER","ERROR DEL LIBRO","خطأ في الكتاب","教材错误","ОШИБКА КНИГИ","خطای کتاب","教科書の誤り"],
+ARTEFACT:["SORU DEĞİL","NOT A QUESTION","PAS UNE QUESTION","KEINE AUFGABE","NO ES PREGUNTA","ليس سؤالًا","非题目","НЕ ЗАДАЧА","سؤال نیست","問題ではない"],
+d_ARTEFACT:["envanterde soru numarası gibi yakalanmış bölüm metni, şekil açıklaması veya tablo numarası","chapter text, a caption or a table number captured as a problem id in the inventory","texte du chapitre, légende ou numéro de tableau capté comme numéro de problème","Kapiteltext, Bildunterschrift oder Tabellennummer, als Aufgabennummer erfasst","texto del capítulo, pie de figura o número de tabla captado como número de problema","نص فصل أو تعليق شكل أو رقم جدول التُقط كرقم مسألة","被误识别为题号的正文、图注或表号","текст главы, подпись или номер таблицы, принятые за номер задачи","متن فصل، زیرنویس شکل یا شماره جدول که به‌اشتباه شماره سؤال ثبت شده","問題番号として拾われた本文・図の説明・表番号"],
 RFI:["VERİ EKSİK","DATA MISSING","DONNÉES MANQUANTES","DATEN FEHLEN","FALTAN DATOS","بيانات ناقصة","缺少数据","НЕТ ДАННЫХ","داده ناقص","データ不足"],
 PENDING:["SIRADA","PENDING","EN ATTENTE","AUSSTEHEND","PENDIENTE","قيد الانتظار","待处理","В ОЧЕРЕДИ","در صف","保留中"],
 CONCEPTUAL:["KAVRAMSAL","CONCEPTUAL","CONCEPTUEL","KONZEPTIONELL","CONCEPTUAL","مفاهيمي","概念题","КОНЦЕПТУАЛЬНЫЙ","مفهومی","概念問題"],
@@ -689,14 +691,14 @@ function draw(r){const d=r.drawing||{};const W=640,H=300;
  return `<svg class="draw" viewBox="0 0 ${W} ${26*ks.length+12}" role="img" aria-label="${esc(t("result"))}">${ks.map(([k,v,l],i)=>`<rect x="150" y="${8+26*i}" height="17" width="${Math.max(2,420*Math.abs(v)/mx)}" fill="var(--accent)" opacity=".75"/><text x="8" y="${21+26*i}">${esc(k)}</text><text x="${156+Math.max(2,420*Math.abs(v)/mx)}" y="${21+26*i}">${fmt(v)} ${esc(l)}</text>`).join("")}</svg>`}
 
 // ===================================================================== verification data
-const STC={PASS:"var(--ok)",FAIL:"var(--bad)",BOOKERR:"#c46a2b",RFI:"var(--warn)",PENDING:"var(--pend)",CONCEPTUAL:"var(--mute)",DESIGN:"var(--line)"};
+const STC={PASS:"var(--ok)",FAIL:"var(--bad)",BOOKERR:"#c46a2b",RFI:"var(--warn)",PENDING:"var(--pend)",CONCEPTUAL:"var(--mute)",DESIGN:"var(--line)",ARTEFACT:"#9aa5ad"};
 const STK=Object.keys(STC);
 let DATA=null,shown=60;
 async function loadData(){try{DATA=await (await fetch("results.json")).json()}catch(e){$("#kpis").innerHTML=`<div class="warnbox">${t("data_err")}</div>`;return}
  for(const id of ["fCh","fSt","fKind","fQ"])$("#"+id).addEventListener("input",()=>{shown=60;list()});
  $("#more").onclick=()=>{shown+=60;list()};renderData()}
 function renderData(){if(!DATA)return;const s=DATA.meta.status;
- $("#kpis").innerHTML=[[t("kpi_total"),DATA.meta.total],[t("PASS"),s.PASS||0],[t("FAIL"),s.FAIL||0],[t("BOOKERR"),s.BOOKERR||0],[t("RFI"),s.RFI||0],[t("CONCEPTUAL"),(s.CONCEPTUAL||0)+(s.DESIGN||0)]].map(([k,v])=>`<div class="kpi"><b>${v}</b><span>${esc(k)}</span></div>`).join("");
+ $("#kpis").innerHTML=[[t("kpi_total"),DATA.meta.total],[t("PASS"),s.PASS||0],[t("FAIL"),s.FAIL||0],[t("BOOKERR"),s.BOOKERR||0],[t("RFI"),s.RFI||0],[t("CONCEPTUAL"),(s.CONCEPTUAL||0)+(s.DESIGN||0)],[t("ARTEFACT"),s.ARTEFACT||0]].map(([k,v])=>`<div class="kpi"><b>${v}</b><span>${esc(k)}</span></div>`).join("");
  $("#legend").innerHTML=STK.map(k=>`<span><i style="background:${STC[k]}"></i>${esc(t(k))}</span>`).join("");
  $("#chTable").innerHTML=`<thead><tr><th>${t("chapter")}</th><th>${t("th_title")}</th><th class="num">${t("th_n")}</th><th class="num">${t("PASS")}</th><th class="num">${t("FAIL")}</th><th>${t("th_dist")}</th></tr></thead><tbody>`+DATA.summary.map(c=>{const n=c.examples+c.problems;
   return `<tr><td class="num">${c.ch}</td><td>${esc(chT(c))}</td><td class="num">${n}</td><td class="num">${c.PASS}</td><td class="num">${c.FAIL}</td><td><div class="stack">${STK.map(k=>c[k]?`<i style="width:${100*c[k]/n}%;background:${STC[k]}" title="${esc(t(k))} ${c[k]}"></i>`:"").join("")}</div></td></tr>`}).join("")+`</tbody>`;

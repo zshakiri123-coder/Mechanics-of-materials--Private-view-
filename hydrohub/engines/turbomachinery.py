@@ -261,3 +261,37 @@ def francis(n, Q, r1, b1, r2, b2, alpha2=None, alpha1=None, beta2=None, beta1=No
     rep.step("Power & head", "bhp = ρ V̇ ω (r2V2t − r1V1t),  H = bhp/(ρ g V̇)", "", f"bhp = {fmt(bhp)} W, H = {fmt(H)} m")
     rep.results = {"bhp": bhp, "H": H, "alpha2": a2, "alpha1": a1, "beta2": B2, "beta1": B1}
     return Result(bhp=bhp, H=H, alpha2=a2, alpha1=a1, beta2=B2, beta1=B1, swirl=swirl, report=rep)
+
+
+def npsh_line(dz_surface, D, L, eps=0.0, sumK=0.0, Patm=101325.0, Pv=3169.0, rho=998.0, nu=1.004e-6,
+              alpha2=1.05, g=G):
+    """Available NPSH of a suction line as a function of Q (Çengel Eq. 14-8 with the energy equation):
+    NPSH(Q) = (Patm − Pv)/(ρg) + (z1 − z2) − [f L/D + ΣK + (α2 − 1)] V²/2g."""
+    from .equation_engine import _fD
+    dz, D, L, eps, Patm, Pv, rho, nu = map(si, (dz_surface, D, L, eps, Patm, Pv, rho, nu))
+    A = math.pi * D * D / 4
+
+    def npsh(q):
+        V = q / A
+        f = _fD(V * D / nu, eps / D) if q > 0 else 0.0
+        return (Patm - Pv) / (rho * g) + dz - (f * L / D + sumK + alpha2 - 1) * V * V / (2 * g)
+    return npsh
+
+
+def cavitation_limit(npsh_avail, npsh_req, Qmax):
+    """Largest flow rate without cavitation: NPSH_available(Q) = NPSH_required(Q)."""
+    f = lambda q: npsh_avail(q) - npsh_req(q)
+    qs = np.linspace(1e-9, si(Qmax), 4000)
+    vals = [f(q) for q in qs]
+    root = None
+    for a, b, fa, fb in zip(qs[:-1], qs[1:], vals[:-1], vals[1:]):
+        if fa * fb <= 0:
+            root = optimize.brentq(f, a, b, xtol=1e-14)
+            break
+    if root is None:
+        raise ValueError("NPSH curves do not intersect in range")
+    rep = Report(problem="Cavitation-limited flow rate")
+    rep.step("Intersection", "NPSH_available(Q) = NPSH_required(Q)", "Brent",
+             f"Q = {fmt(root)} m³/s, NPSH = {fmt(npsh_req(root))} m")
+    rep.results = {"Q": root, "NPSH": npsh_req(root)}
+    return Result(Q=root, NPSH=npsh_req(root), report=rep)

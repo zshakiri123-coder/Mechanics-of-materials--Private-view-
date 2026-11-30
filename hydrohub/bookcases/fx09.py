@@ -78,5 +78,9 @@ CASES = [
       {"ok": 1.0}, note="V = ρgD²Δz/(32μL)"),
     *[CON(i, "qualitative", "sketch / discuss boundary conditions — no numeric outcome")
       for i in ("9-47", "9-63", "9-65", "9-78", "9-79", "9-80", "9-81", "9-114")],
-    *[RFI(i, "streamline plot", "speed must be scaled off the CFD figure; no legible spacing/scale in the PDF") for i in ("9-70", "9-71")],
+    RFI("9-70", "streamline plot", "graphical estimate (arrow + speed scaled off the CFD picture); in the supplied PDF the "
+        "statement places A between streamlines 1.65 and 1.66 while Fig. P9-70 labels the lines at A 1.70/1.71, so the "
+        "intended spacing cannot be identified"),
+    RFI("9-71", "streamline plot", "graphical estimate only: the speed at B must be scaled by eye from the line spacing in "
+        "Fig. P9-71 (no printed answer, no numeric data to verify against)"),
 ]
