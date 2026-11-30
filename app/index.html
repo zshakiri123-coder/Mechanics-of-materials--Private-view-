@@ -11,6 +11,7 @@
   --ok:#1d7a46; --ok-soft:#dcf1e4; --bad:#b3261e; --bad-soft:#fbe0de; --warn:#8a5a00; --warn-soft:#fbefd2;
   --pend:#3c5a8a; --pend-soft:#e1e9f6; --grey-soft:#eceeed;
   --hdr:#ffffff; --hdr-btn:#f2f4f8; --hdr-line:#cdd5e1; --hdr-ink:#1c2533; --primary:#6247aa; --primary-line:#8b72d6; --primary-ink:#ffffff;
+  --save-bg:#fbf3df; --save-line:#d7bf86; --save-ink:#5b4a1f;
   --f-display:"Archivo",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
   --f-head:"Source Serif 4",Georgia,"Times New Roman",serif;
 }
@@ -20,6 +21,7 @@
   --ok:#62d08f; --ok-soft:#163626; --bad:#ff8a80; --bad-soft:#3d1d1b; --warn:#f2c060; --warn-soft:#3a2e12;
   --pend:#9db9ec; --pend-soft:#1c2a40; --grey-soft:#222c3b;
   --hdr:#1f2735; --hdr-btn:#28334a; --hdr-line:#46536b; --hdr-ink:#eef2f8; --primary:#5e44a6; --primary-line:#9a82e0; --primary-ink:#ffffff;
+  --save-bg:#4a3f2a; --save-line:#8a7440; --save-ink:#f3ead2;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#121821; --surface:#1a2230; --ink:#e3ecee; --mute:#97a6b4; --line:#2c3848;
@@ -27,6 +29,7 @@
   --ok:#62d08f; --ok-soft:#163626; --bad:#ff8a80; --bad-soft:#3d1d1b; --warn:#f2c060; --warn-soft:#3a2e12;
   --pend:#9db9ec; --pend-soft:#1c2a40; --grey-soft:#222c3b;
   --hdr:#1f2735; --hdr-btn:#28334a; --hdr-line:#46536b; --hdr-ink:#eef2f8; --primary:#5e44a6; --primary-line:#9a82e0; --primary-ink:#ffffff;
+  --save-bg:#4a3f2a; --save-line:#8a7440; --save-ink:#f3ead2;
   color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -133,7 +136,48 @@ dialog.drawer{margin:0 auto 0 0;height:100%;max-height:100%;width:min(320px,86vw
 .convout{font:600 18px var(--f-mono);color:var(--accent);min-height:26px;overflow-wrap:anywhere}
 .toast{position:fixed;inset-inline:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));margin:auto;max-width:480px;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
 .toast.on{opacity:1;transform:none}
-@media (prefers-reduced-motion: reduce){.prog i,.toast{transition:none}}
+/* ---- drawer catalogue (reference style) ---- */
+dialog.drawer{background:var(--hdr);color:var(--hdr-ink);width:min(560px,96vw)}
+dialog.drawer[open]{display:flex;flex-direction:column}
+.dw-head{display:flex;align-items:center;gap:14px;padding:18px 16px 16px;border-bottom:1px solid var(--hdr-line);padding-top:max(18px,env(safe-area-inset-top,0px))}
+.dw-hd{flex:1;min-width:0}.dw-sub{font:700 clamp(12px,3.4vw,15px) var(--f-head);letter-spacing:.12em;color:var(--mute);opacity:.85}
+.dw-title{font:700 clamp(20px,6vw,30px)/1.15 var(--f-head);text-transform:uppercase;margin-top:4px}
+.dw-x{flex:none;width:58px;height:58px;border-radius:16px;background:var(--hdr-btn);color:var(--hdr-ink);border:2px solid var(--hdr-line);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 55%,transparent);display:grid;place-items:center;padding:0}
+.dw-x svg{width:26px;height:26px}
+.dw-body{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.dw-body>*{flex-shrink:0}
+.dw-hint{font:400 clamp(15px,4.2vw,18px) var(--f-head);margin:2px 4px 4px}
+.gcard{border:1.5px solid var(--hdr-line);border-radius:22px;background:var(--hdr);color:var(--hdr-ink);padding:0;display:block;width:100%;text-align:start;overflow:hidden}
+.gcard.uee{display:grid;grid-template-columns:minmax(0,46%) 1fr;gap:16px;align-items:center;padding:14px}
+.gcard.on,.gcard.open{border-color:var(--primary-line)}
+.ghead{display:grid;grid-template-columns:minmax(0,46%) 1fr auto;gap:14px;align-items:center;width:100%;padding:14px;background:transparent;color:inherit;border-radius:0;text-align:start;font-weight:400}
+.gimg{position:relative;display:block}.gimg svg{display:block;width:100%;height:auto;border-radius:14px;border:2px solid rgb(255 255 255 / .85)}
+.gbadge{position:absolute;inset-inline-start:-6px;bottom:-8px;width:38px;height:38px;border-radius:11px;background:#2f6b5e;color:#fff;border:2.5px solid #fff;display:grid;place-items:center;font:700 18px var(--f-head)}
+.gtxt{display:grid;gap:6px;min-width:0}.gtxt b{font:700 clamp(17px,5vw,26px)/1.15 var(--f-head);overflow-wrap:anywhere}
+.grange{font:700 clamp(14px,4vw,19px) var(--f-head);letter-spacing:.04em}.gsub{font-size:13px;color:var(--mute)}
+.chev{width:30px;height:30px;transition:transform .2s}.gcard.open .chev{transform:rotate(180deg)}
+.gitems{display:grid;gap:6px;padding:0 14px 14px}
+.gitem{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:12px;border:1px solid var(--hdr-line);background:var(--hdr-btn);color:var(--hdr-ink);text-align:start;font-weight:600;width:100%}
+.gitem.on{border-color:var(--primary-line);box-shadow:inset 0 0 0 1px var(--primary-line)}
+.gnum{font:700 13px var(--f-mono);color:var(--mute);flex:none}
+.dw-foot{display:flex;gap:10px;overflow-x:auto;padding:12px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--hdr-line);scrollbar-width:none}
+.dw-foot button{flex:none;display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:16px;border:1.5px solid var(--hdr-line);background:var(--hdr-btn);color:var(--hdr-ink);font:700 clamp(14px,4vw,17px) var(--f-head)}
+.dw-foot svg{width:24px;height:24px}
+/* ---- calculate page header (breadcrumb, saved badge, hero) ---- */
+.crumb{display:flex;align-items:center;gap:8px;background:transparent;color:var(--mute);padding:0;font:400 clamp(14px,4vw,17px) var(--f-head);text-align:start;flex-wrap:wrap}
+.crumb svg{width:22px;height:22px;flex:none}.crumb b{font-weight:700;color:var(--ink);opacity:.75}
+.savebadge{justify-self:end;display:grid;justify-items:center;gap:2px;padding:10px 18px;border-radius:12px;background:var(--save-bg);border:1.5px solid var(--save-line);color:var(--save-ink);font:400 clamp(14px,4vw,17px) var(--f-head)}
+.savebadge .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#43c47a;margin-inline-end:6px}
+.savebadge.dirty .dot{background:#f2c060}.savebadge small{font:400 13px var(--f-mono);opacity:.85}
+.itemtitle{font:700 clamp(24px,7vw,34px)/1.15 var(--f-head);letter-spacing:0}
+.hero{padding:12px;border-radius:18px;background:var(--hdr);border-color:var(--hdr-line)}
+.hero-h{font:700 18px var(--f-head);color:var(--hdr-ink);padding:2px 4px}
+.hero svg{display:block;width:100%;height:auto;border-radius:14px;max-height:340px}
+.proj{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}.proj.on{border-color:var(--accent)}
+.proj-h{display:grid;gap:2px}button.danger{color:var(--bad);border-color:var(--bad)}
+.flow{stroke-dasharray:9 11;animation:hhflow 1.4s linear infinite}@keyframes hhflow{to{stroke-dashoffset:-40}}
+.spin{transform-box:fill-box;transform-origin:center;animation:hhspin 5s linear infinite}@keyframes hhspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.prog i,.toast,.chev{transition:none}.flow,.spin{animation:none}}
 </style>
 
 <header>
@@ -157,12 +201,14 @@ dialog.drawer{margin:0 auto 0 0;height:100%;max-height:100%;width:min(320px,86vw
 <!-- ================================================================ CALCULATE -->
 <section data-view="hesapla" style="display:grid;gap:16px">
   <div class="card">
-    <h1 data-i="calcH">Mühendislik hesap motorları</h1>
+    <button class="crumb" id="crumb"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg><span id="crumbG"></span><span aria-hidden="true">›</span><b id="crumbI"></b></button>
+    <div class="savebadge" id="saveBadge" hidden><span><span class="dot"></span><span id="saveTxt"></span></span><small id="saveTime"></small></div>
+    <h1 class="itemtitle" id="itemTitle"></h1>
     <p class="lead" data-i="calcP"></p>
     <div class="row"><span class="pill engState"><span class="dot"></span><span class="engText" data-i="eng_idle">motor beklemede</span></span><button class="unitbadge" id="unitBadge" style="border:0"></button></div>
     <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
-    <div class="chips" id="mods" role="tablist"></div>
   </div>
+  <div class="card hero"><div class="hero-h" id="heroTitle"></div><div id="heroSvg"></div></div>
   <div class="card" id="form"></div>
   <div class="card">
     <div class="tabs" role="tablist">
@@ -523,7 +569,7 @@ const PRE={
 let MOD="uee",LAST=null,LAST_UNITS=null,TPL=null,LAST_IN=null;
 const pv=k=>(PRE[MOD]&&PRE[MOD][UNITS]&&PRE[MOD][UNITS][k])??"";
 function presetNote(){const p=PRE[MOD];if(!p||!p.ref)return"";return`${t("example")}: ${p.ref}${UNITS==="us"?" · "+t("us_equiv"):""}`}
-function mods(){const box=$("#mods");box.innerHTML="";for(const[id,key,path]of MODS){const b=document.createElement("button");b.className="chip"+(id===MOD?" on":"");b.setAttribute("role","tab");
+function mods(){const box=$("#mods");if(!box)return;box.innerHTML="";for(const[id,key,path]of MODS){const b=document.createElement("button");b.className="chip"+(id===MOD?" on":"");b.setAttribute("role","tab");
  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;b.append(document.createTextNode(t(key)));b.onclick=()=>{MOD=id;mods();FORMS[id]()};box.appendChild(b)}}
 const field=(id,label,val="")=>`<label>${esc(label)}<input id="${id}" value="${esc(val)}"></label>`;
 const fld=(id,key,suffix="")=>field(id,t(key)+suffix,pv(id));
@@ -641,6 +687,145 @@ function about(){const rows=[["m_uee","a_uee_d"],["a_hyd","a_hyd_d"],["m_net","a
  $("#aboutTable").innerHTML=`<thead><tr><th>${t("engine_lbl")}</th><th>${t("th_what")}</th></tr></thead><tbody>${rows.map(([a,b])=>`<tr><td>${esc(t(a))}</td><td>${esc(t(b))}</td></tr>`).join("")}</tbody>`;
  $("#stList").innerHTML=STK.map(k=>`<div><span class="st ${k}">${esc(t(k))}</span><span>${esc(t("d_"+k))}</span></div>`).join("")}
 
+// ===================================================================== groups and calculation types (drawer catalogue)
+Object.assign(D,{
+gA:["Akışkan özellikleri ve statik","Fluid properties & statics","Propriétés et statique des fluides","Stoffwerte und Hydrostatik","Propiedades y estática de fluidos","خواص الموائع والسكون","流体性质与静力学","Свойства и статика жидкостей","خواص و استاتیک سیالات","流体の性質と静力学"],
+gB:["Kütle, Bernoulli ve enerji","Mass, Bernoulli & energy","Masse, Bernoulli et énergie","Masse, Bernoulli und Energie","Masa, Bernoulli y energía","الكتلة وبرنولي والطاقة","质量、伯努利与能量","Масса, Бернулли и энергия","جرم، برنولی و انرژی","質量・ベルヌーイ・エネルギー"],
+gC:["Momentum analizi","Momentum analysis","Quantité de mouvement","Impulssatz","Cantidad de movimiento","تحليل الزخم","动量分析","Анализ импульса","تحلیل تکانه","運動量解析"],
+gD:["Borularda akış","Pipe flow","Écoulement en conduite","Rohrströmung","Flujo en tuberías","التدفق في الأنابيب","管流","Течение в трубах","جریان در لوله","管内流れ"],
+gE:["Cisimler üzerinde akış","Flow over bodies","Écoulement autour des corps","Umströmung von Körpern","Flujo sobre cuerpos","التدفق حول الأجسام","绕流","Обтекание тел","جریان روی اجسام","物体まわりの流れ"],
+gG:["Açık kanal ve hidroloji","Open channel & hydrology","Canaux et hydrologie","Gerinne und Hydrologie","Canales e hidrología","القنوات المفتوحة والهيدرولوجيا","明渠与水文","Открытые каналы и гидрология","کانال باز و هیدرولوژی","開水路と水文"],
+dw_title:["{g} GRUP · {n} HESAP TÜRÜ","{g} GROUPS · {n} CALCULATIONS","{g} GROUPES · {n} CALCULS","{g} GRUPPEN · {n} BERECHNUNGEN","{g} GRUPOS · {n} CÁLCULOS","{g} مجموعات · {n} حسابًا","{g} 组 · {n} 种计算","{g} ГРУПП · {n} РАСЧЁТОВ","{g} گروه · {n} نوع محاسبه","{g} グループ · {n} 種の計算"],
+dw_hint:["Gruba dokunarak hesap türlerini açın.","Tap a group to open its calculations.","Touchez un groupe pour voir ses calculs.","Gruppe antippen, um die Berechnungen zu öffnen.","Toque un grupo para ver sus cálculos.","اضغط على مجموعة لعرض حساباتها.","点击分组以展开计算类型。","Нажмите на группу, чтобы открыть расчёты.","برای باز کردن محاسبات روی گروه بزنید.","グループをタップして計算を表示します。"],
+uee_sub:["tüm şablonlar ve kendi denklemleriniz","all templates and your own equations","tous les modèles et vos propres équations","alle Vorlagen und eigene Gleichungen","todas las plantillas y sus propias ecuaciones","كل القوالب ومعادلاتك الخاصة","全部模板及自定义方程","все шаблоны и свои уравнения","همه قالب‌ها و معادلات خودتان","全テンプレートと独自の式"],
+pages:["Sayfalar","Pages","Pages","Seiten","Páginas","الصفحات","页面","Страницы","صفحه‌ها","ページ"],
+proj:["Projeler","Projects","Projets","Projekte","Proyectos","المشاريع","项目","Проекты","پروژه‌ها","プロジェクト"],
+vset:["Görünüm ayarları","Display settings","Réglages d'affichage","Anzeigeeinstellungen","Ajustes de vista","إعدادات العرض","显示设置","Настройки вида","تنظیمات نمایش","表示設定"],
+help:["Yardım","Help","Aide","Hilfe","Ayuda","مساعدة","帮助","Справка","راهنما","ヘルプ"],
+pick:["Bir hesap türü seçin: ☰ menüsünden gruba dokunun.","Pick a calculation type: tap a group in the ☰ menu.","Choisissez un calcul : touchez un groupe dans le menu ☰.","Berechnung wählen: im ☰-Menü eine Gruppe antippen.","Elija un cálculo: toque un grupo en el menú ☰.","اختر نوع الحساب: اضغط على مجموعة في القائمة ☰.","选择计算类型：在 ☰ 菜单中点击分组。","Выберите расчёт: нажмите группу в меню ☰.","نوع محاسبه را انتخاب کنید: در منوی ☰ روی گروه بزنید.","計算の種類を選択：☰ メニューのグループをタップ。"],
+saved_here:["Bu cihazda kayıtlı","Saved on this device","Enregistré sur cet appareil","Auf diesem Gerät gespeichert","Guardado en este dispositivo","محفوظ على هذا الجهاز","已保存在本设备","Сохранено на этом устройстве","در این دستگاه ذخیره شد","この端末に保存済み"],
+saved_acc:["Hesabınızda kayıtlı","Saved to your account","Enregistré dans votre compte","In Ihrem Konto gespeichert","Guardado en su cuenta","محفوظ في حسابك","已保存到您的账户","Сохранено в вашем аккаунте","در حساب شما ذخیره شد","アカウントに保存済み"],
+unsaved:["Değişiklikler kaydedilmedi","Changes not saved","Modifications non enregistrées","Änderungen nicht gespeichert","Cambios sin guardar","تغييرات غير محفوظة","更改未保存","Изменения не сохранены","تغییرات ذخیره نشده","変更は未保存"],
+proj_empty:["Henüz kayıtlı proje yok. Bir hesap yapıp Kaydet'e basın.","No saved projects yet. Run a calculation and tap Save.","Aucun projet enregistré. Lancez un calcul puis touchez Enregistrer.","Noch keine Projekte. Rechnen und Speichern tippen.","Aún no hay proyectos. Haga un cálculo y pulse Guardar.","لا توجد مشاريع محفوظة بعد. أجرِ حسابًا ثم اضغط حفظ.","尚无已保存项目。完成计算后点击保存。","Сохранённых проектов нет. Выполните расчёт и нажмите «Сохранить».","هنوز پروژه‌ای ذخیره نشده. محاسبه کنید و «ذخیره» را بزنید.","保存済みプロジェクトはありません。計算して保存を押してください。"],
+proj_where_acc:["Projeler hesabınızda saklanır; yalnızca siz görebilirsiniz.","Projects are stored in your account; only you can see them.","Les projets sont stockés dans votre compte ; vous seul les voyez.","Projekte liegen in Ihrem Konto; nur Sie sehen sie.","Los proyectos se guardan en su cuenta; solo usted los ve.","تُحفظ المشاريع في حسابك ولا يراها غيرك.","项目保存在您的账户中，仅您可见。","Проекты хранятся в вашем аккаунте и видны только вам.","پروژه‌ها در حساب شما ذخیره می‌شوند و فقط خودتان می‌بینید.","プロジェクトはアカウントに保存され、本人のみ閲覧できます。"],
+proj_where_loc:["Projeler bu cihazdaki tarayıcıda saklanır.","Projects are stored in this device's browser.","Les projets sont stockés dans le navigateur de cet appareil.","Projekte liegen im Browser dieses Geräts.","Los proyectos se guardan en el navegador de este dispositivo.","تُحفظ المشاريع في متصفح هذا الجهاز.","项目保存在本设备的浏览器中。","Проекты хранятся в браузере этого устройства.","پروژه‌ها در مرورگر این دستگاه ذخیره می‌شوند.","プロジェクトはこの端末のブラウザに保存されます。"],
+p_open:["Aç","Open","Ouvrir","Öffnen","Abrir","فتح","打开","Открыть","باز کردن","開く"],
+p_report:["Rapor","Report","Rapport","Bericht","Informe","تقرير","报告","Отчёт","گزارش","レポート"],
+p_copy:["Kopyala","Duplicate","Dupliquer","Duplizieren","Duplicar","نسخ","复制","Копия","کپی","複製"],
+p_del:["Sil","Delete","Supprimer","Löschen","Eliminar","حذف","删除","Удалить","حذف","削除"],
+p_copysfx:["kopya","copy","copie","Kopie","copia","نسخة","副本","копия","کپی","コピー"],
+p_loading:["Projeler yükleniyor…","Loading projects…","Chargement des projets…","Projekte werden geladen…","Cargando proyectos…","جارٍ تحميل المشاريع…","正在加载项目…","Загрузка проектов…","در حال بارگذاری پروژه‌ها…","読み込み中…"],
+p_err:["Projelere ulaşılamadı.","Could not reach projects.","Projets inaccessibles.","Projekte nicht erreichbar.","No se pudo acceder a los proyectos.","تعذّر الوصول إلى المشاريع.","无法访问项目。","Проекты недоступны.","دسترسی به پروژه‌ها ممکن نشد.","プロジェクトにアクセスできません。"],
+p_new:["Yeni proje","New project","Nouveau projet","Neues Projekt","Proyecto nuevo","مشروع جديد","新项目","Новый проект","پروژه جدید","新規プロジェクト"],
+p_quota:["Kayıt alanı dolu; eski projeleri silin.","Storage is full; delete old projects.","Stockage plein ; supprimez d'anciens projets.","Speicher voll; alte Projekte löschen.","Almacenamiento lleno; elimine proyectos antiguos.","المساحة ممتلئة؛ احذف مشاريع قديمة.","存储已满，请删除旧项目。","Хранилище заполнено; удалите старые проекты.","فضا پر است؛ پروژه‌های قدیمی را حذف کنید.","容量が一杯です。古いプロジェクトを削除してください。"],
+});
+const GROUPS=[["A","gA"],["B","gB"],["C","gC"],["D","gD"],["E","gE"],["F","m_comp"],["G","gG"],["H","a_tm"]];
+// [group, kind, target, task, name]  — name: D key or 10-language array
+const IT=[
+["A","tpl","density",null,["Yoğunluk ve özgül ağırlık","Density & specific weight","Masse volumique et poids volumique","Dichte und Wichte","Densidad y peso específico","الكثافة والوزن النوعي","密度与重度","Плотность и удельный вес","چگالی و وزن مخصوص","密度と比重量"]],
+["A","tpl","ideal_gas",null,["İdeal gaz","Ideal gas","Gaz parfait","Ideales Gas","Gas ideal","الغاز المثالي","理想气体","Идеальный газ","گاز ایده‌آل","理想気体"]],
+["A","tpl","compressibility",null,["Sıkıştırılabilirlik","Compressibility","Compressibilité","Kompressibilität","Compresibilidad","الانضغاطية","压缩性","Сжимаемость","تراکم‌پذیری","圧縮性"]],
+["A","tpl","viscometer",null,["Viskozimetre","Viscometer","Viscosimètre","Viskosimeter","Viscosímetro","مقياس اللزوجة","黏度计","Вискозиметр","گرانروسنج","粘度計"]],
+["A","tpl","capillary",null,["Kılcallık","Capillary rise","Capillarité","Kapillaraszension","Capilaridad","الخاصية الشعرية","毛细上升","Капиллярный подъём","مویینگی","毛管上昇"]],
+["A","tpl","cavitation",null,["Kavitasyon","Cavitation","Cavitation","Kavitation","Cavitación","التكهف","空化","Кавитация","کاویتاسیون","キャビテーション"]],
+["A","tpl","abs_gage",null,["Mutlak ve gösterge basınç","Absolute & gage pressure","Pression absolue et relative","Absolut- und Überdruck","Presión absoluta y manométrica","الضغط المطلق والمقيس","绝对压力与表压","Абсолютное и избыточное давление","فشار مطلق و نسبی","絶対圧とゲージ圧"]],
+["A","tpl","hydrostatic",null,["Hidrostatik basınç","Hydrostatic pressure","Pression hydrostatique","Hydrostatischer Druck","Presión hidrostática","الضغط الهيدروستاتيكي","静水压力","Гидростатическое давление","فشار هیدرواستاتیک","静水圧"]],
+["A","tpl","barometer",null,["Barometre","Barometer","Baromètre","Barometer","Barómetro","البارومتر","气压计","Барометр","فشارسنج","気圧計"]],
+["A","form","hydrostatics",null,["Düzlem kapağa kuvvet","Force on a plane gate","Force sur une vanne plane","Kraft auf ebene Klappe","Fuerza sobre compuerta plana","القوة على بوابة مستوية","平面闸门受力","Сила на плоский затвор","نیرو بر دریچه تخت","平面ゲートに働く力"]],
+["A","tpl","buoyancy",null,["Kaldırma kuvveti","Buoyancy","Poussée d'Archimède","Auftrieb","Flotación","قوة الطفو","浮力","Выталкивающая сила","شناوری","浮力"]],
+["A","tpl","rigid_rotation",null,["Rijit cisim dönmesi","Rigid-body rotation","Rotation en bloc","Starrkörperrotation","Rotación de sólido rígido","الدوران كجسم صلب","刚体旋转","Вращение как твёрдое тело","چرخش صلب","剛体回転"]],
+["B","tpl","continuity",null,["Süreklilik","Continuity","Continuité","Kontinuität","Continuidad","الاستمرارية","连续性","Неразрывность","پیوستگی","連続の式"]],
+["B","tpl","bernoulli",null,["Bernoulli denklemi","Bernoulli equation","Équation de Bernoulli","Bernoulli-Gleichung","Ecuación de Bernoulli","معادلة برنولي","伯努利方程","Уравнение Бернулли","معادله برنولی","ベルヌーイの式"]],
+["B","tpl","torricelli",null,["Torricelli çıkış hızı","Torricelli outflow","Vitesse de Torricelli","Torricelli-Ausfluss","Salida de Torricelli","تدفق تورشيلي","托里拆利出流","Истечение Торричелли","خروجی توریچلی","トリチェリの流出"]],
+["B","tpl","pitot",null,["Pitot tüpü","Pitot tube","Tube de Pitot","Pitotrohr","Tubo de Pitot","أنبوب بيتو","皮托管","Трубка Пито","لوله پیتوت","ピトー管"]],
+["B","tpl","tank_drain",null,["Tank boşaltma","Tank draining","Vidange de réservoir","Behälterentleerung","Vaciado de tanque","تفريغ الخزان","水箱泄流","Опорожнение бака","تخلیه مخزن","タンク排水"]],
+["B","tpl","energy_eq",null,["Enerji denklemi","Energy equation","Équation de l'énergie","Energiegleichung","Ecuación de energía","معادلة الطاقة","能量方程","Уравнение энергии","معادله انرژی","エネルギー式"]],
+["B","tpl","machine_eff",null,["Pompa ve türbin verimleri","Pump & turbine efficiency","Rendements pompe et turbine","Pumpen- und Turbinenwirkungsgrad","Eficiencia de bomba y turbina","كفاءة المضخة والتوربين","泵与水轮机效率","КПД насоса и турбины","بازده پمپ و توربین","ポンプ・水車効率"]],
+["C","tpl","momentum_bend",null,["Dirsek ve lüle momentumu","Bend & nozzle momentum","Coude et tuyère","Krümmer und Düse","Codo y tobera","الزخم في الكوع والفوهة","弯管与喷嘴动量","Колено и сопло","زانویی و نازل","曲がり管・ノズル"]],
+["C","tpl","jet_plate",null,["Jetin plakaya çarpması","Jet on a plate","Jet sur une plaque","Strahl auf Platte","Chorro sobre placa","نفث على لوح","射流冲击平板","Струя на пластину","برخورد جت به صفحه","平板への噴流"]],
+["C","tpl","wind_turbine",null,["Rüzgâr türbini","Wind turbine","Éolienne","Windturbine","Aerogenerador","توربين الرياح","风力机","Ветротурбина","توربین بادی","風車"]],
+["C","tpl","rocket",null,["Roket itkisi","Rocket thrust","Poussée de fusée","Raketenschub","Empuje de cohete","دفع الصاروخ","火箭推力","Тяга ракеты","پیشران موشک","ロケット推力"]],
+["C","tpl","sprinkler",null,["Fıskiye (açısal momentum)","Sprinkler (angular momentum)","Arroseur (moment cinétique)","Rasensprenger (Drall)","Aspersor (momento angular)","الرشاش (الزخم الزاوي)","洒水器（角动量）","Ороситель (момент импульса)","آب‌پاش (تکانه زاویه‌ای)","スプリンクラー（角運動量）"]],
+["D","tpl","pipe",null,["Tek boru (Darcy–Colebrook)","Single pipe (Darcy–Colebrook)","Conduite simple (Darcy–Colebrook)","Einzelrohr (Darcy–Colebrook)","Tubería simple (Darcy–Colebrook)","أنبوب منفرد (دارسي–كولبروك)","单管（Darcy–Colebrook）","Одиночная труба (Дарси–Колбрук)","لوله منفرد (دارسی–کولبروک)","単一管路（Darcy–Colebrook）"]],
+["D","tpl","duct",null,["Dairesel olmayan kanal","Non-circular duct","Conduit non circulaire","Nicht-kreisförmiger Kanal","Conducto no circular","مجرى غير دائري","非圆管道","Некруглый канал","مجرای غیردایره‌ای","非円形ダクト"]],
+["D","tpl","pipe_reservoirs",null,["Hazneden hazneye boru ve pompa","Reservoir-to-reservoir with pump","Réservoir à réservoir avec pompe","Behälter zu Behälter mit Pumpe","Depósito a depósito con bomba","من خزان إلى خزان مع مضخة","两水库间带泵管道","Резервуар–резервуар с насосом","مخزن به مخزن با پمپ","貯水池間管路とポンプ"]],
+["D","tpl","obstruction_meter",null,["Orifis, lüle ve Venturi ölçer","Orifice, nozzle & Venturi meters","Diaphragme, tuyère et Venturi","Blende, Düse und Venturi","Placa orificio, tobera y Venturi","مقاييس الفتحة والفوهة وفنتوري","孔板、喷嘴与文丘里流量计","Диафрагма, сопло и Вентури","اریفیس، نازل و ونتوری","オリフィス・ノズル・ベンチュリ"]],
+["D","tpl","gradual_expansion",null,["Genişleme kaybı","Expansion loss","Perte par élargissement","Erweiterungsverlust","Pérdida por expansión","فقد التوسع","扩张损失","Потери на расширении","افت انبساط","拡大損失"]],
+["D","tpl","pipe_laminar_inclined",null,["Eğik boruda laminer akış","Laminar flow in an inclined pipe","Écoulement laminaire en conduite inclinée","Laminare Strömung im geneigten Rohr","Flujo laminar en tubo inclinado","تدفق صفائحي في أنبوب مائل","倾斜管层流","Ламинарное течение в наклонной трубе","جریان آرام در لوله مایل","傾斜管の層流"]],
+["D","form","network",null,"m_net"],
+["D","form","water_hammer",null,"f_wh"],
+["D","tpl","joukowsky",null,["Joukowsky basınç artışı","Joukowsky surge","Surpression de Joukowsky","Joukowsky-Druckstoß","Sobrepresión de Joukowsky","ارتفاع ضغط جوكوفسكي","茹科夫斯基水锤压力","Скачок давления Жуковского","افزایش فشار ژوکوفسکی","ジューコフスキー圧"]],
+["E","tpl","drag_lift",null,["Sürükleme ve kaldırma","Drag & lift","Traînée et portance","Widerstand und Auftrieb","Arrastre y sustentación","السحب والرفع","阻力与升力","Сопротивление и подъёмная сила","پسا و برآ","抗力と揚力"]],
+["E","form","external",null,"f_ext"],
+["E","tpl","terminal_velocity",null,["Limit (çökelme) hızı","Terminal velocity","Vitesse limite","Sinkgeschwindigkeit","Velocidad terminal","السرعة الحدية","终端速度","Скорость осаждения","سرعت حدی","終端速度"]],
+["E","tpl","stokes",null,["Stokes sürüklemesi","Stokes drag","Traînée de Stokes","Stokes-Widerstand","Arrastre de Stokes","سحب ستوكس","斯托克斯阻力","Сопротивление Стокса","پسای استوکس","ストークス抗力"]],
+["F","form","compressible","normal","ck_norm"],
+["F","form","compressible","oblique","ck_obl"],
+["F","form","compressible","pm","ck_pm"],
+["F","tpl","isentropic",null,["İzantropik akış","Isentropic flow","Écoulement isentropique","Isentrope Strömung","Flujo isentrópico","التدفق الأيزنتروبي","等熵流","Изоэнтропическое течение","جریان آیزنتروپیک","等エントロピー流れ"]],
+["F","tpl","stagnation",null,["Durma özellikleri","Stagnation properties","Grandeurs d'arrêt","Ruhegrößen","Propiedades de estancamiento","خواص الركود","滞止参数","Параметры торможения","خواص سکون","よどみ点状態"]],
+["F","tpl","speed_of_sound",null,["Ses hızı ve Mach sayısı","Speed of sound & Mach","Vitesse du son et Mach","Schallgeschwindigkeit und Mach","Velocidad del sonido y Mach","سرعة الصوت وعدد ماخ","声速与马赫数","Скорость звука и число Маха","سرعت صوت و عدد ماخ","音速とマッハ数"]],
+["G","form","channel","uniform","tk_uni"],
+["G","form","channel","critical","tk_crit"],
+["G","form","channel","jump","tk_jump"],
+["G","form","channel","gvf","tk_gvf"],
+["G","form","channel","weir","tk_weir"],
+["G","form","channel","sluice","tk_sluice"],
+["G","tpl","weir_broad",null,["Geniş başlıklı savak","Broad-crested weir","Déversoir à seuil épais","Breitkroniges Wehr","Vertedero de cresta ancha","هدار عريض القمة","宽顶堰","Водослив с широким порогом","سرریز لبه‌پهن","広頂堰"]],
+["G","tpl","weir_vnotch",null,["Üçgen (V) savak","V-notch weir","Déversoir triangulaire","Dreieckswehr","Vertedero triangular","هدار على شكل V","三角堰","Треугольный водослив","سرریز مثلثی","三角堰"]],
+["G","form","hydrology",null,"f_hydro"],
+["G","tpl","scs_cn",null,["SCS eğri numarası","SCS curve number","Méthode SCS-CN","SCS-Kurvennummer","Número de curva SCS","رقم منحنى SCS","SCS 曲线数","Метод SCS-CN","شماره منحنی SCS","SCS カーブナンバー"]],
+["H","tpl","pump_power",null,["Pompa gücü","Pump power","Puissance de pompe","Pumpenleistung","Potencia de bomba","قدرة المضخة","泵功率","Мощность насоса","توان پمپ","ポンプ動力"]],
+["H","tpl","affinity",null,["Benzerlik yasaları","Affinity laws","Lois de similitude","Ähnlichkeitsgesetze","Leyes de afinidad","قوانين التشابه","相似定律","Законы подобия","قوانین تشابه","相似則"]],
+["H","tpl","npsh",null,["NPSH (kavitasyon)","NPSH (cavitation)","NPSH (cavitation)","NPSH (Kavitation)","NPSH (cavitación)","NPSH (التكهف)","NPSH（汽蚀）","NPSH (кавитация)","NPSH (کاویتاسیون)","NPSH（キャビテーション）"]],
+["H","tpl","specific_speed",null,["Özgül hız","Specific speed","Vitesse spécifique","Spezifische Drehzahl","Velocidad específica","السرعة النوعية","比转速","Быстроходность","سرعت ویژه","比速度"]],
+["H","tpl","hydro_power",null,["Hidroelektrik güç","Hydroelectric power","Puissance hydroélectrique","Wasserkraftleistung","Potencia hidroeléctrica","القدرة الكهرومائية","水电功率","Мощность ГЭС","توان برق‌آبی","水力発電出力"]],
+];
+const ITEMS=IT.map(([g,kind,target,task,name],i)=>({code:String(i+1).padStart(2,"0"),g,kind,target,task,name}));
+const UEE_ITEM={code:"00",g:"",kind:"tpl",target:"",task:null,name:"f_uee"};
+const cap=x=>x?x.charAt(0).toLocaleUpperCase(L)+x.slice(1):x;
+const nameOf=it=>cap(typeof it.name==="string"?t(it.name):it.name[LI[L]]||it.name[1]);
+const grpOf=g=>t((GROUPS.find(x=>x[0]===g)||[,"m_uee"])[1]);
+const rangeOf=g=>{const a=ITEMS.filter(i=>i.g===g);return a[0].code+"–"+a[a.length-1].code};
+
+// ===================================================================== group illustrations (inline SVG, gently animated)
+let SVGN=0;
+function grpSVG(g){const n=++SVGN,bg=`bg${n}`,gl=`gl${n}`;
+ const W="#eaf4ff",C="#7fd3ff",R="#ff6b6b",Wa="rgba(64,170,255,.45)";
+ const art={
+ A:`<rect x="34" y="34" width="118" height="116" rx="4" fill="none" stroke="${W}" stroke-width="2.4"/><rect x="36" y="70" width="114" height="78" fill="${Wa}"/><path class="flow" d="M36 70h114" stroke="${C}" stroke-width="2"/>
+    <polygon points="154,70 154,148 200,148" fill="rgba(255,107,107,.45)" stroke="${R}" stroke-width="1.6"/>${[86,104,122,140].map((y,i)=>`<path d="M${170+i*8} ${y}h-12" stroke="${R}" stroke-width="2" marker-end="url(#ar${n})"/>`).join("")}
+    <path d="M232 60v70a18 18 0 0 0 36 0V60" fill="none" stroke="${W}" stroke-width="2.4"/><path d="M232 104v26a18 18 0 0 0 36 0V84" fill="none" stroke="${C}" stroke-width="5" opacity=".8"/>
+    <text x="250" y="52" text-anchor="middle" fill="${C}" font-size="12" font-family="monospace">Δh</text>`,
+ B:`<path d="M18 58H118L182 84H302M18 142H118L182 116H302" fill="none" stroke="${W}" stroke-width="2.6"/><path d="M18 60H118L182 86H302V114H182L118 140H18Z" fill="${Wa}"/>
+    ${[78,100,122].map(y=>`<path class="flow" d="M22 ${y}H118L182 ${100+(y-100)*0.45}H298" fill="none" stroke="${C}" stroke-width="1.6"/>`).join("")}
+    <path d="M70 58V24M250 84V44" stroke="${W}" stroke-width="2.2"/><path d="M70 58V32M250 84V56" stroke="${C}" stroke-width="5" opacity=".8"/>
+    <path d="M30 18H300" stroke="${R}" stroke-width="1.8" stroke-dasharray="6 5"/><text x="296" y="14" text-anchor="end" fill="${R}" font-size="11" font-family="monospace">EGL</text>`,
+ C:`<path d="M24 70h56l30 18v24l-30 18H24z" fill="${Wa}" stroke="${W}" stroke-width="2.4"/><path class="flow" d="M110 100H222" stroke="${C}" stroke-width="10" opacity=".75"/>
+    <rect x="224" y="40" width="10" height="120" rx="2" fill="${W}"/><path class="flow" d="M222 100C232 80 236 60 240 34M222 100c10 20 14 40 18 66" fill="none" stroke="${C}" stroke-width="5" opacity=".7"/>
+    <path d="M296 100H250" stroke="${R}" stroke-width="3.2" marker-end="url(#ar${n})"/><text x="276" y="90" fill="${R}" font-size="14" font-family="monospace">F</text>`,
+ D:`<rect x="18" y="52" width="58" height="86" rx="3" fill="none" stroke="${W}" stroke-width="2.4"/><rect x="20" y="70" width="54" height="66" fill="${Wa}"/>
+    <rect x="244" y="30" width="58" height="72" rx="3" fill="none" stroke="${W}" stroke-width="2.4"/><rect x="246" y="44" width="54" height="56" fill="${Wa}"/>
+    <path d="M76 128H128M164 128H200V90H244" fill="none" stroke="${W}" stroke-width="9" stroke-linecap="round"/><path class="flow" d="M76 128H128M164 128H200V90H244" fill="none" stroke="${C}" stroke-width="3"/>
+    <circle cx="146" cy="128" r="17" fill="#163a6b" stroke="${W}" stroke-width="2.4"/><g class="spin"><path d="M146 116v24M134 128h24M138 120l16 16M154 120l-16 16" stroke="${C}" stroke-width="2"/></g>
+    <path d="M190 80l20 20M210 80l-20 20" stroke="${R}" stroke-width="2.6"/>`,
+ E:`${[46,72,98,124,150].map((y,i)=>`<path class="flow" d="M10 ${y}C90 ${y} 120 ${y+(i<2?-16:i>2?12:-4)} 170 ${y+(i<2?-16:i>2?12:-4)}S260 ${y} 312 ${y}" fill="none" stroke="${C}" stroke-width="1.6"/>`).join("")}
+    <path d="M96 104C120 76 190 74 246 98C190 106 130 112 96 104Z" fill="${W}" opacity=".92"/><path d="M200 92V44" stroke="#4dff9a" stroke-width="3.2" marker-end="url(#ag${n})"/><path d="M250 100H296" stroke="${R}" stroke-width="3.2" marker-end="url(#ar${n})"/>`,
+ F:`<path d="M14 46C80 46 110 82 150 82S240 40 306 34M14 154C80 154 110 118 150 118S240 160 306 166" fill="none" stroke="${W}" stroke-width="2.6"/>
+    <path d="M14 48C80 48 110 84 150 84S240 42 304 36V164C240 158 190 116 150 116S80 152 14 152Z" fill="url(#mach${n})" opacity=".8"/>
+    <path d="M232 52V148" stroke="${R}" stroke-width="3.4"/><path d="M150 84V116" stroke="${W}" stroke-dasharray="4 4" stroke-width="1.6"/><text x="150" y="134" text-anchor="middle" fill="${W}" font-size="11" font-family="monospace">Ma=1</text>`,
+ G:`<path d="M10 150L310 168" stroke="${W}" stroke-width="3"/><path d="M10 120C80 124 120 128 150 132C176 130 182 96 206 94C250 96 280 98 310 100L310 168L10 150Z" fill="${Wa}"/>
+    <path class="flow" d="M10 120C80 124 120 128 150 132C176 130 182 96 206 94C250 96 280 98 310 100" fill="none" stroke="${C}" stroke-width="2.4"/>
+    <path d="M22 28L44 66H96L118 28" fill="none" stroke="${W}" stroke-width="2.2"/><path d="M33 47L44 66H96L107 47Z" fill="${Wa}"/><text x="210" y="80" fill="${C}" font-size="11" font-family="monospace">y₂</text><text x="120" y="122" fill="${C}" font-size="11" font-family="monospace">y₁</text>`,
+ H:`<path d="M160 22a78 78 0 1 1-78 78" fill="none" stroke="${W}" stroke-width="2.4"/><path d="M82 100H24" stroke="${W}" stroke-width="12"/><path class="flow" d="M82 100H24" stroke="${C}" stroke-width="3"/>
+    <circle cx="160" cy="100" r="56" fill="#163a6b" stroke="${W}" stroke-width="2"/><g class="spin">${[0,60,120,180,240,300].map(a=>`<path d="M160 100c18-6 32-22 36-44" transform="rotate(${a} 160 100)" fill="none" stroke="${C}" stroke-width="3"/>`).join("")}<circle cx="160" cy="100" r="9" fill="${W}"/></g>`,
+ U:`<text x="160" y="84" text-anchor="middle" fill="${W}" font-size="30" font-family="Georgia,serif" font-weight="700">f(x, y, z) = 0</text><text x="160" y="122" text-anchor="middle" fill="${C}" font-size="15" font-family="monospace">Q = V·A · hL = f(L/D)V²/2g</text><path class="flow" d="M40 146H280" stroke="${C}" stroke-width="2"/>`};
+ return `<svg viewBox="0 0 320 180" role="img" aria-label="${esc(g==="U"?t("f_uee"):grpOf(g))}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${bg}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d2c5e"/><stop offset="1" stop-color="#0a1c3d"/></linearGradient>
+  <linearGradient id="mach${n}" x1="0" x2="1"><stop offset="0" stop-color="#2a7fd4"/><stop offset=".55" stop-color="#5fd0ff"/><stop offset=".72" stop-color="#ffb35c"/><stop offset="1" stop-color="#2a7fd4"/></linearGradient>
+  <marker id="ar${n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b6b"/></marker><marker id="ag${n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4dff9a"/></marker></defs>
+  <rect width="320" height="180" rx="16" fill="url(#${bg})"/><g stroke="#2f6fbf" stroke-width=".5" opacity=".35">${[40,80,120,160,200,240,280].map(x=>`<path d="M${x} 0v180"/>`).join("")}${[45,90,135].map(y=>`<path d="M0 ${y}h320"/>`).join("")}</g>
+  ${art[g]||""}<rect x="1.5" y="1.5" width="317" height="177" rx="15" fill="none" stroke="#4aa3ff" stroke-opacity=".7" stroke-width="2"/></svg>`}
+
 // ===================================================================== header actions: menu, language, units, guide, display, save
 const sheet=$("#sheet"),drawer=$("#drawer");
 const head=title=>`<div class="dlg-head"><h2>${esc(title)}</h2><button class="xbtn" data-close aria-label="${esc(t("close"))}">${ICON.close}</button></div>`;
@@ -672,17 +857,98 @@ const SHEETS={
   grp("[data-zoom]",b=>{ZOOM=b.dataset.zoom;store.set("zoom",ZOOM);applyTheme()});
   grp("[data-outv]",b=>{store.set("view",b.dataset.outv);setOut(b.dataset.outv);render()})},
 };
-function openDrawer(){const v=curView();drawer.innerHTML=head(t("menu"))+`<div class="dlg-body"><div class="sec-title">${t("dr_sections")}</div><div class="opts">${[["hesapla","n_calc"],["dogrulama","n_ver"],["envanter","n_inv"],["hakkinda","n_about"]].map(([h,k])=>`<a class="opt${v===h?" on":""}" href="#${h}" style="text-decoration:none">${t(k)}<span class="tick">${ICON.tick}</span></a>`).join("")}</div>
- <div class="sec-title">${t("dr_engine")}</div><span class="pill engState ${ENG[2]}"><span class="dot"></span><span class="engText">${esc(t(ENG[0])+(ENG[1]?": "+ENG[1]:""))}</span></span>
- <div class="sec-title">${t("u_title")}</div><button class="opt" id="drUnits">${UNITS==="us"?t("u_us"):t("u_si")}</button></div>`;
- wire(drawer);drawer.querySelectorAll("a").forEach(a=>a.onclick=()=>drawer.close());$("#drUnits").onclick=()=>{drawer.close();openSheet("units")};drawer.showModal()}
+// ===================================================================== current calculation type, header of the calculate page
+let CUR=null,CURPROJ=null,DIRTY=false,OPENG=null;
+function findItem(code){return code==="00"?UEE_ITEM:ITEMS.find(i=>i.code===code)||null}
+async function openItem(code,opts={}){const it=findItem(code)||ITEMS.find(i=>i.target==="pipe");CUR=it;store.set("item",it.code);
+ if(!opts.keepProject){CURPROJ=null;DIRTY=false}
+ MOD=it.kind==="tpl"?"uee":it.target;FORMS._tpl=it.kind==="tpl"?(it.target||FORMS._tpl||"pipe"):FORMS._tpl;FORMS._task=it.task;
+ LAST=null;LAST_UNITS=null;$("#out").textContent=t("out_empty");
+ if(location.hash&&location.hash!=="#hesapla")location.hash="#hesapla";
+ calcHead();await FORMS[MOD]();applyTask()}
+function applyTask(){const it=CUR;if(!it||!it.task)return;const s=document.getElementById(MOD==="channel"?"task":MOD==="compressible"?"kind":"");if(s){s.value=it.task}}
+function calcHead(){const it=CUR||UEE_ITEM;const g=it.g||"U";
+ $("#crumbG").textContent=it.g?`${it.g} · ${grpOf(it.g)}`:t("m_uee");
+ $("#crumbI").textContent=CURPROJ?CURPROJ.name:`${it.code} — ${nameOf(it)}`;
+ $("#itemTitle").textContent=nameOf(it);
+ $("#heroTitle").textContent=it.g?grpOf(it.g):t("f_uee");$("#heroSvg").innerHTML=grpSVG(g);saveBadge()}
+function saveBadge(){const b=$("#saveBadge");if(!CURPROJ){b.hidden=true;return}b.hidden=false;b.classList.toggle("dirty",DIRTY);
+ $("#saveTxt").textContent=DIRTY?t("unsaved"):(PROJ.mode==="db"?t("saved_acc"):t("saved_here"));
+ $("#saveTime").textContent=new Date(CURPROJ.saved).toLocaleString(L)}
+document.addEventListener("input",e=>{if(CURPROJ&&e.target.closest&&e.target.closest("#form")&&!DIRTY){DIRTY=true;saveBadge()}});
+
+// ===================================================================== projects: account storage (db, private per viewer) with device fallback
+const PROJ={mode:null,db:null,uid:null,ready:null,
+ init(){return this.ready||(this.ready=(async()=>{try{if(window.claude&&typeof window.claude.use==="function"){const[db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+   if(db&&user){const id=await user.id();if(id){this.db=db;this.uid=id;this.mode="db";return}}}}catch(e){}this.mode="local"})())},
+ col(){return this.db.doc("data/users/"+this.uid+"/hub").collection("projects")},
+ local(){try{return JSON.parse(localStorage.getItem("hh_projects")||"[]")}catch(e){return[]}},
+ setLocal(a){try{localStorage.setItem("hh_projects",JSON.stringify(a));return true}catch(e){return false}},
+ timed(p){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout"}),10000))])},
+ async list(){await this.init();if(this.mode==="db"){const s=await this.timed(this.col().get());return s.docs.map(d=>Object.assign({id:d.id},d.data()))}return this.local()},
+ async put(p){await this.init();const body=Object.assign({},p);delete body.id;
+  if(this.mode==="db"){await this.timed(this.col().doc(p.id).set(body));return}
+  const a=this.local().filter(x=>x.id!==p.id);a.push(p);if(!this.setLocal(a))throw{code:"quota_exceeded"}},
+ async del(id){await this.init();if(this.mode==="db"){await this.timed(this.col().doc(id).delete());return}this.setLocal(this.local().filter(x=>x.id!==id))}};
+const newId=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function formState(){const s={};document.querySelectorAll("#form input,#form select,#form textarea").forEach(c=>{if(c.id)s[c.id]=c.value});return s}
+function slimResult(r){if(!r)return null;let s=JSON.stringify(r);if(s.length>150000){const c=Object.assign({},r);delete c.drawing;s=JSON.stringify(c)}return JSON.parse(s)}
+async function saveProject(){if(!LAST&&!CURPROJ){toast(t("s_none"));return}
+ const all=await PROJ.list().catch(()=>[]);
+ const p=CURPROJ?Object.assign({},CURPROJ):{id:newId(),name:"P-"+String(all.length+1).padStart(2,"0")};
+ Object.assign(p,{item:(CUR||UEE_ITEM).code,mod:MOD,tpl:FORMS._tpl||null,units:UNITS,inputs:formState(),result:slimResult(LAST),runits:LAST_UNITS||null,saved:new Date().toISOString()});
+ try{await PROJ.put(p);CURPROJ=p;DIRTY=false;calcHead();toast(PROJ.mode==="db"?t("saved_acc"):t("saved_here"))}
+ catch(e){toast(e&&e.code==="quota_exceeded"?t("p_quota"):t("s_fail")+(e&&e.code?" ("+e.code+")":""))}}
+async function openProject(p){if(p.units&&p.units!==UNITS){UNITS=p.units;store.set("units",UNITS);$("#unitBadge").textContent=UNITS==="us"?"US · ft, lbf, psi":"SI · m, N, Pa"}
+ CURPROJ=p;DIRTY=false;if(p.tpl)FORMS._tpl=p.tpl;await openItem(p.item,{keepProject:true});
+ const fill=()=>{for(const[id,v]of Object.entries(p.inputs||{})){const c=document.getElementById(id);if(c&&c.closest("#form"))c.value=v}};
+ fill();const tp=document.getElementById("tpl");if(tp&&tp.onchange){tp.onchange();fill()}
+ LAST=p.result||null;LAST_UNITS=p.runits||null;render();calcHead()}
+async function reportOf(p){const keep=[LAST,LAST_UNITS,LAST_IN,CUR];LAST=p.result;LAST_UNITS=p.runits;CUR=findItem(p.item);LAST_IN=Object.entries(p.inputs||{});
+ try{await saveReport(p.name)}finally{[LAST,LAST_UNITS,LAST_IN,CUR]=keep}}
+SHEETS.proj=()=>head(t("proj"))+`<div class="dlg-body" id="projBody"><p class="hint">${t("p_loading")}</p></div>`;
+SHEETS.proj_on=async()=>{const box=$("#projBody");let list;try{list=await PROJ.list()}catch(e){box.innerHTML=`<div class="warnbox">${t("p_err")}</div>`;return}
+ list.sort((a,b)=>String(b.saved).localeCompare(String(a.saved)));
+ const where=`<p class="hint">${PROJ.mode==="db"?t("proj_where_acc"):t("proj_where_loc")}</p>`;
+ box.innerHTML=(list.length?`<div class="opts">${list.map(p=>{const it=findItem(p.item)||UEE_ITEM;return`<div class="proj${CURPROJ&&CURPROJ.id===p.id?" on":""}"><div class="proj-h"><b>${esc(p.name)}</b><span class="hint">${esc(it.code+" — "+nameOf(it))}</span><span class="hint">${esc(new Date(p.saved).toLocaleString(L))}</span></div>
+  <div class="row"><button data-po="${esc(p.id)}">${t("p_open")}</button><button class="ghost" data-pr="${esc(p.id)}">${t("p_report")}</button><button class="ghost" data-pc="${esc(p.id)}">${t("p_copy")}</button><button class="ghost danger" data-pd="${esc(p.id)}">${t("p_del")}</button></div></div>`}).join("")}</div>`:`<p class="hint">${t("proj_empty")}</p>`)+where;
+ const get=id=>list.find(p=>p.id===id);
+ box.querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>{sheet.close();drawer.close();openProject(get(b.dataset.po))});
+ box.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>reportOf(get(b.dataset.pr)));
+ box.querySelectorAll("[data-pc]").forEach(b=>b.onclick=async()=>{const p=Object.assign({},get(b.dataset.pc),{id:newId(),saved:new Date().toISOString()});p.name=p.name+" — "+t("p_copysfx");
+  try{await PROJ.put(p);SHEETS.proj_on()}catch(e){toast(t("s_fail"))}});
+ box.querySelectorAll("[data-pd]").forEach(b=>b.onclick=async()=>{try{await PROJ.del(b.dataset.pd);if(CURPROJ&&CURPROJ.id===b.dataset.pd){CURPROJ=null;calcHead()}SHEETS.proj_on()}catch(e){toast(t("s_fail"))}})};
+
+// ===================================================================== the ☰ drawer: groups → calculation types
+const ICO={folder:'<svg class="ic" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg>',sliders:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16M3 9h6M9 15h6M15 7h6"/></svg>',
+ info:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg>',chev:'<svg class="ic chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'};
+function openDrawer(){const cur=CUR||UEE_ITEM;if(OPENG===null)OPENG=cur.g||"";
+ drawer.innerHTML=`<div class="dw-head"><div class="dw-hd"><div class="dw-sub">${esc(t("app"))}</div><div class="dw-title">${esc(t("dw_title",{g:GROUPS.length,n:ITEMS.length}))}</div></div><button class="dw-x" data-close aria-label="${esc(t("close"))}">${ICON.close}</button></div>
+ <div class="dw-body"><p class="dw-hint">${esc(t("dw_hint"))}</p>
+ <button class="gcard uee${cur.code==="00"?" on":""}" data-item="00"><span class="gimg">${grpSVG("U")}<span class="gbadge">∑</span></span><span class="gtxt"><b>${esc(t("f_uee"))}</b><span class="gsub">${esc(t("uee_sub"))}</span></span></button>
+ ${GROUPS.map(([g])=>{const its=ITEMS.filter(i=>i.g===g),open=OPENG===g;return`<div class="gcard${open?" open":""}" data-g="${g}"><button class="ghead" aria-expanded="${open}"><span class="gimg">${grpSVG(g)}<span class="gbadge">${g}</span></span><span class="gtxt"><b>${esc(grpOf(g))}</b><span class="grange">${rangeOf(g)}</span></span>${ICO.chev}</button>
+  <div class="gitems"${open?"":" hidden"}>${its.map(i=>`<button class="gitem${cur.code===i.code?" on":""}" data-item="${i.code}"><span class="gnum">${i.code}</span><span>${esc(nameOf(i))}</span></button>`).join("")}</div></div>`}).join("")}
+ <div class="sec-title">${t("pages")}</div><div class="opts">${[["hesapla","n_calc"],["dogrulama","n_ver"],["envanter","n_inv"],["hakkinda","n_about"]].map(([h,k])=>`<a class="opt${curView()===h?" on":""}" href="#${h}" style="text-decoration:none">${t(k)}<span class="tick">${ICON.tick}</span></a>`).join("")}</div>
+ <div class="row"><span class="pill engState ${ENG[2]}"><span class="dot"></span><span class="engText">${esc(t(ENG[0])+(ENG[1]?": "+ENG[1]:""))}</span></span></div></div>
+ <div class="dw-foot"><button data-act="proj">${ICO.folder}<span>${t("proj")}</span></button><button data-act="view">${ICO.sliders}<span>${t("vset")}</span></button><button data-act="help">${ICO.info}<span>${t("help")}</span></button></div>`;
+ wire(drawer);
+ drawer.querySelectorAll(".ghead").forEach(h=>h.onclick=()=>{const c=h.parentElement,open=!c.classList.contains("open");
+  drawer.querySelectorAll(".gcard.open").forEach(x=>{x.classList.remove("open");x.querySelector(".gitems").hidden=true;x.querySelector(".ghead").setAttribute("aria-expanded","false")});
+  if(open){c.classList.add("open");c.querySelector(".gitems").hidden=false;h.setAttribute("aria-expanded","true");OPENG=c.dataset.g;setTimeout(()=>c.scrollIntoView({block:"nearest",behavior:"smooth"}),30)}else OPENG=""});
+ drawer.querySelectorAll("[data-item]").forEach(b=>b.onclick=()=>{drawer.close();openItem(b.dataset.item)});
+ drawer.querySelectorAll("a").forEach(a=>a.onclick=()=>drawer.close());
+ drawer.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>openSheet({proj:"proj",view:"view",help:"guide"}[b.dataset.act]));
+ if(!drawer.open)drawer.showModal();
+ const on=drawer.querySelector(".gitem.on");if(on)setTimeout(()=>on.scrollIntoView({block:"center"}),40)}
+
 function setUnits(u){UNITS=u;store.set("units",u);$("#unitBadge").textContent=UNITS==="us"?"US · ft, lbf, psi":"SI · m, N, Pa";
- if(curView()==="hesapla")FORMS[MOD]();render()}
+ Promise.resolve(FORMS[MOD]()).then(applyTask);render()}
 function applyTheme(){const r=document.documentElement;if(THEME==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",THEME);r.style.setProperty("--zoom",ZOOM)}
 async function save(){const v=curView();
  if(v==="dogrulama"||v==="envanter")return saveXlsx(toast);
- if(!LAST){toast(t("s_none"));return}
- const mod=t((MODS.find(m=>m[0]===MOD)||[,""])[1]),date=new Date();
+ return saveProject()}
+async function saveReport(pname){if(!LAST){toast(t("s_none"));return}
+ const mod=(CUR?CUR.code+" — "+nameOf(CUR):t("m_uee"))+(pname?" · "+pname:""),date=new Date();
  const rows=Object.entries(LAST.results||{}).map(([k,val])=>{const u=unitOf(k);return`<tr><td>${esc(k)}</td><td style="text-align:right">${esc(dv(val,u))}</td>${UNITS==="us"&&u&&typeof val==="number"?`<td style="text-align:right">${esc(fmt(val)+" "+(SI_LABEL[u]||u))}</td>`:"<td></td>"}</tr>`}).join("");
  const html=`<!doctype html><html lang="${L}" dir="${["ar","fa"].includes(L)?"rtl":"ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HydroHub — ${esc(mod)}</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#14202b}h1{font:700 24px Georgia,serif}table{border-collapse:collapse;width:100%;margin:10px 0 18px}td,th{border-bottom:1px solid #d6dedc;padding:6px 8px;text-align:start;vertical-align:top}th{font-size:12px;color:#5a6a74;text-transform:uppercase}code{font-family:ui-monospace,monospace}.m{color:#5a6a74}</style></head><body>
@@ -692,13 +958,13 @@ async function save(){const v=curView();
 <h2>${t("result")}</h2><table><tr><th>${t("th_qty")}</th><th>${t("th_val")}</th><th>${UNITS==="us"?t("th_si"):""}</th></tr>${rows}</table>
 ${(LAST.checks||[]).length?`<h2>${t("verif")}</h2><ul>${LAST.checks.map(c=>`<li>${c.passed?"✔":"✘"} ${esc(c.name)} ${esc(c.detail||"")}</li>`).join("")}</ul>`:""}</body></html>`;
  const stamp=date.toISOString().slice(0,16).replace(/[:T]/g,"-");
- await saveBlob(`HydroHub_${MOD}_${stamp}.html`,new Blob([html],{type:"text/html"}),toast)}
+ await saveBlob(`HydroHub_${(pname||MOD).replace(/[^\w.-]+/g,"_")}_${stamp}.html`,new Blob([html],{type:"text/html"}),toast)}
 async function saveBlob(filename,blob,say){try{const dl=window.claude&&await window.claude.use("downloads");if(!dl){say(t("s_unavail"));return}
   await dl.save({filename,data:blob});say(t("s_ok"))}
  catch(e){say(e&&e.code==="declined"?t("s_cancel"):e&&e.code==="host_unavailable"?t("s_unavail"):t("s_fail")+": "+(e&&(e.message||e.code)||e))}}
 async function saveXlsx(say){say(t("s_prep"));try{const buf=await (await fetch("results.xlsx.wasm")).arrayBuffer();await saveBlob("HydroHub_Kitap_Dogrulama.xlsx",new Blob([buf]),say)}catch(e){say(t("s_fail"))}}
 $("#bMenu").onclick=openDrawer;$("#bLang").onclick=()=>openSheet("lang");$("#bUnits").onclick=()=>openSheet("units");$("#bGuide").onclick=()=>openSheet("guide");$("#bView").onclick=()=>openSheet("view");$("#bSave").onclick=save;
-$("#unitBadge").onclick=()=>openSheet("units");
+$("#unitBadge").onclick=()=>openSheet("units");$("#crumb").onclick=openDrawer;
 $("#xlsx").onclick=()=>saveXlsx(m=>$("#xlsxMsg").textContent=m);
 
 // ===================================================================== language application
@@ -712,7 +978,8 @@ function applyLang(){const h=document.documentElement;h.lang=L;h.dir=["ar","fa"]
  document.querySelectorAll(".engText").forEach(e=>e.textContent=t(ENG[0])+(ENG[1]?": "+ENG[1]:""));
  if(!LAST)$("#out").textContent=t("out_empty");
  const kept={};document.querySelectorAll("#form input,#form select,#form textarea").forEach(c=>{if(c.id)kept[c.id]=c.value});
- mods();if(curView()==="hesapla")Promise.resolve(FORMS[MOD]()).then(()=>{for(const[id,v]of Object.entries(kept)){const c=document.getElementById(id);if(c&&c.closest("#form"))c.value=v}});
+ calcHead();Promise.resolve(FORMS[MOD]()).then(()=>{applyTask();for(const[id,v]of Object.entries(kept)){const c=document.getElementById(id);if(c&&c.closest("#form"))c.value=v}});
+ if(drawer.open)openDrawer();
  render();renderData();about();
  if(sheet.open&&OPEN){const k=OPEN;sheet.close();openSheet(k)}
  fitTools();if(document.fonts)document.fonts.ready.then(fitTools)}
@@ -723,5 +990,6 @@ const curView=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):
 function route(){const v=curView();document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);if(v==="hesapla")startEngine();scrollTo(0,0)}
 addEventListener("hashchange",route);
 applyTheme();setOut(VIEW);$("#unitBadge").textContent=UNITS==="us"?"US · ft, lbf, psi":"SI · m, N, Pa";
-route();applyLang();loadData();
+CUR=findItem(store.get("item",""))||ITEMS.find(i=>i.target==="pipe");MOD=CUR.kind==="tpl"?"uee":CUR.target;if(CUR.kind==="tpl")FORMS._tpl=CUR.target;FORMS._task=CUR.task;
+route();applyLang();loadData();PROJ.init();
 </script>
