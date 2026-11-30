@@ -49,21 +49,27 @@ pürüzlülük/Manning/K tabloları), `core/report.py` (Genel formül → sayıs
 
 ## Doğrulama (Verification Gate)
 
-* **Kitap külliyatı** (`hydrohub/bookcases/`): Çengel & Cimbala'nın 15 bölümündeki **1830 madde**
-  (167 çözümlü örnek + 1663 problem) tek tek kataloglandı:
+* **Kitap külliyatı** (`hydrohub/bookcases/`): Çengel & Cimbala'nın 15 bölümündeki **1832 madde**
+  (167 çözümlü örnek + 1665 problem) tek tek kataloglandı ve çözüldü:
 
   | Durum | Örnek | Problem | Toplam |
   |---|---|---|---|
-  | PASS (motor = kitap / bağımsız referans) | 147 | 834 | **981** |
+  | PASS (motor = kitap / bağımsız referans) | 156 | 1036 | **1192** |
   | FAIL | 0 | 0 | **0** |
-  | KİTAP FARKI (motor doğru, kitap tutarsız — açıklamalı) | 0 | 6 | **6** |
-  | RFI (veri yalnızca şekilde/tabloda veya metin kesik) | 9 | 258 | 267 |
-  | KAVRAMSAL (açıkla/çiz/türet, sayısal sonuç yok) | 11 | 451 | 462 |
-  | TASARIM / yazılım alıştırması (Bölüm 15 FlowLab vb.) | 0 | 114 | 114 |
+  | KİTAP FARKI (motor doğru, kitap tutarsız — açıklamalı) | 0 | 15 | **15** |
+  | KAVRAMSAL (açıkla/çiz/türet, sayısal sonuç yok) | 11 | 481 | 492 |
+  | TASARIM / yazılım alıştırması (açık uçlu; Bölüm 15 FlowLab vb.) | 0 | 112 | 112 |
+  | SORU DEĞİL (PDF'ten soru numarası gibi yakalanmış metin/tablo no.) | 0 | 16 | 16 |
+  | VERİ EKSİK (gerekçeli, aşağıda) | 0 | 5 | **5** |
 
-  Cevap anahtarı olan 244 problemin 206'sı kitapla birebir, 6'sı açıklamalı kitap farkı.
-  Cevabı olmayanlar **bağımsız el hesabı** ile (Swamee–Jain ↔ Colebrook, kapalı form ↔ sayısal,
-  ayrı kod yolu) karşılaştırıldı: 618 madde bağımsız referansla, 369 madde kitap sayısıyla doğrulandı.
+  Sayısal olan her soru motorda çözüldü (1207): **438'i kitabın basılı sayısıyla**, 769'u kitapta sayı
+  olmadığı için **bağımsız el hesabıyla** (ayrı kod yolu) karşılaştırıldı. Cevap anahtarlı 244 maddenin
+  238'i çözüldü; kalan 6'sının "cevabı" iki sütunlu PDF'te komşu soruya aittir (ör. 14-21 ↔ 14-24) veya
+  sayısal değildir. Şekil/tablo verileri sayfalar görüntüye çevrilerek okundu; Şek. 11-34/43/45/53 eğrileri
+  piksel izleme ile sayısallaştırıldı (`engines/external_flow.FIGS`) — kitabın kendi okumalarını
+  (Ör. 11-5: α ≈ 10°, C_D ≈ 0.03) aynen verir.
+  Açık kalan 5 madde: 3-134 (yağ derinliği verilmemiş), 9-70/9-71/10-19 (fotoğraftan göz kararı hız
+  tahmini; 9-70'te şekil etiketleri metinle çelişiyor), 11-47E ("light oil" özellikleri PDF'te yok).
   Bütün karşılaştırmalar `app/results.json` ve Excel dosyasında (Özet / Tüm Sorular / Motorlar).
 * **Bağımsız testler** (`tests/test_verification.py`): Darcy/Fanning ayrımı, laminer/türbülans
   geçişi, Colebrook yakınsaması, boru tipi 1/2/3 tutarlılığı, çevrimli şebeke kütle/enerji
@@ -73,12 +79,14 @@ pürüzlülük/Manning/K tabloları), `core/report.py` (Genel formül → sayıs
   CFD 2. mertebe yakınsama ve Ghia (1982) karşılaştırması.
 * Ayrıntı: [`docs/COVERAGE_MATRIX.md`](docs/COVERAGE_MATRIX.md), [`docs/ENGINES_AND_LIMITS.md`](docs/ENGINES_AND_LIMITS.md).
 
-### Kitapta bulunan hata / tutarsızlıklar
-* **Prob 3-148, 5-98, 8-37, 8-45, 12-60E, 12-126E**: motor sonucu fizik olarak tutarlı, kitapta basılı değer
-  tutarsız (ör. 12-126E: helyum için k = 1.4 tablosu kullanılmış → 291 ft; doğrusu 241 ft).
-* **Ör. 6-8**: kitap L = 2.40 m yazıyor; kendi formülü L = √(2·141.4/118) = **1.55 m** (karekök unutulmuş).
-* **Ör. 5-7**: metin sifon çapını 4 mm veriyor, çözüm 5 mm'ye karşılık gelen debiyi (0.0753 L/s) kullanıyor.
-* Grafik/tablo okumaya dayalı cevaplar (Moody, Şek. 13-38, Tablo A-13/A-16) toleransla ve notla işaretlendi.
+### Kitapta bulunan hata / tutarsızlıklar (15, hepsi açıklamalı)
+* **3-48, 3-128, 3-148, 5-98, 8-37, 8-45, 10-75, 11-41, 12-60E, 12-126E**: motor sonucu fizik olarak tutarlı,
+  basılı değer tutarsız (ör. 12-126E: helyum için k = 1.4 kullanılmış → 291 ft; doğrusu 241 ft).
+* **3-68E**: şekildeki 5 ft kolla W = 49 400 lbm; basılı 30 900 lbm tam olarak 8 ft kola karşılık gelir.
+* **10-87**: x = 25 cm'de δ* = 0.15 cm → görünür kalınlık 1.05 cm; basılı 3.75 cm hiçbir okumaya uymaz.
+* **11-104**: aynı tekerlek gücüyle 115.5 km/h; basılı 133 km/h negatif yuvarlanma direnci gerektirir.
+* **11-91, 11-97**: grafik okuması — sayısallaştırılmış eğri kitabın kullandığı değerden %5–16 farklı.
+* **Ör. 6-8** (L = √(2·141.4/118) = 1.55 m, kitapta 2.40 m) ve **Ör. 5-7** (4 mm / 5 mm) notlarla işaretli.
 
 ## Web arayüzü
 `python -m hydrohub.server` → modül ağacı (SVG ikonlar), dinamik veri giriş paneli (seçilen
@@ -88,7 +96,7 @@ etiketi (AR/FA sağdan sola), açık/koyu tema, yazdırma CSS'i ve sunucu taraf�
 
 ## Bilinen eksikler (dürüst durum)
 Bkz. `docs/ENGINES_AND_LIMITS.md` §Known gaps. Özetle: ikinci kitap PDF'i verilmedi (RFI);
-AUTO/HYBRID (AI) modları yalnızca yer tutucu; adım metinleri ve PDF etiketleri EN/TR;
+AUTO/HYBRID (AI) modları yalnızca yer tutucu; adım başlıkları, şablon adları ve sembol anlamları 10 dilde (i18n.json), kitap problem adları/notları Claude ile otomatik çevrilir;
 RFI maddeleri (şekil/tablo verisi PDF metninde yok) kullanıcı veriyi girerse aynı motorlarla
 çözülür; Bölüm 15 FlowLab şablonları yazılıma bağlıdır; yerel yönetmelik tasarım kriterleri
 gömülü değildir.
