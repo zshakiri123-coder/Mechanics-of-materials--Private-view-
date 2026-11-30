@@ -29,15 +29,17 @@ class Case:
 
 def all_cases():
     import importlib, pkgutil, os
-    out, seen = [], set()
+    out, pos = [], {}
     pkg = os.path.dirname(__file__)
     for info in sorted(pkgutil.iter_modules([pkg]), key=lambda i: i.name):
-        if not info.name.startswith(("ch", "pr")):
+        if not info.name.startswith(("ch", "pr", "fx")):
             continue
         m = importlib.import_module(f"{__name__}.{info.name}")
         for c in getattr(m, "CASES", []):
-            if c.id not in seen:
-                seen.add(c.id); out.append(c)
+            if c.id not in pos:
+                pos[c.id] = len(out); out.append(c)
+            elif out[pos[c.id]].status != "TEST" and c.status == "TEST":
+                out[pos[c.id]] = c          # a solved case (figure data read) supersedes an earlier RFI entry
     return out
 
 
