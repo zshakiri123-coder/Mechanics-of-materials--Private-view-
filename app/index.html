@@ -240,7 +240,7 @@ dialog.drawer[open]{display:flex;flex-direction:column}
       <label class="hint"><span data-i="f_kind"></span><select id="fKind"></select></label>
       <label class="hint"><span data-i="f_q"></span><input id="fQ" placeholder="8-7, weir, Bernoulli"></label>
     </div>
-    <p class="hint" id="count"></p>
+    <p class="hint" id="count"></p><p class="hint" id="txState" aria-live="polite"></p>
     <div id="list"></div>
     <button class="ghost" id="more" hidden data-i="more"></button>
   </div>
@@ -451,6 +451,14 @@ f_st:["Durum","Status","État","Status","Estado","الحالة","状态","Ста
 f_kind:["Tür","Type","Type","Art","Tipo","النوع","类型","Тип","نوع","種類"],
 f_q:["Ara","Search","Rechercher","Suchen","Buscar","بحث","搜索","Поиск","جستجو","検索"],
 all:["Hepsi","All","Tous","Alle","Todos","الكل","全部","Все","همه","すべて"],
+tx_busy:["Metinler seçilen dile çevriliyor…","Translating texts into the selected language…","Traduction des textes dans la langue choisie…","Texte werden in die gewählte Sprache übersetzt…","Traduciendo los textos al idioma elegido…","جارٍ ترجمة النصوص إلى اللغة المختارة…","正在将文本翻译为所选语言…","Тексты переводятся на выбранный язык…","در حال ترجمه متن‌ها به زبان انتخاب‌شده…","選択した言語に翻訳しています…"],
+ty_numerical:["sayısal","numerical","numérique","numerisch","numérico","عددي","数值题","численная","عددی","数値問題"],
+ty_conceptual:["kavramsal","conceptual","conceptuel","konzeptionell","conceptual","مفاهيمي","概念题","качественная","مفهومی","概念問題"],
+ty_parametriccomputer:["parametrik/bilgisayar","parametric/computer","paramétrique/ordinateur","parametrisch/Rechner","paramétrico/computadora","بارامتري/حاسوبي","参数/计算机题","параметрическая/компьютерная","پارامتری/رایانه‌ای","パラメトリック/計算機"],
+ty_derivation:["türetme","derivation","démonstration","Herleitung","deducción","اشتقاق","推导题","вывод","اثبات","導出"],
+ty_designessay:["tasarım/deneme","design/essay","conception/essai","Entwurf/Aufsatz","diseño/ensayo","تصميم/مقال","设计/论述题","проект/эссе","طراحی/مقاله","設計/小論文"],
+ty_example:["çözümlü örnek","solved example","exemple résolu","gelöstes Beispiel","ejemplo resuelto","مثال محلول","例题","решённый пример","مثال حل‌شده","例題"],
+lang_auto:["Başlıklar, alt başlıklar ve sembol anlamları seçilen dile çevrilir; formüller ve semboller aynı kalır. Kitaptaki problem adları, notlar ve soru metinleri ilk görüntülemede Claude ile otomatik çevrilir ve saklanır.","Headings, sub-headings and symbol meanings follow the chosen language; formulas and symbols stay unchanged. Book problem names, notes and question texts are translated automatically by Claude on first view and kept.","Titres, sous-titres et signification des symboles suivent la langue choisie ; formules et symboles restent inchangés. Les noms de problèmes, notes et énoncés du livre sont traduits automatiquement par Claude à la première consultation, puis conservés.","Überschriften, Unterüberschriften und Symbolbedeutungen folgen der gewählten Sprache; Formeln und Symbole bleiben unverändert. Aufgabennamen, Hinweise und Aufgabentexte des Buches übersetzt Claude beim ersten Anzeigen automatisch und speichert sie.","Títulos, subtítulos y significado de los símbolos siguen el idioma elegido; fórmulas y símbolos no cambian. Los nombres de problemas, notas y enunciados del libro los traduce Claude automáticamente la primera vez y se guardan.","تتبع العناوين والعناوين الفرعية ومعاني الرموز اللغة المختارة، وتبقى الصيغ والرموز كما هي. تُترجم أسماء مسائل الكتاب والملاحظات ونصوص الأسئلة تلقائيًا بواسطة Claude عند أول عرض وتُحفظ.","标题、小标题和符号含义随所选语言变化；公式和符号保持不变。书中题目名称、注释和题目原文在首次查看时由 Claude 自动翻译并保存。","Заголовки, подзаголовки и значения символов следуют выбранному языку; формулы и символы не меняются. Названия задач, примечания и тексты условий из книги Claude переводит автоматически при первом просмотре и сохраняет.","عنوان‌ها، زیرعنوان‌ها و معنای نمادها به زبان انتخاب‌شده درمی‌آیند؛ فرمول‌ها و نمادها تغییر نمی‌کنند. نام مسائل کتاب، یادداشت‌ها و متن سؤال‌ها در اولین نمایش به‌طور خودکار توسط Claude ترجمه و ذخیره می‌شوند.","見出し・小見出し・記号の意味は選択した言語になり、数式と記号はそのままです。本の問題名・注記・問題文は初回表示時に Claude が自動翻訳して保存します。"],
 k_ex:["Çözümlü örnek","Solved example","Exemple résolu","Gelöstes Beispiel","Ejemplo resuelto","مثال محلول","例题","Решённый пример","مثال حل‌شده","例題"],
 k_pr:["Problem","Problem","Problème","Aufgabe","Problema","مسألة","习题","Задача","مسئله","演習問題"],
 listing:["{n} soru listeleniyor","{n} items listed","{n} éléments","{n} Einträge","{n} elementos","{n} عنصرًا","共 {n} 项","Найдено: {n}","{n} مورد","{n} 件"],
@@ -500,6 +508,41 @@ const t=(k,v)=>{const a=D[k];let s=a?(a[LI[L]]||a[1]||a[0]):k;if(v)for(const[x,y
 // ===================================================================== preferences (per-viewer, browser storage)
 const store={get(k,d){try{const v=localStorage.getItem("hh_"+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem("hh_"+k,v)}catch(e){}}};
 L=store.get("lang","tr");if(!(L in LI))L="tr";
+// ===================================================================== engine-text translation
+// (1) static dictionary i18n.json: chapter titles, engine step/report titles, template titles, symbol meanings
+let TXD=null;const TXRX=[];
+fetch("i18n.json").then(r=>r.json()).then(j=>{TXD=j;for(const k of Object.keys(j.en))if(k.includes("{")&&!k.startsWith("sym:")){
+  const ph=k.match(/\{[^}]*\}/g);TXRX.push([k,new RegExp("^"+k.split(/\{[^}]*\}/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("(.+?)")+"$"),ph])}
+ applyLang()}).catch(()=>{});
+function tx(s){if(!s||!TXD)return s;const d=TXD[L]||TXD.en;if(d[s])return d[s];
+ for(const[k,rx,ph]of TXRX){const m=s.match(rx);if(m){let o=d[k]||k;ph.forEach((p,i)=>{o=o.split(p).join(m[i+1])});return o}}return s}
+const chT=c=>(TXD&&(TXD[L]||TXD.en)["ch:"+c.ch])||c.title;
+function symM(n,tpl){if(!TXD)return"";const d=TXD[L]||TXD.en;return(tpl&&d["sym:"+tpl+":"+n])||d["sym:"+n]||""}
+// (2) automatic translation of free text (book problem names, notes, question text, engine notes) with Claude,
+// cached in this browser and in the artifact's shared store so each sentence is translated once per language
+const AT={L:null,map:{},db:null,off:false,run:false};
+const LNAME={tr:"Turkish",en:"English",fr:"French",de:"German",es:"Spanish",ar:"Arabic",zh:"Simplified Chinese",ru:"Russian",fa:"Persian (Farsi)",ja:"Japanese"};
+const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)+"_"+s.length.toString(36)};
+async function atLoad(){if(AT.L===L)return;AT.L=L;AT.map={};try{AT.map=JSON.parse(localStorage.getItem("hh_tx_"+L)||"{}")}catch(e){}
+ try{if(AT.db===null)AT.db=(window.claude&&await window.claude.use("db"))||false;
+  if(AT.db){const lang=L,snap=await AT.db.collection("tx/"+lang+"/b").get();if(AT.L===lang)for(const d of snap.docs)Object.assign(AT.map,(d.data()||{}).m||{})}}catch(e){}}
+async function atStore(lang,add){try{localStorage.setItem("hh_tx_"+lang,JSON.stringify(AT.map))}catch(e){}
+ if(!AT.db)return;const by={};for(const[h,v]of Object.entries(add)){const b="b"+(parseInt(h.slice(0,2),36)%16);(by[b]=by[b]||{})[h]=v}
+ for(const[b,m]of Object.entries(by)){const ref=AT.db.collection("tx/"+lang+"/b").doc(b);try{await ref.update({m})}catch(e){try{await ref.set({m})}catch(e2){}}}}
+function txState(k){const e=$("#txState");if(e)e.textContent=k?t(k):""}
+async function txScan(root){if(L==="en"||AT.off)return;await atLoad();const lang=L;
+ const els=[...(root||document).querySelectorAll("[data-tx]")],need=new Map();
+ for(const e of els){const h=hsh(e.dataset.tx);if(AT.map[h])e.textContent=AT.map[h];else need.set(h,e.dataset.tx)}
+ if(!need.size||AT.run)return;AT.run=true;
+ try{const sample=window.claude&&await window.claude.use("sample");if(!sample){AT.off=true;return}
+  const todo=[...need];for(let i=0;i<todo.length&&i<160&&L===lang;i+=40){const part=todo.slice(i,i+40);txState("tx_busy");
+   const prompt=`Translate each string of the JSON array below into ${LNAME[lang]}. They are short items from a fluid-mechanics textbook verification table (problem names, notes, problem statements); most are English, a few may be Turkish. Use the standard engineering terminology of ${LNAME[lang]}. Keep unchanged: mathematical symbols and variable names (Re, C_D, V1, ρ, Δz, Ma2 …), equations, units, numbers, problem/figure/table/equation numbers (Prob. 12-125, Fig. P13-61, Eq. 12-10), proper names (Çengel, Manning, Fanno …) and the words ENGINE, BOOK. Reply with only a JSON array of ${part.length} translated strings in the same order.\n\n`+JSON.stringify(part.map(x=>x[1]));
+   const arr=await sample.json(prompt,{modelTier:"quick"});if(!Array.isArray(arr)||arr.length!==part.length)break;
+   const add={};part.forEach(([h],j)=>{if(typeof arr[j]==="string"&&arr[j].trim()){AT.map[h]=arr[j];add[h]=arr[j]}});
+   if(L===lang)for(const e of els){const v=AT.map[hsh(e.dataset.tx)];if(v)e.textContent=v}
+   await atStore(lang,add)}}
+ catch(e){if(e&&e.code==="not_granted")AT.off=true}
+ finally{AT.run=false;txState("")}}
 let UNITS=store.get("units","si");if(!["si","us"].includes(UNITS))UNITS="si";
 let THEME=store.get("theme","auto"),ZOOM=store.get("zoom","1"),VIEW=store.get("view","book");
 
@@ -585,13 +628,13 @@ const FORMS={
  async uee(){const f=$("#form");f.innerHTML=`<h2>${t("f_uee")}</h2><p class="hint">${t("f_uee_hint")}</p><div id="tplBox" class="hint">${t("tpl_loading")}</div>`;
   if(!TPL){try{TPL=await call("templates")}catch(e){f.querySelector("#tplBox").textContent=t("eng_err")+": "+e.message;return}}
   if(MOD!=="uee")return;
-  f.innerHTML=`<h2>${t("f_uee")}</h2><p class="hint">${t("f_uee_hint")}</p><label class="hint"><span>${t("f_tpl")}</span><select id="tpl">${TPL.map(x=>`<option value="${esc(x.id)}">${t("chapter")} ${x.chapter>100?"M"+(x.chapter-100):x.chapter} · ${esc(x.title)}</option>`).join("")}<option value="">${t("f_own")}</option></select></label><div class="eqs" id="eqs"></div><div class="grid" id="vars"></div><label class="hint"><span>${t("f_extra")}</span><textarea id="extra" rows="2"></textarea></label>`+SOLVE();
+  f.innerHTML=`<h2>${t("f_uee")}</h2><p class="hint">${t("f_uee_hint")}</p><label class="hint"><span>${t("f_tpl")}</span><select id="tpl">${TPL.map(x=>`<option value="${esc(x.id)}">${t("chapter")} ${x.chapter>100?"M"+(x.chapter-100):x.chapter} · ${esc(tx(x.title))}</option>`).join("")}<option value="">${t("f_own")}</option></select></label><div class="eqs" id="eqs"></div><div class="grid" id="vars"></div><label class="hint"><span>${t("f_extra")}</span><textarea id="extra" rows="2"></textarea></label>`+SOLVE();
   const sel=$("#tpl");sel.value=FORMS._tpl||"pipe";
   const fill=usePreset=>{const x=TPL.find(z=>z.id===sel.value);const eqs=x?x.equations:[];$("#eqs").textContent=eqs.join("\n")||"—";
    const keep={};document.querySelectorAll("#vars input").forEach(i=>keep[i.id.slice(2)]=i.value);
    const names=new Set();eqs.concat($("#extra").value.split("\n")).join(" ").replace(/[A-Za-z_]\w*/g,m=>{if(!/^(sqrt|sin|cos|tan|atan|asin|acos|log10|log|ln|exp|pi|fD|fturb|fHaaland|sinh|cosh|tanh|asinh|abs|Abs|cot|sec|atan2)$/.test(m))names.add(m)});
    const pre=usePreset&&sel.value==="pipe"?PRE.uee[UNITS]:{};
-   $("#vars").innerHTML=[...names].map(n=>field("v_"+n,n+(x&&x.units[n]?` [${UNITS==="us"&&US_OF[x.units[n]]?US_OF[x.units[n]][0]:(SI_LABEL[x.units[n]]||x.units[n])}]`:""),pre[n]??keep[n]??(x&&x.defaults[n]!==undefined?x.defaults[n]:""))).join("");
+   $("#vars").innerHTML=[...names].map(n=>field("v_"+n,n+(symM(n,sel.value)?" — "+symM(n,sel.value):"")+(x&&x.units[n]?` [${UNITS==="us"&&US_OF[x.units[n]]?US_OF[x.units[n]][0]:(SI_LABEL[x.units[n]]||x.units[n])}]`:""),pre[n]??keep[n]??(x&&x.defaults[n]!==undefined?x.defaults[n]:""))).join("");
    $("#preset").textContent=usePreset&&sel.value==="pipe"?presetNote():""};
   sel.onchange=()=>{FORMS._tpl=sel.value;fill(false)};$("#extra").onchange=()=>fill(false);fill(true);
   $("#go").onclick=()=>{const known={};document.querySelectorAll("#vars input").forEach(i=>{const v=i.value.trim();if(v)known[i.id.slice(2)]=isNaN(v)?v:+v});
@@ -619,16 +662,16 @@ const FORMS={
 };
 document.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>{setOut(b.dataset.out);render()});
 function setOut(v){VIEW=v;document.querySelectorAll("[data-out]").forEach(x=>x.classList.toggle("on",x.dataset.out===v))}
-function checks(r){let h="";if(r.checks&&r.checks.length)h+=`<h3>${t("verif")}</h3>`+r.checks.map(c=>`<div class="check ${c.passed?"ok":"no"}">${c.passed?"✔":"✘"} ${esc(c.name)} <span class="hint">${esc(c.detail||"")}</span></div>`).join("");
- if(r.warnings&&r.warnings.length)h+=r.warnings.map(w=>`<div class="warnbox">${esc(w)}</div>`).join("");return h}
+function checks(r){let h="";if(r.checks&&r.checks.length)h+=`<h3>${t("verif")}</h3>`+r.checks.map(c=>`<div class="check ${c.passed?"ok":"no"}">${c.passed?"✔":"✘"} <span data-tx="${esc(c.name)}">${esc(c.name)}</span> <span class="hint">${esc(c.detail||"")}</span></div>`).join("");
+ if(r.warnings&&r.warnings.length)h+=r.warnings.map(w=>`<div class="warnbox" data-tx="${esc(w)}">${esc(w)}</div>`).join("");return h}
 function resultsTable(r){const rows=Object.entries(r.results||{});const us=UNITS==="us";
  return `<div class="scroll"><table><thead><tr><th>${t("th_qty")}</th><th class="num">${t("th_val")}</th><th>${t("th_unit")}</th>${us?`<th class="num">${t("th_si")}</th>`:""}</tr></thead><tbody>${rows.map(([k,v])=>{const u=unitOf(k);const[x,l]=disp(v,u);
-  return`<tr><td><code>${esc(k)}</code></td><td class="num">${fmt(x)}</td><td>${esc(l)}</td>${us?`<td class="num">${u&&typeof v==="number"?esc(fmt(v)+" "+(SI_LABEL[u]||u)):""}</td>`:""}</tr>`}).join("")}</tbody></table></div>`}
+  const sm=MOD==="uee"?symM(k,FORMS._tpl):"";return`<tr><td><code>${esc(k)}</code>${sm?` <span class="hint">${esc(sm)}</span>`:""}</td><td class="num">${fmt(x)}</td><td>${esc(l)}</td>${us?`<td class="num">${u&&typeof v==="number"?esc(fmt(v)+" "+(SI_LABEL[u]||u)):""}</td>`:""}</tr>`}).join("")}</tbody></table></div>`}
 function render(){const o=$("#out");if(!LAST)return;const r=LAST;
- if(VIEW==="book"){o.innerHTML=`<h3>${esc(r.problem||"")}</h3>`+(r.assumptions&&r.assumptions.length?`<p class="hint">${esc(r.assumptions.join("; "))}</p>`:"")+
-  `<div class="scroll"><table><thead><tr><th>${t("step")}</th><th>${t("formula")}</th><th>${t("subst")}</th><th>${t("result")}</th></tr></thead><tbody>${(r.steps||[]).map(s=>`<tr><td>${esc(s.title)}</td><td><code>${esc(s.formula)}</code></td><td><code>${esc(s.substitution)}</code></td><td>${convText(s.result)}${s.note?`<div class="hint">${esc(s.note)}</div>`:""}</td></tr>`).join("")}</tbody></table></div>`+resultsTable(r)+checks(r)}
+ if(VIEW==="book"){o.innerHTML=`<h3>${esc(tx(r.problem||""))}</h3>`+(r.assumptions&&r.assumptions.length?`<p class="hint">${r.assumptions.map(a=>`<span data-tx="${esc(a)}">${esc(a)}</span>`).join("; ")}</p>`:"")+
+  `<div class="scroll"><table><thead><tr><th>${t("step")}</th><th>${t("formula")}</th><th>${t("subst")}</th><th>${t("result")}</th></tr></thead><tbody>${(r.steps||[]).map(s=>`<tr><td>${esc(tx(s.title))}</td><td><code>${esc(s.formula)}</code></td><td><code>${esc(s.substitution)}</code></td><td>${convText(s.result)}${s.note?`<div class="hint" data-tx="${esc(s.note)}">${esc(s.note)}</div>`:""}</td></tr>`).join("")}</tbody></table></div>`+resultsTable(r)+checks(r)}
  else if(VIEW==="quick"){o.innerHTML=resultsTable(r)+`<p class="hint">${t("quick_note")}</p>`+checks(r)}
- else o.innerHTML=draw(r)+checks(r)}
+ else o.innerHTML=draw(r)+checks(r);txScan(o)}
 function poly(pts,W,H,pad=28){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  const sx=v=>pad+(v-x0)/((x1-x0)||1)*(W-2*pad),sy=v=>H-pad-(v-y0)/((y1-y0)||1)*(H-2*pad);return{sx,sy,path:pts.map((p,i)=>(i?"L":"M")+sx(p[0]).toFixed(1)+" "+sy(p[1]).toFixed(1)).join(" ")}}
 function draw(r){const d=r.drawing||{};const W=640,H=300;
@@ -656,9 +699,9 @@ function renderData(){if(!DATA)return;const s=DATA.meta.status;
  $("#kpis").innerHTML=[[t("kpi_total"),DATA.meta.total],[t("PASS"),s.PASS||0],[t("FAIL"),s.FAIL||0],[t("BOOKERR"),s.BOOKERR||0],[t("RFI"),s.RFI||0],[t("CONCEPTUAL"),(s.CONCEPTUAL||0)+(s.DESIGN||0)]].map(([k,v])=>`<div class="kpi"><b>${v}</b><span>${esc(k)}</span></div>`).join("");
  $("#legend").innerHTML=STK.map(k=>`<span><i style="background:${STC[k]}"></i>${esc(t(k))}</span>`).join("");
  $("#chTable").innerHTML=`<thead><tr><th>${t("chapter")}</th><th>${t("th_title")}</th><th class="num">${t("th_n")}</th><th class="num">${t("PASS")}</th><th class="num">${t("FAIL")}</th><th>${t("th_dist")}</th></tr></thead><tbody>`+DATA.summary.map(c=>{const n=c.examples+c.problems;
-  return `<tr><td class="num">${c.ch}</td><td>${esc(c.title)}</td><td class="num">${n}</td><td class="num">${c.PASS}</td><td class="num">${c.FAIL}</td><td><div class="stack">${STK.map(k=>c[k]?`<i style="width:${100*c[k]/n}%;background:${STC[k]}" title="${esc(t(k))} ${c[k]}"></i>`:"").join("")}</div></td></tr>`}).join("")+`</tbody>`;
+  return `<tr><td class="num">${c.ch}</td><td>${esc(chT(c))}</td><td class="num">${n}</td><td class="num">${c.PASS}</td><td class="num">${c.FAIL}</td><td><div class="stack">${STK.map(k=>c[k]?`<i style="width:${100*c[k]/n}%;background:${STC[k]}" title="${esc(t(k))} ${c[k]}"></i>`:"").join("")}</div></td></tr>`}).join("")+`</tbody>`;
  const keep={ch:$("#fCh").value,st:$("#fSt").value,kd:$("#fKind").value};
- $("#fCh").innerHTML=`<option value="">${t("all")}</option>`+DATA.summary.map(c=>`<option value="${c.ch}">${c.ch} · ${esc(c.title)}</option>`).join("");
+ $("#fCh").innerHTML=`<option value="">${t("all")}</option>`+DATA.summary.map(c=>`<option value="${c.ch}">${c.ch} · ${esc(chT(c))}</option>`).join("");
  $("#fSt").innerHTML=`<option value="">${t("all")}</option>`+STK.map(k=>`<option value="${k}">${esc(t(k))}</option>`).join("");
  $("#fKind").innerHTML=`<option value="">${t("all")}</option><option value="örnek">${t("k_ex")}</option><option value="problem">${t("k_pr")}</option>`;
  $("#fCh").value=keep.ch;$("#fSt").value=keep.st;$("#fKind").value=keep.kd;
@@ -667,11 +710,12 @@ function filtered(){const ch=$("#fCh").value,st=$("#fSt").value,kd=$("#fKind").v
  return DATA.rows.filter(r=>(!ch||r.ch==ch)&&(!st||r.status===st)&&(!kd||r.kind===kd)&&(!q||(r.id+" "+r.family+" "+r.text+" "+r.engine).toLowerCase().includes(q)))}
 function valsTable(vals){if(!vals||!vals.length)return"";return `<div class="scroll"><table><thead><tr><th>${t("th_qty")}</th><th class="num">${t("engine_lbl")}</th><th class="num">${t("th_cmp")}</th><th>${t("th_src")}</th><th class="num">${t("th_err")}</th></tr></thead><tbody>${vals.map(v=>`<tr><td><code>${esc(v.q)}</code></td><td class="num">${fmt(v.engine)}</td><td class="num">${fmt(v.ref)}</td><td>${v.src==="book"?t("book"):t("indep")}</td><td class="num">${v.err==null?"—":(v.err*100).toFixed(2)}</td></tr>`).join("")}</tbody></table></div>`}
 function list(){const rows=filtered();$("#count").textContent=t("listing",{n:rows.length});
- $("#list").innerHTML=rows.slice(0,shown).map(r=>`<div class="item"><div class="head"><span class="id">${esc(r.id)}</span><span class="st ${r.status}">${esc(t(r.status))}</span><span class="fam">${esc(r.family||(DATA.meta.type_tr||{})[r.type]||"")}</span></div>
-  ${r.engine?`<div class="hint">${t("engine_lbl")}: <span class="mono">${esc(r.engine)}</span></div>`:""}${valsTable(r.vals)}${r.note?`<div class="hint">${esc(r.note)}</div>`:""}
-  <details><summary>${t("q_text")}${r.answer?t("and_key"):""}${r.vals&&r.vals.length?t("rerun_s"):""}</summary><p class="qtext">${esc(r.text)}</p>${r.answer?`<p class="qtext"><b>${t("ans_key")}:</b> ${esc(r.answer)}</p>`:""}
+ $("#list").innerHTML=rows.slice(0,shown).map(r=>`<div class="item"><div class="head"><span class="id">${esc(r.id)}</span><span class="st ${r.status}">${esc(t(r.status))}</span>${r.family?`<span class="fam" data-tx="${esc(r.family)}">${esc(r.family)}</span>`:`<span class="fam">${esc(t("ty_"+(r.type||"").replace(/\W/g,"")))}</span>`}</div>
+  ${r.engine?`<div class="hint">${t("engine_lbl")}: <span class="mono">${esc(r.engine)}</span></div>`:""}${valsTable(r.vals)}${r.note?`<div class="hint" data-tx="${esc(r.note)}">${esc(r.note)}</div>`:""}
+  <details><summary>${t("q_text")}${r.answer?t("and_key"):""}${r.vals&&r.vals.length?t("rerun_s"):""}</summary><p class="qtext" data-txl="${esc(r.text)}">${esc(r.text)}</p>${r.answer?`<p class="qtext"><b>${t("ans_key")}:</b> ${esc(r.answer)}</p>`:""}
   ${r.vals&&r.vals.length?`<div class="row"><button class="ghost" data-rerun="${esc(r.id)}">${t("rerun_btn")}</button><span class="hint" data-live="${esc(r.id)}"></span></div>`:""}</details></div>`).join("")||`<p class="hint">${t("no_match")}</p>`;
- $("#more").hidden=rows.length<=shown;
+ $("#more").hidden=rows.length<=shown;txScan($("#list"));
+ document.querySelectorAll("#list details").forEach(d=>d.addEventListener("toggle",()=>{if(!d.open)return;const q=d.querySelector("[data-txl]");if(q&&!q.dataset.tx){q.dataset.tx=q.dataset.txl;txScan(d)}}));
  document.querySelectorAll("[data-rerun]").forEach(b=>b.onclick=async()=>{const id=b.dataset.rerun;const span=document.querySelector(`[data-live="${CSS.escape(id)}"]`);b.disabled=true;
   span.textContent=engineReady?t("solving"):t("first_load");const t0=performance.now();
   try{const r=await call("case",{id});if(r.error){span.textContent=r.error;return}
@@ -679,10 +723,10 @@ function list(){const rows=filtered();$("#count").textContent=t("listing",{n:row
    span.textContent=`${t("live")}: ${t(r.status)} — ${rows} — ${((performance.now()-t0)/1000).toFixed(1)} s`}catch(e){span.textContent=e.message}finally{b.disabled=false}})}
 function inventory(){const S=DATA.summary;let tex=0,tpr=0,tans=0,tsolv=0,tnum=0,tcon=0;
  const body=S.map(c=>{const num=c.examples+c.problems-c.CONCEPTUAL-c.DESIGN,sol=c.PASS+c.FAIL+c.BOOKERR;tex+=c.examples;tpr+=c.problems;tans+=c.answered;tsolv+=sol;tnum+=num;tcon+=c.CONCEPTUAL;
-  return `<tr><td class="num">${c.ch}</td><td>${esc(c.title)}</td><td class="num">${c.examples}</td><td class="num">${c.problems}</td><td class="num">${c.answered}</td><td class="num">${c.CONCEPTUAL}</td><td class="num">${sol}</td><td class="num">${num?Math.round(100*sol/num):0}%</td></tr>`}).join("");
+  return `<tr><td class="num">${c.ch}</td><td>${esc(chT(c))}</td><td class="num">${c.examples}</td><td class="num">${c.problems}</td><td class="num">${c.answered}</td><td class="num">${c.CONCEPTUAL}</td><td class="num">${sol}</td><td class="num">${num?Math.round(100*sol/num):0}%</td></tr>`}).join("");
  $("#invTable").innerHTML=`<thead><tr><th class="num">${t("chapter")}</th><th>${t("th_title")}</th><th class="num">${t("k_ex")}</th><th class="num">${t("k_pr")}</th><th class="num">${t("inv_ans")}</th><th class="num">${t("inv_con")}</th><th class="num">${t("inv_sol")}</th><th class="num">${t("inv_cov")}</th></tr></thead><tbody>`+body+
   `<tr><td></td><td><b>${t("total")}</b></td><td class="num"><b>${tex}</b></td><td class="num"><b>${tpr}</b></td><td class="num"><b>${tans}</b></td><td class="num"><b>${tcon}</b></td><td class="num"><b>${tsolv}</b></td><td class="num"><b>${Math.round(100*tsolv/tnum)}%</b></td></tr></tbody>`;
- $("#invLead").textContent=t("inv_lead",{book:DATA.meta.book,ex:tex,pr:tpr,date:DATA.meta.generated})}
+ $("#invLead").textContent=t("inv_lead",{book:"Çengel & Cimbala, Fluid Mechanics: Fundamentals and Applications",ex:tex,pr:tpr,date:DATA.meta.generated})}
 function about(){const rows=[["m_uee","a_uee_d"],["a_hyd","a_hyd_d"],["m_net","a_net_d"],["a_cv","a_cv_d"],["m_chan","a_chan_d"],["a_tm","a_tm_d"],["m_comp","a_comp_d"],["a_ff","a_ff_d"],["a_oth","a_oth_d"]];
  $("#aboutTable").innerHTML=`<thead><tr><th>${t("engine_lbl")}</th><th>${t("th_what")}</th></tr></thead><tbody>${rows.map(([a,b])=>`<tr><td>${esc(t(a))}</td><td>${esc(t(b))}</td></tr>`).join("")}</tbody>`;
  $("#stList").innerHTML=STK.map(k=>`<div><span class="st ${k}">${esc(t(k))}</span><span>${esc(t("d_"+k))}</span></div>`).join("")}
@@ -834,7 +878,7 @@ function wire(dlg){dlg.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=
 let OPEN=null;
 function openSheet(kind){OPEN=kind;sheet.innerHTML=SHEETS[kind]();wire(sheet);(SHEETS[kind+"_on"]||(()=>{}))();if(!sheet.open)sheet.showModal()}
 const SHEETS={
- lang:()=>head(t("lang"))+`<div class="dlg-body"><div class="opts two">${LANGS.map(([k,n])=>`<button class="opt${k===L?" on":""}" data-lang="${k}" lang="${k}">${esc(n)}<span class="tick">${ICON.tick}</span></button>`).join("")}</div></div>`,
+ lang:()=>head(t("lang"))+`<div class="dlg-body"><div class="opts two">${LANGS.map(([k,n])=>`<button class="opt${k===L?" on":""}" data-lang="${k}" lang="${k}">${esc(n)}<span class="tick">${ICON.tick}</span></button>`).join("")}</div><p class="hint">${esc(t("lang_auto"))}</p></div>`,
  lang_on:()=>sheet.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{L=b.dataset.lang;store.set("lang",L);applyLang();sheet.close()}),
  units:()=>head(t("u_title"))+`<div class="dlg-body"><div class="opts two">
    <button class="opt${UNITS==="si"?" on":""}" data-u="si"><span>${t("u_si")}<small>${t("u_si_s")}</small></span><span class="tick">${ICON.tick}</span></button>
@@ -954,7 +998,7 @@ async function saveReport(pname){if(!LAST){toast(t("s_none"));return}
 <style>body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#14202b}h1{font:700 24px Georgia,serif}table{border-collapse:collapse;width:100%;margin:10px 0 18px}td,th{border-bottom:1px solid #d6dedc;padding:6px 8px;text-align:start;vertical-align:top}th{font-size:12px;color:#5a6a74;text-transform:uppercase}code{font-family:ui-monospace,monospace}.m{color:#5a6a74}</style></head><body>
 <h1>HydroHub — ${esc(t("app"))}</h1><p class="m">${t("rep_module")}: <b>${esc(mod)}</b> · ${t("rep_date")}: ${date.toLocaleString(L)} · ${t("u_title")}: ${UNITS==="us"?t("u_us"):t("u_si")}</p>
 <h2>${t("rep_inputs")}</h2><table>${(LAST_IN||[]).map(([a,b])=>`<tr><td>${esc(a)}</td><td><code>${esc(b)}</code></td></tr>`).join("")}</table>
-<h2>${esc(LAST.problem||t("result"))}</h2><table><tr><th>${t("step")}</th><th>${t("formula")}</th><th>${t("subst")}</th><th>${t("result")}</th></tr>${(LAST.steps||[]).map(s=>`<tr><td>${esc(s.title)}</td><td><code>${esc(s.formula)}</code></td><td><code>${esc(s.substitution)}</code></td><td>${convText(s.result).replace(/<span class="conv">/g,"<b>").replace(/<\/span>/g,"</b>")}</td></tr>`).join("")}</table>
+<h2>${esc(tx(LAST.problem)||t("result"))}</h2><table><tr><th>${t("step")}</th><th>${t("formula")}</th><th>${t("subst")}</th><th>${t("result")}</th></tr>${(LAST.steps||[]).map(s=>`<tr><td>${esc(tx(s.title))}</td><td><code>${esc(s.formula)}</code></td><td><code>${esc(s.substitution)}</code></td><td>${convText(s.result).replace(/<span class="conv">/g,"<b>").replace(/<\/span>/g,"</b>")}</td></tr>`).join("")}</table>
 <h2>${t("result")}</h2><table><tr><th>${t("th_qty")}</th><th>${t("th_val")}</th><th>${UNITS==="us"?t("th_si"):""}</th></tr>${rows}</table>
 ${(LAST.checks||[]).length?`<h2>${t("verif")}</h2><ul>${LAST.checks.map(c=>`<li>${c.passed?"✔":"✘"} ${esc(c.name)} ${esc(c.detail||"")}</li>`).join("")}</ul>`:""}</body></html>`;
  const stamp=date.toISOString().slice(0,16).replace(/[:T]/g,"-");

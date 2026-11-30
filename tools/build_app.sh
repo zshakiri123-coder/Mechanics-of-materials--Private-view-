@@ -6,6 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${PYODIDE_DIR:?set PYODIDE_DIR to the extracted pyodide/ folder}"
 python3 tools/export_results.py
+python3 tools/build_i18n.py
 mkdir -p app/py
 cp "$PYODIDE_DIR"/{pyodide.js,pyodide.asm.js,pyodide.asm.wasm,pyodide-lock.json} app/py/
 for f in python_stdlib.zip numpy-2.0.2-cp312-cp312-pyodide_2024_0_wasm32.whl scipy-1.14.1-cp312-cp312-pyodide_2024_0_wasm32.whl \

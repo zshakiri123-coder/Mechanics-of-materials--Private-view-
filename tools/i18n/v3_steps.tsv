@@ -1,0 +1,135 @@
+#en	tr	fr	de	es	ar	zh	ru	fa	ja
+Alternate depths	Eşlenik derinlikler	Profondeurs alternées	Alternative Tiefen	Calados alternos	الأعماق المتبادلة	交替水深	Сопряжённые глубины	عمق‌های متناوب	交代水深
+Angles	Açılar	Angles	Winkel	Ángulos	الزوايا	角度	Углы	زاویه‌ها	角度
+Angular momentum about O	O'ya göre açısal momentum	Moment cinétique par rapport à O	Drehimpuls um O	Momento angular respecto a O	الزخم الزاوي حول O	对 O 点的角动量	Момент импульса относительно O	تکانه زاویه‌ای حول O	O まわりの角運動量
+Area & centroid	Alan ve ağırlık merkezi	Aire et centre de gravité	Fläche und Schwerpunkt	Área y centroide	المساحة والمركز الهندسي	面积与形心	Площадь и центр тяжести	مساحت و مرکز سطح	面積と図心
+Blade angles	Kanat açıları	Angles des aubes	Schaufelwinkel	Ángulos de álabe	زوايا الريش	叶片角	Углы лопаток	زاویه‌های پره	羽根角
+Brake power	Mil gücü	Puissance à l'arbre	Wellenleistung	Potencia al freno	قدرة العمود	轴功率	Мощность на валу	توان محور	軸動力
+Centre of pressure (along plate, from top edge)	Basınç merkezi (levha boyunca, üst kenardan)	Centre de poussée (le long de la plaque, depuis le bord supérieur)	Druckmittelpunkt (entlang der Platte, ab Oberkante)	Centro de presión (a lo largo de la placa, desde el borde superior)	مركز الضغط (على طول اللوح من الحافة العليا)	压力中心（沿板，自上缘起）	Центр давления (вдоль пластины, от верхней кромки)	مرکز فشار (در امتداد صفحه، از لبه بالا)	圧力中心（板に沿って上端から）
+Characteristic period	Karakteristik periyot	Période caractéristique	Charakteristische Periode	Período característico	الدور المميز	特征周期	Характерный период	دوره مشخصه	特性周期
+Closure classification	Kapanma sınıflandırması	Classification de la fermeture	Einstufung der Schließung	Clasificación del cierre	تصنيف الإغلاق	关阀类型判别	Классификация закрытия	طبقه‌بندی بسته شدن	閉鎖の分類
+Coefficients	Katsayılar	Coefficients	Beiwerte	Coeficientes	المعاملات	系数	Коэффициенты	ضرایب	係数
+Control depths	Kontrol derinlikleri	Profondeurs de contrôle	Kontrolltiefen	Calados de control	أعماق التحكم	控制水深	Контрольные глубины	عمق‌های کنترل	支配水深
+Convolution	Konvolüsyon	Convolution	Faltung	Convolución	الالتفاف	卷积	Свёртка	کانولوشن	畳み込み
+Coupled block {names} (Newton)	Bağlı blok {names} (Newton)	Bloc couplé {names} (Newton)	Gekoppelter Block {names} (Newton)	Bloque acoplado {names} (Newton)	كتلة مقترنة {names} (نيوتن)	耦合块 {names}（牛顿法）	Связанный блок {names} (Ньютон)	بلوک جفت‌شده {names} (نیوتن)	連成ブロック {names}（ニュートン法）
+Coupled block {names} (tear: {t})	Bağlı blok {names} (kesme: {t})	Bloc couplé {names} (déchirure : {t})	Gekoppelter Block {names} (Trennvariable: {t})	Bloque acoplado {names} (desgarre: {t})	كتلة مقترنة {names} (متغير القطع: {t})	耦合块 {names}（撕裂变量：{t}）	Связанный блок {names} (разрыв: {t})	بلوک جفت‌شده {names} (متغیر برش: {t})	連成ブロック {names}（ティア変数：{t}）
+Critical back pressures	Kritik karşı basınçlar	Pressions aval critiques	Kritische Gegendrücke	Contrapresiones críticas	الضغوط الخلفية الحرجة	临界背压	Критические противодавления	فشارهای پشتی بحرانی	臨界背圧
+Critical condition	Kritik koşul	Condition critique	Kritischer Zustand	Condición crítica	الحالة الحرجة	临界状态	Критическое условие	شرط بحرانی	臨界条件
+Derivatives	Türevler	Dérivées	Ableitungen	Derivadas	المشتقات	导数	Производные	مشتقات	導関数
+Design value	Tasarım değeri	Valeur de calcul	Bemessungswert	Valor de diseño	القيمة التصميمية	设计值	Расчётное значение	مقدار طراحی	設計値
+Diameter from C_H	C_H'den çap	Diamètre à partir de C_H	Durchmesser aus C_H	Diámetro a partir de C_H	القطر من C_H	由 C_H 求直径	Диаметр по C_H	قطر از C_H	C_H からの直径
+Dimensional matrix rank	Boyut matrisinin rankı	Rang de la matrice dimensionnelle	Rang der Dimensionsmatrix	Rango de la matriz dimensional	رتبة مصفوفة الأبعاد	量纲矩阵的秩	Ранг матрицы размерностей	رتبه ماتریس ابعادی	次元行列の階数
+Discharge coefficient	Debi katsayısı	Coefficient de débit	Abflussbeiwert	Coeficiente de descarga	معامل التصريف	流量系数	Коэффициент расхода	ضریب تخلیه	流量係数
+Displacement & momentum thickness	Yer değiştirme ve momentum kalınlığı	Épaisseurs de déplacement et de quantité de mouvement	Verdrängungs- und Impulsverlustdicke	Espesores de desplazamiento y de cantidad de movimiento	سمك الإزاحة وسمك الزخم	位移厚度与动量厚度	Толщина вытеснения и потери импульса	ضخامت جابه‌جایی و تکانه	排除厚さと運動量厚さ
+Downstream Mach	Akış aşağı Mach	Mach aval	Mach-Zahl stromab	Mach aguas abajo	عدد ماخ عند المصب	下游马赫数	Число Маха за скачком	ماخ پایین‌دست	下流マッハ数
+Draft from equilibrium	Dengeden su çekimi	Tirant d'eau à l'équilibre	Tiefgang aus dem Gleichgewicht	Calado a partir del equilibrio	الغاطس من الاتزان	由平衡求吃水	Осадка из равновесия	آبخور از تعادل	つり合いからの喫水
+Drag	Sürükleme	Traînée	Widerstand	Arrastre	السحب	阻力	Сопротивление	پسا	抗力
+Drag force	Sürükleme kuvveti	Force de traînée	Widerstandskraft	Fuerza de arrastre	قوة السحب	阻力	Сила сопротивления	نیروی پسا	抗力
+Drag-law iteration	Sürükleme yasası iterasyonu	Itération sur la loi de traînée	Iteration des Widerstandsgesetzes	Iteración de la ley de arrastre	تكرار قانون السحب	阻力规律迭代	Итерация по закону сопротивления	تکرار قانون پسا	抗力則の反復
+Drain time	Boşalma süresi	Temps de vidange	Entleerungszeit	Tiempo de vaciado	زمن التفريغ	泄空时间	Время опорожнения	زمان تخلیه	排水時間
+Drowned outflow	Batmış çıkış	Écoulement noyé	Rückgestauter Ausfluss	Salida ahogada	تدفق مغمور	淹没出流	Затопленное истечение	خروجی مستغرق	潜り流出
+End disks	Uç diskler	Disques d'extrémité	Stirnscheiben	Discos de extremo	الأقراص الطرفية	端面圆盘	Торцевые диски	دیسک‌های انتهایی	端面円板
+Energy over bump	Tümsek üzerinde enerji	Énergie au-dessus du seuil	Energie über der Schwelle	Energía sobre el resalto	الطاقة فوق النتوء	底坎上的能量	Энергия над порогом	انرژی روی برآمدگی	段上がり上のエネルギー
+Exit Mach	Çıkış Mach sayısı	Mach de sortie	Austritts-Mach-Zahl	Mach de salida	عدد ماخ عند المخرج	出口马赫数	Число Маха на выходе	ماخ خروجی	出口マッハ数
+Exit pressure	Çıkış basıncı	Pression de sortie	Austrittsdruck	Presión de salida	ضغط المخرج	出口压力	Давление на выходе	فشار خروجی	出口圧力
+Exit state	Çıkış hali	État de sortie	Austrittszustand	Estado de salida	حالة المخرج	出口状态	Состояние на выходе	حالت خروجی	出口状態
+Expansion	Genişleme	Détente	Expansion	Expansión	التمدد	膨胀	Расширение	انبساط	膨張
+Film	Film	Film	Film	Película	الطبقة الرقيقة	油膜	Плёнка	لایه	膜
+Flow	Akış	Écoulement	Strömung	Flujo	التدفق	流量	Расход	جریان	流れ
+Flow & power	Debi ve güç	Débit et puissance	Volumenstrom und Leistung	Caudal y potencia	التدفق والقدرة	流量与功率	Расход и мощность	دبی و توان	流量と動力
+Free outflow (energy)	Serbest çıkış (enerji)	Écoulement libre (énergie)	Freier Ausfluss (Energie)	Salida libre (energía)	تدفق حر (الطاقة)	自由出流（能量）	Свободное истечение (энергия)	خروجی آزاد (انرژی)	自由流出（エネルギー）
+Frequency factor	Frekans faktörü	Facteur de fréquence	Häufigkeitsfaktor	Factor de frecuencia	معامل التكرار	频率因子	Коэффициент частоты	ضریب فراوانی	頻度係数
+Friction coefficient	Sürtünme katsayısı	Coefficient de frottement	Reibungsbeiwert	Coeficiente de fricción	معامل الاحتكاك	摩擦系数	Коэффициент трения	ضریب اصطکاک	摩擦係数
+Frictionless amplitude	Sürtünmesiz genlik	Amplitude sans frottement	Reibungsfreie Amplitude	Amplitud sin fricción	السعة بدون احتكاك	无摩擦振幅	Амплитуда без трения	دامنه بدون اصطکاک	摩擦なし振幅
+Froude number	Froude sayısı	Nombre de Froude	Froude-Zahl	Número de Froude	عدد فرود	弗劳德数	Число Фруда	عدد فرود	フルード数
+Geometry	Geometri	Géométrie	Geometrie	Geometría	الهندسة	几何	Геометрия	هندسه	幾何形状
+Grid	Ağ	Maillage	Gitter	Malla	الشبكة	网格	Сетка	شبکه	格子
+Head loss	Yük kaybı	Perte de charge	Verlusthöhe	Pérdida de carga	فقد الضاغط	水头损失	Потеря напора	افت هد	損失ヘッド
+Horizontal component	Yatay bileşen	Composante horizontale	Horizontalkomponente	Componente horizontal	المركبة الأفقية	水平分量	Горизонтальная составляющая	مؤلفه افقی	水平成分
+Initial outlet velocity	İlk çıkış hızı	Vitesse de sortie initiale	Anfangsausflussgeschwindigkeit	Velocidad de salida inicial	سرعة الخروج الابتدائية	初始出口速度	Начальная скорость истечения	سرعت خروج اولیه	初期流出速度
+Integrate	İntegral al	Intégrer	Integrieren	Integrar	التكامل	积分	Интегрирование	انتگرال‌گیری	積分
+Integration	İntegrasyon	Intégration	Integration	Integración	التكامل	积分	Интегрирование	انتگرال‌گیری	積分
+Intersection	Kesişim	Intersection	Schnittpunkt	Intersección	التقاطع	交点	Пересечение	تقاطع	交点
+Inverse chain	Ters zincir	Chaîne inverse	Inverse Kette	Cadena inversa	السلسلة العكسية	反向链	Обратная цепочка	زنجیره معکوس	逆連鎖
+Isentropic ratios	İzantropik oranlar	Rapports isentropiques	Isentrope Verhältnisse	Relaciones isentrópicas	النسب الأيزنتروبية	等熵比	Изоэнтропные отношения	نسبت‌های آیزنتروپیک	等エントロピー比
+Isentropic slope	İzantropik eğim	Pente isentropique	Isentrope Steigung	Pendiente isentrópica	الميل الأيزنتروبي	等熵斜率	Изоэнтропный наклон	شیب آیزنتروپیک	等エントロピー勾配
+Joukowsky bound	Joukowsky sınırı	Borne de Joukowsky	Joukowsky-Grenze	Límite de Joukowsky	حد جوكوفسكي	Joukowsky 上限	Предел Жуковского	حد ژوکوفسکی	ジューコフスキー上限
+Level after t	t sonra seviye	Niveau après t	Spiegel nach t	Nivel tras t	المنسوب بعد t	t 后的液位	Уровень через t	تراز پس از t	t 後の水位
+Linear momentum	Doğrusal momentum	Quantité de mouvement linéaire	Linearer Impuls	Cantidad de movimiento lineal	الزخم الخطي	线动量	Количество движения	تکانه خطی	線運動量
+Link {lk['name']}	Bağlantı {lk['name']}	Liaison {lk['name']}	Verbindung {lk['name']}	Enlace {lk['name']}	الوصلة {lk['name']}	管段 {lk['name']}	Участок {lk['name']}	پیوند {lk['name']}	リンク {lk['name']}
+Load per unit width	Birim genişlik başına yük	Charge par unité de largeur	Last je Breiteneinheit	Carga por unidad de ancho	الحمل لكل وحدة عرض	单位宽度载荷	Нагрузка на единицу ширины	بار بر واحد عرض	単位幅あたりの荷重
+MOC maximum head at valve	KY vanada en büyük yük	MOC : charge maximale à la vanne	MOC: maximale Druckhöhe am Schieber	MOC: carga máxima en la válvula	طريقة الخصائص: أقصى ضاغط عند الصمام	特征线法：阀门处最大水头	МХ: максимальный напор у задвижки	روش مشخصه‌ها: بیشینه هد در شیر	特性曲線法：弁での最大水頭
+Manning	Manning	Manning	Manning	Manning	مانينغ	曼宁	Маннинг	مانینگ	マニング
+Mass flow	Kütle debisi	Débit massique	Massenstrom	Flujo másico	التدفق الكتلي	质量流量	Массовый расход	دبی جرمی	質量流量
+Match	Eşleştirme	Accord	Abgleich	Ajuste	المطابقة	匹配	Согласование	تطابق	一致点
+Match Π	Π eşleştirme	Égalité des Π	Π-Abgleich	Igualación de Π	مطابقة Π	Π 匹配	Равенство Π	تطابق Π	Π の一致
+Material acceleration	Maddesel ivme	Accélération particulaire	Substantielle Beschleunigung	Aceleración material	التسارع المادي	物质加速度	Субстанциональное ускорение	شتاب مادی	実質加速度
+Max upsurge (with friction, RK4)	En büyük yükselme (sürtünmeli, RK4)	Remontée maximale (avec frottement, RK4)	Maximaler Anstieg (mit Reibung, RK4)	Subida máxima (con fricción, RK4)	أقصى ارتفاع (مع احتكاك، RK4)	最大涌升（含摩擦，RK4）	Максимальный подъём (с трением, RK4)	بیشینه بالاآمدگی (با اصطکاک، RK4)	最大上昇（摩擦あり、RK4）
+Metacentric height	Metasantr yüksekliği	Hauteur métacentrique	Metazentrische Höhe	Altura metacéntrica	الارتفاع الميتاسنتري	稳心高度	Метацентрическая высота	ارتفاع متاسنتریک	メタセンタ高さ
+Metacentric radius	Metasantr yarıçapı	Rayon métacentrique	Metazentrischer Radius	Radio metacéntrico	نصف القطر الميتاسنتري	稳心半径	Метацентрический радиус	شعاع متاسنتریک	メタセンタ半径
+Moment about hinge line	Mafsal hattına göre moment	Moment par rapport à l'axe de la charnière	Moment um die Scharnierachse	Momento respecto a la línea de bisagra	العزم حول خط المفصل	对铰线的力矩	Момент относительно оси шарнира	گشتاور حول خط لولا	ヒンジ線まわりのモーメント
+Momentum function	Momentum fonksiyonu	Fonction de quantité de mouvement	Stützkraftfunktion	Función de momentum	دالة الزخم	动量函数	Функция импульса	تابع تکانه	比力関数
+Momentum integral (laminar)	Momentum integrali (laminer)	Intégrale de quantité de mouvement (laminaire)	Impulsintegral (laminar)	Integral de cantidad de movimiento (laminar)	تكامل الزخم (صفائحي)	动量积分（层流）	Интеграл импульса (ламинарный)	انتگرال تکانه (آرام)	運動量積分（層流）
+Momentum integral (turbulent)	Momentum integrali (türbülanslı)	Intégrale de quantité de mouvement (turbulent)	Impulsintegral (turbulent)	Integral de cantidad de movimiento (turbulento)	تكامل الزخم (مضطرب)	动量积分（湍流）	Интеграл импульса (турбулентный)	انتگرال تکانه (آشفته)	運動量積分（乱流）
+Moody efficiency step-up	Moody verim artışı	Majoration du rendement de Moody	Moody-Wirkungsgradaufwertung	Aumento de eficiencia de Moody	رفع الكفاءة حسب مودي	Moody 效率换算	Пересчёт КПД по Муди	افزایش بازده مودی	ムーディの効率換算
+N = {N}	N = {N}	N = {N}	N = {N}	N = {N}	N = {N}	N = {N}	N = {N}	N = {N}	N = {N}
+N_Sp	N_Sp	N_Sp	N_Sp	N_Sp	N_Sp	N_Sp	N_Sp	N_Sp	N_Sp
+N_St	N_St	N_St	N_St	N_St	N_St	N_St	N_St	N_St	N_St
+Net head	Net yük	Hauteur nette	Nettoförderhöhe	Altura neta	الضاغط الصافي	净水头	Полезный напор	هد خالص	正味ヘッド
+Normal components	Normal bileşenler	Composantes normales	Normalkomponenten	Componentes normales	المركبات العمودية	法向分量	Нормальные составляющие	مؤلفه‌های عمودی	法線成分
+Normal depth	Normal derinlik	Profondeur normale	Normalwassertiefe	Calado normal	العمق الطبيعي	正常水深	Нормальная глубина	عمق نرمال	等流水深
+Normal velocities	Normal hızlar	Vitesses normales	Normalgeschwindigkeiten	Velocidades normales	السرعات العمودية	法向速度	Нормальные скорости	سرعت‌های عمودی	法線速度
+Observed order	Gözlenen mertebe	Ordre observé	Beobachtete Ordnung	Orden observado	الرتبة المرصودة	观测阶数	Наблюдаемый порядок	مرتبه مشاهده‌شده	観測次数
+Optimum proportions	En uygun oranlar	Proportions optimales	Optimale Abmessungen	Proporciones óptimas	النسب المثلى	最优比例	Оптимальные пропорции	تناسبات بهینه	最適寸法比
+Optimum speed	En uygun hız	Vitesse optimale	Optimale Drehzahl	Velocidad óptima	السرعة المثلى	最优转速	Оптимальная скорость	سرعت بهینه	最適速度
+Peak	Pik	Pointe	Scheitel	Pico	الذروة	峰值	Пик	اوج	ピーク
+Peak discharge	Pik debi	Débit de pointe	Spitzenabfluss	Caudal pico	تصريف الذروة	洪峰流量	Пиковый расход	دبی اوج	ピーク流量
+Period	Periyot	Période	Periode	Período	الدور	周期	Период	دوره تناوب	周期
+Port {i + 1} ({p['kind']})	Ağız {i + 1} ({p['kind']})	Section {i + 1} ({p['kind']})	Öffnung {i + 1} ({p['kind']})	Puerto {i + 1} ({p['kind']})	المنفذ {i + 1} ({p['kind']})	端口 {i + 1}（{p['kind']}）	Сечение {i + 1} ({p['kind']})	دهانه {i + 1} ({p['kind']})	ポート {i + 1}（{p['kind']}）
+Power	Güç	Puissance	Leistung	Potencia	القدرة	功率	Мощность	توان	動力
+Power & head	Güç ve yük	Puissance et hauteur	Leistung und Förderhöhe	Potencia y altura	القدرة والضاغط	功率与水头	Мощность и напор	توان و هد	動力とヘッド
+Pressure at centroid (single layer form)	Ağırlık merkezinde basınç (tek tabaka biçimi)	Pression au centre de gravité (forme monocouche)	Druck im Flächenschwerpunkt (Einschichtform)	Presión en el centroide (forma de una capa)	الضغط عند المركز الهندسي (صيغة طبقة واحدة)	形心处压力（单层形式）	Давление в центре тяжести (однослойная форма)	فشار در مرکز سطح (فرم تک‌لایه)	図心の圧力（単層形式）
+Pressure chain	Basınç zinciri	Chaîne de pression	Druckkette	Cadena de presiones	سلسلة الضغط	压力链	Цепочка давлений	زنجیره فشار	圧力の連鎖
+Profile type	Profil türü	Type de profil	Profiltyp	Tipo de perfil	نوع المقطع	水面线类型	Тип кривой	نوع پروفیل	水面形の型
+Pump {lk['name']}	Pompa {lk['name']}	Pompe {lk['name']}	Pumpe {lk['name']}	Bomba {lk['name']}	المضخة {lk['name']}	泵 {lk['name']}	Насос {lk['name']}	پمپ {lk['name']}	ポンプ {lk['name']}
+Ratios	Oranlar	Rapports	Verhältnisse	Relaciones	النسب	比值	Отношения	نسبت‌ها	比
+Re and C_D	Re ve C_D	Re et C_D	Re und C_D	Re y C_D	Re و C_D	Re 与 C_D	Re и C_D	Re و C_D	Re と C_D
+Regime	Rejim	Régime	Strömungsform	Régimen	النظام	流态	Режим	رژیم	流況
+Repeating variables	Tekrarlayan değişkenler	Variables répétées	Wiederkehrende Variablen	Variables repetidas	المتغيرات المتكررة	重复变量	Повторяющиеся переменные	متغیرهای تکراری	繰り返し変数
+Resultant	Bileşke	Résultante	Resultierende	Resultante	المحصلة	合力	Равнодействующая	برآیند	合力
+Resultant force	Bileşke kuvvet	Force résultante	Resultierende Kraft	Fuerza resultante	القوة المحصلة	合力	Равнодействующая сила	نیروی برآیند	合力
+Retention	Tutma	Rétention	Rückhalt	Retención	الاحتجاز	截留	Задержание	نگهداشت	保留量
+Reynolds equation	Reynolds denklemi	Équation de Reynolds	Reynoldssche Gleichung	Ecuación de Reynolds	معادلة رينولدز	雷诺方程	Уравнение Рейнольдса	معادله رینولدز	レイノルズ方程式
+Reynolds number	Reynolds sayısı	Nombre de Reynolds	Reynolds-Zahl	Número de Reynolds	عدد رينولدز	雷诺数	Число Рейнольдса	عدد رینولدز	レイノルズ数
+Routing	Öteleme	Propagation	Wellenablauf	Tránsito	التتبع	演算	Трансформация	روندیابی	追跡
+Runoff depth	Akış derinliği	Lame ruisselée	Abflusshöhe	Lámina de escorrentía	عمق الجريان	径流深	Слой стока	عمق رواناب	流出高
+Shaft power	Mil gücü	Puissance à l'arbre	Wellenleistung	Potencia en el eje	قدرة العمود	轴功率	Мощность на валу	توان محور	軸動力
+Shear rate	Kayma hızı	Taux de cisaillement	Schergeschwindigkeit	Velocidad de deformación	معدل القص	剪切率	Скорость сдвига	نرخ برش	せん断速度
+Shock location	Şok konumu	Position du choc	Stoßlage	Ubicación del choque	موقع الصدمة	激波位置	Положение скачка	محل موج ضربه‌ای	衝撃波位置
+Shooting	Atış yöntemi	Méthode de tir	Schießverfahren	Método de disparo	طريقة الإطلاق	打靶法	Метод стрельбы	روش پرتاب	シューティング法
+Side surface	Yan yüzey	Surface latérale	Mantelfläche	Superficie lateral	السطح الجانبي	侧面	Боковая поверхность	سطح جانبی	側面
+Solve for {name}	{name} için çöz	Résoudre pour {name}	Nach {name} auflösen	Resolver para {name}	الحل بالنسبة لـ {name}	求解 {name}	Решение относительно {name}	حل برای {name}	{name} について解く
+Solver	Çözücü	Solveur	Löser	Resolvedor	الحلال	求解器	Решатель	حل‌کننده	ソルバー
+Sonic length	Sonik uzunluk	Longueur sonique	Schalllänge	Longitud sónica	الطول الصوتي	声速长度	Критическая длина	طول صوتی	音速長さ
+Specific energy	Özgül enerji	Énergie spécifique	Spezifische Energie	Energía específica	الطاقة النوعية	比能	Удельная энергия	انرژی مخصوص	比エネルギー
+Specific volume	Özgül hacim	Volume massique	Spezifisches Volumen	Volumen específico	الحجم النوعي	比体积	Удельный объём	حجم مخصوص	比体積
+Speed of sound	Ses hızı	Vitesse du son	Schallgeschwindigkeit	Velocidad del sonido	سرعة الصوت	声速	Скорость звука	سرعت صوت	音速
+Stagnation temperature	Durma sıcaklığı	Température d'arrêt	Ruhetemperatur	Temperatura de estancamiento	درجة حرارة الركود	滞止温度	Температура торможения	دمای سکون	よどみ点温度
+Stokes estimate	Stokes tahmini	Estimation de Stokes	Stokes-Abschätzung	Estimación de Stokes	تقدير ستوكس	Stokes 估算	Оценка по Стоксу	تخمین استوکس	ストークス推定
+Tangential velocities	Teğetsel hızlar	Vitesses tangentielles	Umfangskomponenten	Velocidades tangenciales	السرعات المماسية	切向速度	Окружные скорости	سرعت‌های مماسی	接線速度
+Thicknesses	Kalınlıklar	Épaisseurs	Dicken	Espesores	السماكات	厚度	Толщины	ضخامت‌ها	厚さ
+Torque	Tork	Couple	Drehmoment	Par	العزم	扭矩	Крутящий момент	گشتاور	トルク
+Torque per wetted face	Islak yüz başına tork	Couple par face mouillée	Moment je benetzter Fläche	Par por cara mojada	العزم لكل وجه مبلل	每个湿润面的扭矩	Момент на смоченную грань	گشتاور هر وجه خیس	濡れ面ごとのトルク
+Total	Toplam	Total	Summe	Total	المجموع	合计	Итого	مجموع	合計
+Upstream energy	Akış yukarı enerji	Énergie amont	Energie stromauf	Energía aguas arriba	الطاقة عند المنبع	上游能量	Энергия выше по течению	انرژی بالادست	上流エネルギー
+Velocity field	Hız alanı	Champ de vitesse	Geschwindigkeitsfeld	Campo de velocidad	حقل السرعة	速度场	Поле скоростей	میدان سرعت	速度場
+Vertical component	Düşey bileşen	Composante verticale	Vertikalkomponente	Componente vertical	المركبة الرأسية	竖直分量	Вертикальная составляющая	مؤلفه قائم	鉛直成分
+Viscosity	Viskozite	Viscosité	Viskosität	Viscosidad	اللزوجة	黏度	Вязкость	ویسکوزیته	粘度
+Volumetric strain rate	Hacimsel şekil değiştirme hızı	Taux de déformation volumique	Volumetrische Dehnrate	Tasa de deformación volumétrica	معدل الانفعال الحجمي	体积应变率	Скорость объёмной деформации	نرخ کرنش حجمی	体積ひずみ速度
+Vorticity	Girdaplılık	Vorticité	Wirbelstärke	Vorticidad	الدوامية	涡量	Завихренность	ورتیسیته	渦度
+Weir equation	Savak denklemi	Équation du déversoir	Wehrformel	Ecuación del vertedero	معادلة الهدار	堰流公式	Формула водослива	معادله سرریز	堰の公式
+u(0.5,0.5)	u(0.5,0.5)	u(0.5,0.5)	u(0.5,0.5)	u(0.5,0.5)	u(0.5,0.5)	u(0.5,0.5)	u(0.5,0.5)	u(0.5,0.5)	u(0.5,0.5)
+Π{i}	Π{i}	Π{i}	Π{i}	Π{i}	Π{i}	Π{i}	Π{i}	Π{i}	Π{i}
+Σ Δx	Σ Δx	Σ Δx	Σ Δx	Σ Δx	Σ Δx	Σ Δx	Σ Δx	Σ Δx	Σ Δx
+θ–β–Ma relation	θ–β–Ma bağıntısı	Relation θ–β–Ma	θ–β–Ma-Beziehung	Relación θ–β–Ma	علاقة θ–β–Ma	θ–β–Ma 关系	Зависимость θ–β–Ma	رابطه θ–β–Ma	θ–β–Ma 関係
+ψ_min	ψ_min	ψ_min	ψ_min	ψ_min	ψ_min	ψ_min	ψ_min	ψ_min	ψ_min

@@ -1,0 +1,209 @@
+#key	en	tr	fr	de	es	ar	zh	ru	fa	ja
+sym:A	area	alan	aire	Fläche	área	المساحة	面积	площадь	مساحت	面積
+sym:A0	orifice/throat area	orifis/boğaz alanı	aire de l'orifice/du col	Blenden-/Halsquerschnitt	área del orificio/garganta	مساحة الفوهة/العنق	孔口/喉部面积	площадь отверстия/горла	مساحت روزنه/گلوگاه	オリフィス/のど部面積
+sym:A1	area at section 1	1 kesitindeki alan	aire à la section 1	Fläche im Querschnitt 1	área en la sección 1	المساحة عند المقطع 1	截面 1 面积	площадь в сечении 1	مساحت در مقطع ۱	断面1の面積
+sym:A2	area at section 2	2 kesitindeki alan	aire à la section 2	Fläche im Querschnitt 2	área en la sección 2	المساحة عند المقطع 2	截面 2 面积	площадь в сечении 2	مساحت در مقطع ۲	断面2の面積
+sym:Aj	nozzle (jet) area	lüle (jet) alanı	aire de la buse (jet)	Düsen-(Strahl-)querschnitt	área de la boquilla (chorro)	مساحة الفوهة (النفاث)	喷嘴（射流）面积	площадь сопла (струи)	مساحت نازل (جت)	ノズル（噴流）面積
+sym:AoAs	area ratio A/A*	alan oranı A/A*	rapport de sections A/A*	Flächenverhältnis A/A*	relación de áreas A/A*	نسبة المساحة A/A*	面积比 A/A*	отношение площадей A/A*	نسبت مساحت A/A*	面積比 A/A*
+sym:C	runoff coefficient	akış katsayısı	coefficient de ruissellement	Abflussbeiwert	coeficiente de escorrentía	معامل الجريان	径流系数	коэффициент стока	ضریب رواناب	流出係数
+sym:CD	drag coefficient	sürükleme katsayısı	coefficient de traînée	Widerstandsbeiwert	coeficiente de arrastre	معامل السحب	阻力系数	коэффициент сопротивления	ضریب پسا	抗力係数
+sym:CL	lift coefficient	kaldırma katsayısı	coefficient de portance	Auftriebsbeiwert	coeficiente de sustentación	معامل الرفع	升力系数	коэффициент подъёмной силы	ضریب برآ	揚力係数
+sym:CN	curve number	eğri numarası	Curve Number (CN)	Curve Number (CN)	número de curva	رقم المنحنى	曲线数	номер кривой CN	شماره منحنی	カーブナンバー
+sym:Cd	discharge coefficient	debi katsayısı	coefficient de débit	Abflussbeiwert	coeficiente de descarga	معامل التصريف	流量系数	коэффициент расхода	ضریب تخلیه	流量係数
+sym:Cf	friction coefficient	sürtünme katsayısı	coefficient de frottement	Reibungsbeiwert	coeficiente de fricción	معامل الاحتكاك	摩擦系数	коэффициент трения	ضریب اصطکاک	摩擦係数
+sym:Cwd	weir discharge coefficient	savak debi katsayısı	coefficient de débit du déversoir	Wehrabflussbeiwert	coeficiente de descarga del vertedero	معامل تصريف الهدار	堰流量系数	коэффициент расхода водослива	ضریب تخلیه سرریز	堰の流量係数
+sym:D	diameter	çap	diamètre	Durchmesser	diámetro	القطر	直径	диаметр	قطر	直径
+sym:D1	diameter 1	çap 1	diamètre 1	Durchmesser 1	diámetro 1	القطر 1	直径 1	диаметр 1	قطر ۱	直径1
+sym:D2	diameter 2	çap 2	diamètre 2	Durchmesser 2	diámetro 2	القطر 2	直径 2	диаметр 2	قطر ۲	直径2
+sym:Dh	hydraulic diameter	hidrolik çap	diamètre hydraulique	hydraulischer Durchmesser	diámetro hidráulico	القطر الهيدروليكي	水力直径	гидравлический диаметр	قطر هیدرولیکی	水力直径
+sym:Djet	outlet (jet) diameter	çıkış (jet) çapı	diamètre de sortie (jet)	Austritts-(Strahl-)durchmesser	diámetro de salida (chorro)	قطر المخرج (النفاث)	出口（射流）直径	диаметр выхода (струи)	قطر خروجی (جت)	出口（噴流）直径
+sym:Dtank	tank diameter	tank çapı	diamètre du réservoir	Behälterdurchmesser	diámetro del tanque	قطر الخزان	容器直径	диаметр бака	قطر مخزن	タンク直径
+sym:Eloss	mechanical energy loss rate	mekanik enerji kayıp hızı	puissance mécanique perdue	mechanische Verlustleistung	tasa de pérdida de energía mecánica	معدل فقد الطاقة الميكانيكية	机械能损失率	мощность механических потерь	نرخ اتلاف انرژی مکانیکی	機械エネルギー損失率
+sym:Ep	pipe elastic modulus	boru elastisite modülü	module d'élasticité de la conduite	Elastizitätsmodul des Rohres	módulo elástico de la tubería	معامل مرونة الأنبوب	管材弹性模量	модуль упругости трубы	مدول الاستیسیته لوله	管の弾性係数
+sym:Es	specific energy	özgül enerji	énergie spécifique	spezifische Energie	energía específica	الطاقة النوعية	比能	удельная энергия	انرژی مخصوص	比エネルギー
+sym:Es1	upstream specific energy	akış yukarı özgül enerji	énergie spécifique amont	spezifische Energie stromauf	energía específica aguas arriba	الطاقة النوعية عند المنبع	上游比能	удельная энергия до прыжка	انرژی مخصوص بالادست	上流の比エネルギー
+sym:F	force	kuvvet	force	Kraft	fuerza	القوة	力	сила	نیرو	力
+sym:F1	force on piston 1	1. pistondaki kuvvet	force sur le piston 1	Kraft auf Kolben 1	fuerza sobre el pistón 1	القوة على المكبس 1	活塞 1 上的力	сила на поршне 1	نیرو روی پیستون ۱	ピストン1の力
+sym:F2	force on piston 2	2. pistondaki kuvvet	force sur le piston 2	Kraft auf Kolben 2	fuerza sobre el pistón 2	القوة على المكبس 2	活塞 2 上的力	сила на поршне 2	نیرو روی پیستون ۲	ピストン2の力
+sym:FB	buoyant force	kaldırma kuvveti	poussée d'Archimède	Auftriebskraft	fuerza de flotación	قوة الطفو	浮力	выталкивающая сила	نیروی شناوری	浮力
+sym:FD	drag force	sürükleme kuvveti	force de traînée	Widerstandskraft	fuerza de arrastre	قوة السحب	阻力	сила сопротивления	نیروی پسا	抗力
+sym:FL	lift force	kaldırma (lift) kuvveti	force de portance	Auftriebskraft (Lift)	fuerza de sustentación	قوة الرفع	升力	подъёмная сила	نیروی برآ	揚力
+sym:FR	resultant (reaction) force	bileşke (tepki) kuvveti	force résultante (réaction)	resultierende (Reaktions-)kraft	fuerza resultante (reacción)	القوة المحصلة (رد الفعل)	合力（反力）	равнодействующая (реакция)	نیروی برآیند (عکس‌العمل)	合力（反力）
+sym:FRx	reaction force, x component	tepki kuvveti, x bileşeni	réaction, composante x	Reaktionskraft, x-Komponente	reacción, componente x	قوة رد الفعل، المركبة x	反力 x 分量	реакция, составляющая x	نیروی عکس‌العمل، مؤلفه x	反力の x 成分
+sym:FRz	reaction force, z component	tepki kuvveti, z bileşeni	réaction, composante z	Reaktionskraft, z-Komponente	reacción, componente z	قوة رد الفعل، المركبة z	反力 z 分量	реакция, составляющая z	نیروی عکس‌العمل، مؤلفه z	反力の z 成分
+sym:Fr	Froude number	Froude sayısı	nombre de Froude	Froude-Zahl	número de Froude	عدد فرود	弗劳德数	число Фруда	عدد فرود	フルード数
+sym:Fr1	upstream Froude number	akış yukarı Froude sayısı	nombre de Froude amont	Froude-Zahl stromauf	número de Froude aguas arriba	عدد فرود عند المنبع	上游弗劳德数	число Фруда до прыжка	عدد فرود بالادست	上流フルード数
+sym:Fr2	downstream Froude number	akış aşağı Froude sayısı	nombre de Froude aval	Froude-Zahl stromab	número de Froude aguas abajo	عدد فرود عند المصب	下游弗劳德数	число Фруда после прыжка	عدد فرود پایین‌دست	下流フルード数
+sym:Fth	thrust	itki	poussée	Schub	empuje	الدفع	推力	тяга	رانش	推力
+sym:H	head	yük (yükseklik)	hauteur (charge)	Höhe (Förderhöhe)	altura (carga)	الضاغط	水头（扬程）	напор	هد	ヘッド（水頭）
+sym:H1	head, machine 1	yük, makine 1	hauteur, machine 1	Förderhöhe, Maschine 1	altura, máquina 1	الضاغط، الآلة 1	扬程（机器 1）	напор, машина 1	هد، ماشین ۱	ヘッド（機械1）
+sym:H2	head, machine 2	yük, makine 2	hauteur, machine 2	Förderhöhe, Maschine 2	altura, máquina 2	الضاغط، الآلة 2	扬程（机器 2）	напор, машина 2	هد، ماشین ۲	ヘッド（機械2）
+sym:Ia	initial abstraction	başlangıç kaybı	pertes initiales	Anfangsverlust	abstracción inicial	الفاقد الأولي	初损	начальные потери	تلفات اولیه	初期損失
+sym:K	sum of minor-loss coefficients	yerel kayıp katsayıları toplamı	somme des coefficients de pertes singulières	Summe der Einzelverlustbeiwerte	suma de coeficientes de pérdidas menores	مجموع معاملات الفواقد الثانوية	局部损失系数之和	сумма коэффициентов местных потерь	مجموع ضرایب افت جزئی	局所損失係数の和
+sym:KL	minor-loss coefficient	yerel kayıp katsayısı	coefficient de perte singulière	Einzelverlustbeiwert	coeficiente de pérdida menor	معامل الفقد الثانوي	局部损失系数	коэффициент местных потерь	ضریب افت جزئی	局所損失係数
+sym:Kf	fluid bulk modulus	akışkan hacim modülü	module de compressibilité du fluide	Kompressionsmodul des Fluids	módulo de compresibilidad del fluido	معامل الحجم للمائع	流体体积模量	модуль объёмной упругости жидкости	مدول حجمی سیال	流体の体積弾性係数
+sym:L	length	uzunluk	longueur	Länge	longitud	الطول	长度	длина	طول	長さ
+sym:Ma	Mach number	Mach sayısı	nombre de Mach	Mach-Zahl	número de Mach	عدد ماخ	马赫数	число Маха	عدد ماخ	マッハ数
+sym:NPSHa	available NPSH	mevcut NPSH	NPSH disponible	verfügbare NPSH	NPSH disponible	NPSH المتاح	有效汽蚀余量	располагаемый NPSH	NPSH موجود	有効 NPSH
+sym:NSp	pump specific speed	pompa özgül hızı	vitesse spécifique de pompe	spezifische Pumpendrehzahl	velocidad específica de bomba	السرعة النوعية للمضخة	泵比转速	быстроходность насоса	سرعت مخصوص پمپ	ポンプ比速度
+sym:NSt	turbine specific speed	türbin özgül hızı	vitesse spécifique de turbine	spezifische Turbinendrehzahl	velocidad específica de turbina	السرعة النوعية للتوربين	水轮机比转速	быстроходность турбины	سرعت مخصوص توربین	タービン比速度
+sym:P	pressure	basınç	pression	Druck	presión	الضغط	压力	давление	فشار	圧力
+sym:manning_rect:P	wetted perimeter	ıslak çevre	périmètre mouillé	benetzter Umfang	perímetro mojado	المحيط المبلل	湿周	смоченный периметр	محیط خیس	潤辺
+sym:manning_trap:P	wetted perimeter	ıslak çevre	périmètre mouillé	benetzter Umfang	perímetro mojado	المحيط المبلل	湿周	смоченный периметр	محیط خیس	潤辺
+sym:scs_cn:P	rainfall depth	yağış derinliği	hauteur de pluie	Niederschlagshöhe	precipitación	عمق الهطول	降雨深	слой осадков	عمق بارش	降雨量
+sym:P0	stagnation pressure	durma basıncı	pression d'arrêt	Ruhedruck	presión de estancamiento	ضغط الركود	滞止压力	давление торможения	فشار سکون	よどみ点圧力
+sym:P1	pressure at point 1	1 noktasındaki basınç	pression au point 1	Druck an Punkt 1	presión en el punto 1	الضغط عند النقطة 1	点 1 压力	давление в точке 1	فشار در نقطه ۱	点1の圧力
+sym:P2	pressure at point 2	2 noktasındaki basınç	pression au point 2	Druck an Punkt 2	presión en el punto 2	الضغط عند النقطة 2	点 2 压力	давление в точке 2	فشار در نقطه ۲	点2の圧力
+sym:affinity:P1	power, machine 1	güç, makine 1	puissance, machine 1	Leistung, Maschine 1	potencia, máquina 1	القدرة، الآلة 1	功率（机器 1）	мощность, машина 1	توان، ماشین ۱	動力（機械1）
+sym:affinity:P2	power, machine 2	güç, makine 2	puissance, machine 2	Leistung, Maschine 2	potencia, máquina 2	القدرة، الآلة 2	功率（机器 2）	мощность, машина 2	توان، ماشین ۲	動力（機械2）
+sym:P1g	inlet gage pressure	giriş gösterge basıncı	pression relative d'entrée	Eintrittsüberdruck	presión manométrica de entrada	الضغط المقيس عند المدخل	进口表压	избыточное давление на входе	فشار نسبی ورودی	入口ゲージ圧
+sym:P2g	outlet gage pressure	çıkış gösterge basıncı	pression relative de sortie	Austrittsüberdruck	presión manométrica de salida	الضغط المقيس عند المخرج	出口表压	избыточное давление на выходе	فشار نسبی خروجی	出口ゲージ圧
+sym:Pabs	absolute pressure	mutlak basınç	pression absolue	Absolutdruck	presión absoluta	الضغط المطلق	绝对压力	абсолютное давление	فشار مطلق	絶対圧
+sym:Patm	atmospheric pressure	atmosfer basıncı	pression atmosphérique	Atmosphärendruck	presión atmosférica	الضغط الجوي	大气压力	атмосферное давление	فشار جو	大気圧
+sym:Pdiss	dissipated power	sönümlenen güç	puissance dissipée	dissipierte Leistung	potencia disipada	القدرة المبددة	耗散功率	рассеиваемая мощность	توان تلف‌شده	散逸動力
+sym:Pgage	gage pressure	gösterge basıncı	pression relative	Überdruck	presión manométrica	الضغط المقيس	表压	избыточное давление	فشار نسبی	ゲージ圧
+sym:Pmin	minimum pressure	en düşük basınç	pression minimale	Mindestdruck	presión mínima	أدنى ضغط	最低压力	минимальное давление	حداقل فشار	最低圧力
+sym:Psat	saturation (vapor) pressure	doyma (buhar) basıncı	pression de vapeur saturante	Sättigungs-(Dampf-)druck	presión de saturación (vapor)	ضغط التشبع (البخار)	饱和（蒸汽）压力	давление насыщенного пара	فشار اشباع (بخار)	飽和（蒸気）圧
+sym:Pv	vapor pressure	buhar basıncı	pression de vapeur	Dampfdruck	presión de vapor	ضغط البخار	汽化压力	давление пара	فشار بخار	蒸気圧
+sym:Pvac	vacuum pressure	vakum basıncı	pression de vide	Unterdruck	presión de vacío	الضغط الفراغي	真空压力	вакуумметрическое давление	فشار خلأ	真空圧
+sym:Pw	weir height	savak yüksekliği	hauteur de pelle	Wehrhöhe	altura del vertedero	ارتفاع الهدار	堰高	высота водослива	ارتفاع سرریز	堰高
+sym:drag_lift:Pw	power to overcome drag	sürüklemeyi yenme gücü	puissance pour vaincre la traînée	Leistung zur Überwindung des Widerstands	potencia para vencer el arrastre	القدرة اللازمة للتغلب على السحب	克服阻力所需功率	мощность на преодоление сопротивления	توان لازم برای غلبه بر پسا	抗力に打ち勝つ動力
+sym:Q	volume flow rate	hacimsel debi	débit volumique	Volumenstrom	caudal volumétrico	معدل التدفق الحجمي	体积流量	объёмный расход	دبی حجمی	体積流量
+sym:Q1	flow rate, machine 1	debi, makine 1	débit, machine 1	Volumenstrom, Maschine 1	caudal, máquina 1	التدفق، الآلة 1	流量（机器 1）	расход, машина 1	دبی، ماشین ۱	流量（機械1）
+sym:Q2	flow rate, machine 2	debi, makine 2	débit, machine 2	Volumenstrom, Maschine 2	caudal, máquina 2	التدفق، الآلة 2	流量（机器 2）	расход, машина 2	دبی، ماشین ۲	流量（機械2）
+sym:Qr	runoff depth	akış derinliği	lame ruisselée	Abflusshöhe	lámina de escorrentía	عمق الجريان	径流深	слой стока	عمق رواناب	流出高
+sym:R	gas constant	gaz sabiti	constante du gaz	Gaskonstante	constante del gas	ثابت الغاز	气体常数	газовая постоянная	ثابت گاز	気体定数
+sym:capillary:R	tube radius	tüp yarıçapı	rayon du tube	Rohrradius	radio del tubo	نصف قطر الأنبوب	管半径	радиус трубки	شعاع لوله	管の半径
+sym:droplet:R	drop/bubble radius	damla/kabarcık yarıçapı	rayon de la goutte/bulle	Tropfen-/Blasenradius	radio de la gota/burbuja	نصف قطر القطرة/الفقاعة	液滴/气泡半径	радиус капли/пузырька	شعاع قطره/حباب	液滴/気泡の半径
+sym:rigid_rotation:R	container radius	kap yarıçapı	rayon du récipient	Behälterradius	radio del recipiente	نصف قطر الوعاء	容器半径	радиус сосуда	شعاع ظرف	容器の半径
+sym:viscometer:R	cylinder radius	silindir yarıçapı	rayon du cylindre	Zylinderradius	radio del cilindro	نصف قطر الأسطوانة	圆筒半径	радиус цилиндра	شعاع استوانه	円筒の半径
+sym:Re	Reynolds number	Reynolds sayısı	nombre de Reynolds	Reynolds-Zahl	número de Reynolds	عدد رينولدز	雷诺数	число Рейнольдса	عدد رینولدز	レイノルズ数
+sym:ReL	Reynolds number based on length L	L uzunluğuna göre Reynolds sayısı	nombre de Reynolds basé sur L	Reynolds-Zahl mit Länge L	número de Reynolds basado en L	عدد رينولدز بالطول L	以长度 L 计的雷诺数	число Рейнольдса по длине L	عدد رینولدز بر پایه L	長さ L 基準のレイノルズ数
+sym:Rh	hydraulic radius	hidrolik yarıçap	rayon hydraulique	hydraulischer Radius	radio hidráulico	نصف القطر الهيدروليكي	水力半径	гидравлический радиус	شعاع هیدرولیکی	径深
+sym:S	potential maximum retention	olası en büyük tutma	rétention potentielle maximale	maximale Speicherfähigkeit	retención potencial máxima	الاحتجاز الأقصى المحتمل	潜在最大滞留量	потенциальное максимальное задержание	حداکثر نگهداشت بالقوه	最大保留量
+sym:S0	bottom slope	taban eğimi	pente du fond	Sohlgefälle	pendiente del fondo	ميل القاع	底坡	уклон дна	شیب کف	水路勾配
+sym:SG	specific gravity	özgül ağırlık oranı (bağıl yoğunluk)	densité	relative Dichte	gravedad específica	الثقل النوعي	比重	относительная плотность	چگالی نسبی	比重
+sym:T	temperature	sıcaklık	température	Temperatur	temperatura	درجة الحرارة	温度	температура	دما	温度
+sym:T0	stagnation temperature	durma sıcaklığı	température d'arrêt	Ruhetemperatur	temperatura de estancamiento	درجة حرارة الركود	滞止温度	температура торможения	دمای سکون	よどみ点温度
+sym:T1	temperature 1	sıcaklık 1	température 1	Temperatur 1	temperatura 1	درجة الحرارة 1	温度 1	температура 1	دمای ۱	温度1
+sym:T2	temperature 2	sıcaklık 2	température 2	Temperatur 2	temperatura 2	درجة الحرارة 2	温度 2	температура 2	دمای ۲	温度2
+sym:Tn	rope tension	ip gerilmesi	tension du câble	Seilkraft	tensión de la cuerda	شد الحبل	绳张力	натяжение троса	کشش طناب	ロープ張力
+sym:Tq	torque	tork	couple	Drehmoment	par	العزم	扭矩	крутящий момент	گشتاور	トルク
+sym:V	velocity	hız	vitesse	Geschwindigkeit	velocidad	السرعة	速度	скорость	سرعت	速度
+sym:V1	velocity at section 1	1 kesitindeki hız	vitesse à la section 1	Geschwindigkeit in Querschnitt 1	velocidad en la sección 1	السرعة عند المقطع 1	截面 1 速度	скорость в сечении 1	سرعت در مقطع ۱	断面1の速度
+sym:V2	velocity at section 2	2 kesitindeki hız	vitesse à la section 2	Geschwindigkeit in Querschnitt 2	velocidad en la sección 2	السرعة عند المقطع 2	截面 2 速度	скорость в сечении 2	سرعت در مقطع ۲	断面2の速度
+sym:Vf	exhaust velocity	çıkış (egzoz) hızı	vitesse d'éjection	Ausströmgeschwindigkeit	velocidad de escape	سرعة العادم	排气速度	скорость истечения	سرعت خروج گاز	噴出速度
+sym:Vj	jet velocity	jet hızı	vitesse du jet	Strahlgeschwindigkeit	velocidad del chorro	سرعة النفاث	射流速度	скорость струи	سرعت جت	噴流速度
+sym:Vjet	jet velocity (relative to nozzle)	jet hızı (lüleye göre)	vitesse du jet (relative à la buse)	Strahlgeschwindigkeit (relativ zur Düse)	velocidad del chorro (relativa a la boquilla)	سرعة النفاث (نسبة إلى الفوهة)	射流速度（相对喷嘴）	скорость струи (относительно сопла)	سرعت جت (نسبت به نازل)	噴流速度（ノズル基準）
+sym:Vol	volume	hacim	volume	Volumen	volumen	الحجم	体积	объём	حجم	体積
+sym:Vp	plate velocity	levha hızı	vitesse de la plaque	Plattengeschwindigkeit	velocidad de la placa	سرعة اللوح	平板速度	скорость пластины	سرعت صفحه	平板の速度
+sym:Vr	absolute jet velocity	mutlak jet hızı	vitesse absolue du jet	absolute Strahlgeschwindigkeit	velocidad absoluta del chorro	السرعة المطلقة للنفاث	射流绝对速度	абсолютная скорость струи	سرعت مطلق جت	噴流の絶対速度
+sym:Vsub	submerged volume	batmış hacim	volume immergé	eingetauchtes Volumen	volumen sumergido	الحجم المغمور	浸没体积	погружённый объём	حجم غوطه‌ور	没水体積
+sym:W	weight	ağırlık	poids	Gewicht	peso	الوزن	重量	вес	وزن	重量
+sym:Welec	electric power	elektrik gücü	puissance électrique	elektrische Leistung	potencia eléctrica	القدرة الكهربائية	电功率	электрическая мощность	توان الکتریکی	電力
+sym:Welec_in	electric power input	elektrik giriş gücü	puissance électrique absorbée	elektrische Aufnahmeleistung	potencia eléctrica de entrada	القدرة الكهربائية الداخلة	输入电功率	потребляемая электрическая мощность	توان الکتریکی ورودی	入力電力
+sym:Wloss	power lost to friction	sürtünme kayıp gücü	puissance perdue par frottement	Reibungsverlustleistung	potencia perdida por fricción	القدرة المفقودة بالاحتكاك	摩擦损失功率	мощность потерь на трение	توان اتلافی اصطکاک	摩擦損失動力
+sym:Wmax	maximum available power	en büyük kullanılabilir güç	puissance maximale disponible	maximal verfügbare Leistung	potencia máxima disponible	أقصى قدرة متاحة	最大可用功率	максимальная доступная мощность	بیشینه توان در دسترس	最大利用可能動力
+sym:Wnet	net weight (weight − buoyancy)	net ağırlık (ağırlık − kaldırma)	poids apparent (poids − poussée)	Nettogewicht (Gewicht − Auftrieb)	peso neto (peso − flotación)	الوزن الصافي (الوزن − الطفو)	净重（重力 − 浮力）	вес за вычетом выталкивающей силы	وزن خالص (وزن − شناوری)	正味重量（重量 − 浮力）
+sym:Wpump	pumping power	pompalama gücü	puissance de pompage	Pumpleistung	potencia de bombeo	قدرة الضخ	泵送功率	мощность на перекачку	توان پمپاژ	ポンプ動力
+sym:Wpump_u	useful pump power	faydalı pompa gücü	puissance utile de la pompe	Nutzleistung der Pumpe	potencia útil de la bomba	القدرة المفيدة للمضخة	泵有效功率	полезная мощность насоса	توان مفید پمپ	ポンプ有効動力
+sym:Wsh	shaft power	mil gücü	puissance à l'arbre	Wellenleistung	potencia en el eje	قدرة العمود	轴功率	мощность на валу	توان محور	軸動力
+sym:Wshaft	shaft power	mil gücü	puissance à l'arbre	Wellenleistung	potencia en el eje	قدرة العمود	轴功率	мощность на валу	توان محور	軸動力
+sym:Wshaft_pump	pump shaft power	pompa mil gücü	puissance à l'arbre de la pompe	Pumpenwellenleistung	potencia en el eje de la bomba	قدرة عمود المضخة	泵轴功率	мощность на валу насоса	توان محور پمپ	ポンプ軸動力
+sym:Wturb	turbine power	türbin gücü	puissance de la turbine	Turbinenleistung	potencia de la turbina	قدرة التوربين	水轮机功率	мощность турбины	توان توربین	タービン動力
+sym:Wturb_e	power extracted by turbine	türbinin aldığı güç	puissance extraite par la turbine	von der Turbine entnommene Leistung	potencia extraída por la turbina	القدرة المستخلصة بالتوربين	水轮机提取功率	мощность, отбираемая турбиной	توان استخراج‌شده توسط توربین	タービンが取り出す動力
+sym:Wwhp	water horsepower	su gücü	puissance hydraulique	hydraulische Leistung	potencia hidráulica	قدرة الماء	水功率	гидравлическая мощность	توان آبی	水動力
+sym:a	pressure-wave speed	basınç dalgası hızı	célérité de l'onde de pression	Druckwellengeschwindigkeit	celeridad de la onda de presión	سرعة موجة الضغط	压力波速	скорость волны давления	سرعت موج فشار	圧力波速度
+sym:rocket:a	acceleration	ivme	accélération	Beschleunigung	aceleración	التسارع	加速度	ускорение	شتاب	加速度
+sym:sluice_cd:a	gate opening	kapak açıklığı	ouverture de la vanne	Schützöffnung	abertura de la compuerta	فتحة البوابة	闸门开度	открытие затвора	بازشدگی دریچه	ゲート開度
+sym:a1	kinetic-energy correction factor 1	kinetik enerji düzeltme katsayısı 1	coefficient de correction d'énergie cinétique 1	Energiekorrekturbeiwert 1	factor de corrección de energía cinética 1	معامل تصحيح الطاقة الحركية 1	动能修正系数 1	коэффициент Кориолиса 1	ضریب تصحیح انرژی جنبشی ۱	運動エネルギー補正係数1
+sym:a2	kinetic-energy correction factor 2	kinetik enerji düzeltme katsayısı 2	coefficient de correction d'énergie cinétique 2	Energiekorrekturbeiwert 2	factor de corrección de energía cinética 2	معامل تصحيح الطاقة الحركية 2	动能修正系数 2	коэффициент Кориолиса 2	ضریب تصحیح انرژی جنبشی ۲	運動エネルギー補正係数2
+sym:alpha	isothermal compressibility	izotermal sıkıştırılabilirlik	compressibilité isotherme	isotherme Kompressibilität	compresibilidad isotérmica	الانضغاطية متساوية الحرارة	等温压缩系数	изотермическая сжимаемость	تراکم‌پذیری هم‌دما	等温圧縮率
+sym:ax	horizontal acceleration	yatay ivme	accélération horizontale	Horizontalbeschleunigung	aceleración horizontal	التسارع الأفقي	水平加速度	горизонтальное ускорение	شتاب افقی	水平加速度
+sym:az	vertical acceleration	düşey ivme	accélération verticale	Vertikalbeschleunigung	aceleración vertical	التسارع الرأسي	竖直加速度	вертикальное ускорение	شتاب قائم	鉛直加速度
+sym:b	width	genişlik	largeur	Breite	ancho	العرض	宽度	ширина	عرض	幅
+sym:bb	diameter ratio d/D	çap oranı d/D	rapport des diamètres d/D	Durchmesserverhältnis d/D	relación de diámetros d/D	نسبة القطر d/D	直径比 d/D	отношение диаметров d/D	نسبت قطر d/D	直径比 d/D
+sym:beta	coefficient of volume expansion	hacimsel genleşme katsayısı	coefficient de dilatation volumique	Volumenausdehnungskoeffizient	coeficiente de expansión volumétrica	معامل التمدد الحجمي	体膨胀系数	коэффициент объёмного расширения	ضریب انبساط حجمی	体膨張係数
+sym:jet_plate:beta	momentum-flux correction factor	momentum akısı düzeltme katsayısı	coefficient de correction de flux de quantité de mouvement	Impulskorrekturbeiwert	factor de corrección del flujo de cantidad de movimiento	معامل تصحيح تدفق الزخم	动量通量修正系数	коэффициент Буссинеска	ضریب تصحیح شار تکانه	運動量補正係数
+sym:momentum_bend:beta	momentum-flux correction factor	momentum akısı düzeltme katsayısı	coefficient de correction de flux de quantité de mouvement	Impulskorrekturbeiwert	factor de corrección del flujo de cantidad de movimiento	معامل تصحيح تدفق الزخم	动量通量修正系数	коэффициент Буссинеска	ضریب تصحیح شار تکانه	運動量補正係数
+sym:bhp	brake (shaft) power	mil gücü	puissance à l'arbre	Wellenleistung	potencia al freno	قدرة العمود	轴功率	мощность на валу	توان محور	軸動力
+sym:c	speed of sound	ses hızı	vitesse du son	Schallgeschwindigkeit	velocidad del sonido	سرعة الصوت	声速	скорость звука	سرعت صوت	音速
+sym:frictional_heating:c	specific heat	özgül ısı	chaleur massique	spezifische Wärmekapazität	calor específico	الحرارة النوعية	比热容	удельная теплоёмкость	گرمای ویژه	比熱
+sym:cp	specific heat at constant pressure	sabit basınçta özgül ısı	chaleur massique à pression constante	spezifische Wärmekapazität bei konstantem Druck	calor específico a presión constante	الحرارة النوعية عند ضغط ثابت	定压比热容	удельная теплоёмкость при p = const	گرمای ویژه در فشار ثابت	定圧比熱
+sym:cpipe	pipe support coefficient	boru mesnet katsayısı	coefficient d'ancrage de la conduite	Rohrlagerungsbeiwert	coeficiente de anclaje de la tubería	معامل تثبيت الأنبوب	管道约束系数	коэффициент закрепления трубы	ضریب تکیه‌گاه لوله	管の拘束係数
+sym:d	throat/orifice diameter	boğaz/orifis çapı	diamètre du col/de l'orifice	Hals-/Blendendurchmesser	diámetro de garganta/orificio	قطر العنق/الفوهة	喉部/孔口直径	диаметр горла/отверстия	قطر گلوگاه/روزنه	のど部/オリフィス直径
+sym:dEmech	mechanical energy change rate	mekanik enerji değişim hızı	variation de puissance mécanique	Änderung der mechanischen Energie je Zeit	tasa de cambio de energía mecánica	معدل تغير الطاقة الميكانيكية	机械能变化率	изменение механической энергии в единицу времени	نرخ تغییر انرژی مکانیکی	機械エネルギー変化率
+sym:dH	head rise (surge)	yük artışı (darbe)	surélévation de charge	Druckhöhenanstieg	aumento de carga (golpe)	ارتفاع الضاغط (الطفرة)	水头升高（水锤）	повышение напора	افزایش هد (ضربه)	水頭上昇
+sym:dP	pressure difference	basınç farkı	différence de pression	Druckdifferenz	diferencia de presión	فرق الضغط	压差	перепад давления	اختلاف فشار	圧力差
+sym:dP_bubble	bubble pressure excess	kabarcık iç basınç farkı	surpression dans la bulle	Überdruck in der Blase	sobrepresión en la burbuja	فرق الضغط داخل الفقاعة	气泡内超压	избыточное давление в пузыре	فشار اضافی درون حباب	気泡内の圧力差
+sym:dP_drop	droplet pressure excess	damla iç basınç farkı	surpression dans la goutte	Überdruck im Tropfen	sobrepresión en la gota	فرق الضغط داخل القطرة	液滴内超压	избыточное давление в капле	فشار اضافی درون قطره	液滴内の圧力差
+sym:dT	temperature rise	sıcaklık artışı	élévation de température	Temperaturerhöhung	aumento de temperatura	ارتفاع درجة الحرارة	温升	повышение температуры	افزایش دما	温度上昇
+sym:dV	velocity change	hız değişimi	variation de vitesse	Geschwindigkeitsänderung	cambio de velocidad	تغير السرعة	速度变化	изменение скорости	تغییر سرعت	速度変化
+sym:dVol	volume change	hacim değişimi	variation de volume	Volumenänderung	cambio de volumen	تغير الحجم	体积变化	изменение объёма	تغییر حجم	体積変化
+sym:dr	fraction of energy dissipated	sönümlenen enerji oranı	fraction d'énergie dissipée	dissipierter Energieanteil	fracción de energía disipada	نسبة الطاقة المبددة	耗散能量比例	доля рассеянной энергии	کسر انرژی تلف‌شده	散逸エネルギーの割合
+sym:drho	density change	yoğunluk değişimi	variation de masse volumique	Dichteänderung	cambio de densidad	تغير الكثافة	密度变化	изменение плотности	تغییر چگالی	密度変化
+sym:dt	time interval	zaman aralığı	intervalle de temps	Zeitintervall	intervalo de tiempo	الفترة الزمنية	时间间隔	промежуток времени	بازه زمانی	時間間隔
+sym:dz	free-surface rise	serbest yüzey yükselmesi	élévation de la surface libre	Anstieg der freien Oberfläche	elevación de la superficie libre	ارتفاع السطح الحر	自由液面升高	подъём свободной поверхности	بالاآمدن سطح آزاد	自由表面の上昇
+sym:e	pipe wall thickness	boru et kalınlığı	épaisseur de paroi de la conduite	Rohrwanddicke	espesor de pared de la tubería	سمك جدار الأنبوب	管壁厚度	толщина стенки трубы	ضخامت دیواره لوله	管の肉厚
+sym:eps	wall roughness	yüzey pürüzlülüğü	rugosité de paroi	Wandrauheit	rugosidad de la pared	خشونة الجدار	壁面粗糙度	шероховатость стенки	زبری دیواره	壁面粗さ
+sym:eta	efficiency	verim	rendement	Wirkungsgrad	eficiencia	الكفاءة	效率	КПД	بازده	効率
+sym:eta_gen	generator efficiency	jeneratör verimi	rendement du générateur	Generatorwirkungsgrad	eficiencia del generador	كفاءة المولد	发电机效率	КПД генератора	بازده ژنراتور	発電機効率
+sym:eta_motor	motor efficiency	motor verimi	rendement du moteur	Motorwirkungsgrad	eficiencia del motor	كفاءة المحرك	电动机效率	КПД двигателя	بازده موتور	モーター効率
+sym:eta_overall	overall efficiency	toplam verim	rendement global	Gesamtwirkungsgrad	eficiencia global	الكفاءة الكلية	总效率	общий КПД	بازده کلی	総合効率
+sym:eta_pm	pump–motor efficiency	pompa–motor verimi	rendement pompe–moteur	Wirkungsgrad Pumpe–Motor	eficiencia bomba–motor	كفاءة المضخة–المحرك	泵–电机效率	КПД насосного агрегата	بازده پمپ–موتور	ポンプ–モーター効率
+sym:eta_pump	pump efficiency	pompa verimi	rendement de la pompe	Pumpenwirkungsgrad	eficiencia de la bomba	كفاءة المضخة	泵效率	КПД насоса	بازده پمپ	ポンプ効率
+sym:eta_turb	turbine efficiency	türbin verimi	rendement de la turbine	Turbinenwirkungsgrad	eficiencia de la turbina	كفاءة التوربين	水轮机效率	КПД турбины	بازده توربین	タービン効率
+sym:f	Darcy friction factor	Darcy sürtünme faktörü	coefficient de frottement de Darcy	Rohrreibungszahl (Darcy)	factor de fricción de Darcy	معامل احتكاك دارسي	达西摩阻系数	коэффициент Дарси	ضریب اصطکاک دارسی	ダルシー摩擦係数
+sym:g	gravitational acceleration	yerçekimi ivmesi	accélération de la pesanteur	Erdbeschleunigung	aceleración de la gravedad	تسارع الجاذبية	重力加速度	ускорение свободного падения	شتاب گرانش	重力加速度
+sym:gamma	specific weight	özgül ağırlık	poids volumique	Wichte	peso específico	الوزن النوعي	重度	удельный вес	وزن مخصوص	比重量
+sym:gap	gap width	aralık genişliği	largeur de l'entrefer	Spaltweite	ancho del entrehierro	عرض الفجوة	间隙宽度	ширина зазора	پهنای شکاف	すき間
+sym:h	height / depth	yükseklik / derinlik	hauteur / profondeur	Höhe / Tiefe	altura / profundidad	الارتفاع / العمق	高度 / 深度	высота / глубина	ارتفاع / عمق	高さ / 深さ
+sym:couette_plate:h	film thickness	film kalınlığı	épaisseur du film	Filmdicke	espesor de la película	سمك الطبقة	油膜厚度	толщина плёнки	ضخامت لایه	膜厚
+sym:h0	initial (rest) liquid level	başlangıç (durgun) sıvı seviyesi	niveau initial (au repos)	anfänglicher (Ruhe-)Flüssigkeitsstand	nivel inicial (en reposo)	مستوى السائل الابتدائي (الساكن)	初始（静止）液位	начальный (покоя) уровень жидкости	تراز اولیه (ساکن) مایع	初期（静止）液位
+sym:h2	final liquid level	son sıvı seviyesi	niveau final	Endflüssigkeitsstand	nivel final	المستوى النهائي	最终液位	конечный уровень	تراز نهایی	最終液位
+sym:hL	head loss	yük kaybı	perte de charge	Verlusthöhe	pérdida de carga	فقد الضاغط	水头损失	потеря напора	افت هد	損失ヘッド
+sym:hLs	suction-side head loss	emme tarafı yük kaybı	perte de charge à l'aspiration	Verlusthöhe der Saugleitung	pérdida de carga en la aspiración	فقد الضاغط في جهة السحب	吸入侧水头损失	потеря напора во всасывающей линии	افت هد سمت مکش	吸込側損失ヘッド
+sym:hm	manometer reading (height)	manometre okuması (yükseklik)	lecture du manomètre (hauteur)	Manometerablesung (Höhe)	lectura del manómetro (altura)	قراءة المانومتر (الارتفاع)	压差计读数（高度）	показание манометра (высота)	قرائت مانومتر (ارتفاع)	マノメーター読み（高さ）
+sym:hpump	useful pump head	faydalı pompa yükü	hauteur utile de la pompe	nutzbare Förderhöhe	altura útil de la bomba	الضاغط المفيد للمضخة	泵有效扬程	полезный напор насоса	هد مفید پمپ	ポンプ有効ヘッド
+sym:hturb	turbine head	türbin yükü	hauteur extraite par la turbine	Turbinenfallhöhe	altura de la turbina	ضاغط التوربين	水轮机水头	напор турбины	هد توربین	タービンヘッド
+sym:i	rainfall intensity	yağış şiddeti	intensité de pluie	Regenintensität	intensidad de lluvia	شدة الهطول	降雨强度	интенсивность осадков	شدت بارش	降雨強度
+sym:k	specific heat ratio	özgül ısılar oranı	rapport des chaleurs massiques	Isentropenexponent	relación de calores específicos	نسبة الحرارتين النوعيتين	比热比	показатель адиабаты	نسبت گرماهای ویژه	比熱比
+sym:kappa	coefficient of compressibility (bulk modulus)	sıkıştırılabilirlik katsayısı (hacim modülü)	module de compressibilité	Kompressionsmodul	módulo de compresibilidad	معامل الانضغاطية (معامل الحجم)	体积模量	модуль объёмной упругости	مدول حجمی	体積弾性係数
+sym:kn	Manning unit constant (1 SI, 1.486 US)	Manning birim sabiti (SI 1, US 1.486)	constante d'unités de Manning (1 SI, 1,486 US)	Manning-Einheitenkonstante (1 SI, 1,486 US)	constante de unidades de Manning (1 SI, 1,486 US)	ثابت وحدات مانينغ (1 SI، 1.486 US)	曼宁单位常数（SI 为 1，美制 1.486）	константа единиц Маннинга (1 СИ, 1,486 US)	ثابت واحد مانینگ (۱ SI، ۱٫۴۸۶ US)	マニングの単位定数（SI 1、US 1.486）
+sym:lam	initial-abstraction ratio	başlangıç kaybı oranı	rapport des pertes initiales	Anfangsverlustverhältnis	razón de abstracción inicial	نسبة الفاقد الأولي	初损比	доля начальных потерь	نسبت تلفات اولیه	初期損失率
+sym:m	mass	kütle	masse	Masse	masa	الكتلة	质量	масса	جرم	質量
+sym:mdot	mass flow rate	kütle debisi	débit massique	Massenstrom	flujo másico	معدل التدفق الكتلي	质量流量	массовый расход	دبی جرمی	質量流量
+sym:mdot_f	exhaust mass flow rate	egzoz kütle debisi	débit massique éjecté	ausgestoßener Massenstrom	flujo másico de escape	معدل تدفق كتلة العادم	排气质量流量	массовый расход истечения	دبی جرمی خروجی	噴出質量流量
+sym:mu	dynamic viscosity	dinamik viskozite	viscosité dynamique	dynamische Viskosität	viscosidad dinámica	اللزوجة الديناميكية	动力黏度	динамическая вязкость	ویسکوزیته دینامیکی	粘度
+sym:n	Manning roughness coefficient	Manning pürüzlülük katsayısı	coefficient de rugosité de Manning	Manning-Rauheitsbeiwert	coeficiente de rugosidad de Manning	معامل خشونة مانينغ	曼宁糙率	коэффициент шероховатости Маннинга	ضریب زبری مانینگ	マニングの粗度係数
+sym:n1	rotational speed, machine 1	devir, makine 1	vitesse de rotation, machine 1	Drehzahl, Maschine 1	velocidad de rotación, máquina 1	سرعة الدوران، الآلة 1	转速（机器 1）	частота вращения, машина 1	سرعت دوران، ماشین ۱	回転数（機械1）
+sym:n2	rotational speed, machine 2	devir, makine 2	vitesse de rotation, machine 2	Drehzahl, Maschine 2	velocidad de rotación, máquina 2	سرعة الدوران، الآلة 2	转速（机器 2）	частота вращения, машина 2	سرعت دوران، ماشین ۲	回転数（機械2）
+sym:nn	number of nozzles	lüle sayısı	nombre de buses	Anzahl der Düsen	número de boquillas	عدد الفوهات	喷嘴数	число сопел	تعداد نازل‌ها	ノズル数
+sym:omega	angular speed	açısal hız	vitesse angulaire	Winkelgeschwindigkeit	velocidad angular	السرعة الزاوية	角速度	угловая скорость	سرعت زاویه‌ای	角速度
+sym:phi	contact angle	temas açısı	angle de contact	Kontaktwinkel	ángulo de contacto	زاوية التلامس	接触角	краевой угол	زاویه تماس	接触角
+sym:r	radius (arm length)	yarıçap (kol uzunluğu)	rayon (longueur du bras)	Radius (Armlänge)	radio (longitud del brazo)	نصف القطر (طول الذراع)	半径（臂长）	радиус (длина плеча)	شعاع (طول بازو)	半径（腕の長さ）
+sym:rho	density	yoğunluk	masse volumique	Dichte	densidad	الكثافة	密度	плотность	چگالی	密度
+sym:rho0	stagnation density	durma yoğunluğu	masse volumique d'arrêt	Ruhedichte	densidad de estancamiento	كثافة الركود	滞止密度	плотность торможения	چگالی سکون	よどみ点密度
+sym:rho1	density 1	yoğunluk 1	masse volumique 1	Dichte 1	densidad 1	الكثافة 1	密度 1	плотность 1	چگالی ۱	密度1
+sym:rho2	density 2	yoğunluk 2	masse volumique 2	Dichte 2	densidad 2	الكثافة 2	密度 2	плотность 2	چگالی ۲	密度2
+sym:rho_b	body density	cisim yoğunluğu	masse volumique du corps	Körperdichte	densidad del cuerpo	كثافة الجسم	物体密度	плотность тела	چگالی جسم	物体の密度
+sym:rho_f	fluid density	akışkan yoğunluğu	masse volumique du fluide	Fluiddichte	densidad del fluido	كثافة المائع	流体密度	плотность жидкости	چگالی سیال	流体の密度
+sym:rho_m	manometer fluid density	manometre akışkanı yoğunluğu	masse volumique du liquide manométrique	Dichte der Manometerflüssigkeit	densidad del líquido manométrico	كثافة سائل المانومتر	压差计液体密度	плотность манометрической жидкости	چگالی سیال مانومتر	マノメーター液の密度
+sym:rho_p	particle density	parçacık yoğunluğu	masse volumique de la particule	Partikeldichte	densidad de la partícula	كثافة الجسيم	颗粒密度	плотность частицы	چگالی ذره	粒子の密度
+sym:rho_w	density of water	suyun yoğunluğu	masse volumique de l'eau	Dichte von Wasser	densidad del agua	كثافة الماء	水的密度	плотность воды	چگالی آب	水の密度
+sym:sigma	surface tension	yüzey gerilimi	tension superficielle	Oberflächenspannung	tensión superficial	التوتر السطحي	表面张力	поверхностное натяжение	کشش سطحی	表面張力
+sym:t	time	zaman	temps	Zeit	tiempo	الزمن	时间	время	زمان	時間
+sym:tau	shear stress	kayma gerilmesi	contrainte de cisaillement	Schubspannung	esfuerzo cortante	إجهاد القص	切应力	касательное напряжение	تنش برشی	せん断応力
+sym:tc	critical closure time	kritik kapanma süresi	temps de fermeture critique	kritische Schließzeit	tiempo crítico de cierre	زمن الإغلاق الحرج	临界关阀时间	критическое время закрытия	زمان بحرانی بسته شدن	臨界閉鎖時間
+sym:th	angle	açı	angle	Winkel	ángulo	الزاوية	角度	угол	زاویه	角度
+sym:theta	free-surface angle	serbest yüzey açısı	angle de la surface libre	Neigungswinkel der freien Oberfläche	ángulo de la superficie libre	زاوية السطح الحر	自由液面倾角	угол наклона свободной поверхности	زاویه سطح آزاد	自由表面の傾き角
+sym:v_spec	specific volume	özgül hacim	volume massique	spezifisches Volumen	volumen específico	الحجم النوعي	比体积	удельный объём	حجم مخصوص	比体積
+sym:y	flow depth	akış derinliği	profondeur d'eau	Wassertiefe	calado	عمق التدفق	水深	глубина потока	عمق جریان	水深
+sym:y1	upstream depth	akış yukarı derinlik	profondeur amont	Tiefe stromauf	calado aguas arriba	العمق عند المنبع	上游水深	глубина выше по течению	عمق بالادست	上流水深
+sym:y2	downstream depth	akış aşağı derinlik	profondeur aval	Tiefe stromab	calado aguas abajo	العمق عند المصب	下游水深	глубина ниже по течению	عمق پایین‌دست	下流水深
+sym:yc	critical depth	kritik derinlik	profondeur critique	Grenztiefe	calado crítico	العمق الحرج	临界水深	критическая глубина	عمق بحرانی	限界水深
+sym:z1	elevation at point 1	1 noktasının kotu	cote du point 1	Höhenlage Punkt 1	cota del punto 1	منسوب النقطة 1	点 1 高程	отметка точки 1	تراز نقطه ۱	点1の高さ
+sym:z2	elevation at point 2	2 noktasının kotu	cote du point 2	Höhenlage Punkt 2	cota del punto 2	منسوب النقطة 2	点 2 高程	отметка точки 2	تراز نقطه ۲	点2の高さ
+sym:zmax	highest free-surface level	en yüksek serbest yüzey seviyesi	niveau maximal de la surface libre	höchster Spiegel	nivel máximo de la superficie libre	أعلى منسوب للسطح الحر	最高液面	наивысший уровень свободной поверхности	بالاترین تراز سطح آزاد	最高液面
+sym:zmin	lowest free-surface level	en düşük serbest yüzey seviyesi	niveau minimal de la surface libre	tiefster Spiegel	nivel mínimo de la superficie libre	أدنى منسوب للسطح الحر	最低液面	наинизший уровень свободной поверхности	پایین‌ترین تراز سطح آزاد	最低液面
+sym:zs	suction elevation (surface above pump inlet)	emme kotu (yüzeyin pompa girişi üstündeki yüksekliği)	hauteur d'aspiration (surface au-dessus de l'entrée)	Zulaufhöhe (Spiegel über Pumpeneintritt)	altura de aspiración (superficie sobre la entrada)	ارتفاع السحب (السطح فوق مدخل المضخة)	吸入高程（液面高于泵进口）	высота подпора (уровень над входом насоса)	ارتفاع مکش (سطح بالای ورودی پمپ)	吸込高さ（液面とポンプ入口の差）

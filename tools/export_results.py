@@ -38,6 +38,13 @@ def main():
     rows = []
     seen = set()
 
+    def _err(err):
+        try:
+            err = float(err)
+        except (TypeError, ValueError):
+            return None
+        return None if err != err or err == float("inf") else round(err * 100, 4)
+
     def add(item_id, ch, kind, typ, text, answer):
         c = cases.get(item_id)
         rec = {"id": item_id, "ch": ch, "kind": kind, "type": typ, "text": (text or "")[:420], "answer": answer or ""}
@@ -59,7 +66,7 @@ def main():
                 src = src[0] if src else "book"
                 vals.append({"q": k, "engine": num(v) if num(v) is not None else (str(v) if v is not None else None),
                              "ref": num(e) if num(e) is not None else (str(e) if e is not None else None), "src": src,
-                             "err": None if err is None or err != err or err == float("inf") else round(err * 100, 4),
+                             "err": _err(err),
                              "ok": bool(good)})
             rec.update(status=st, family=c.family, engine=c.engine, vals=vals, note=c.note)
             if st == "FAIL" and not vals:
