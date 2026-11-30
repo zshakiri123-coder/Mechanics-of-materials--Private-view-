@@ -26,6 +26,17 @@ def call(kind, payload):
                 _CASES = {c.id: c for c in all_cases()}
             r = evaluate(_CASES[p["id"]])
             return json.dumps(_clean({k: r.get(k) for k in ("status", "rows", "details", "time")}), ensure_ascii=False)
+        if kind == "convert":
+            from .core.units import si, to, parse_unit
+            out = []
+            for v, frm, dst in p["items"]:
+                try:
+                    if "deg" not in frm + dst and parse_unit(frm)[1] != parse_unit(dst)[1]:
+                        raise ValueError(f"{frm} ile {dst} aynı boyutta değil")
+                    out.append({"value": to(si(f"{v} {frm}"), dst)})
+                except Exception as e:
+                    out.append({"error": str(e)})
+            return json.dumps(out, ensure_ascii=False)
         return json.dumps({"error": f"unknown call {kind}"})
     except Exception as e:  # report to the UI
         return json.dumps({"error": f"{type(e).__name__}: {e}"}, ensure_ascii=False)

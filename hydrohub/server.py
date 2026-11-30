@@ -18,6 +18,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
+from .core.units import si
 
 from .engines.relations import T as TEMPLATES, run as run_template
 from .engines.equation_engine import EquationSystem
@@ -81,8 +82,7 @@ def eng_channel(p):
         r.report.drawing = {"type": "channel", "shape": _sec_shape(sec, r.yc * 1.6), "y": r.yc, "yc": r.yc}
     elif task == "jump":
         r = oc.hydraulic_jump(sec, p["Q"], p["y1"])
-        r.report.drawing = {"type": "jump", "y1": float(p["y1"]) if not isinstance(p["y1"], str) else r.E1,
-                            "y2": r.y2}
+        r.report.drawing = {"type": "jump", "y1": si(p["y1"]), "y2": r.y2}
     elif task == "gvf":
         r = oc.gvf_profile(sec, p["Q"], p["S0"], n, p["y_start"], p["L"])
     elif task == "weir":
