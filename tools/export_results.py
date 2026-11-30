@@ -31,10 +31,36 @@ def num(v):
         return None
 
 
+def _eval_chapter(ch, out):
+    """Worker: evaluate the TEST cases of one chapter and dump the results (keeps peak memory low)."""
+    res = {}
+    for c in all_cases():
+        if c.chapter == ch and c.status == "TEST":
+            r = evaluate(c)
+            res[c.id] = {"status": r["status"], "details": r.get("details", ""),
+                         "rows": [[x[0], num(x[1]) if num(x[1]) is not None else (None if x[1] is None else str(x[1])),
+                                   num(x[2]) if num(x[2]) is not None else (None if x[2] is None else str(x[2])),
+                                   (lambda e: None if e is None else (float(e) if num(e) is not None else None))(x[3]),
+                                   bool(x[4]), *(x[5:6])] for x in r.get("rows", [])]}
+    json.dump(res, open(out, "w"))
+
+
+def _eval_all():
+    import subprocess, tempfile
+    ev = {}
+    with tempfile.TemporaryDirectory() as d:
+        for ch in range(1, 16):
+            out = os.path.join(d, f"{ch}.json")
+            subprocess.run([sys.executable, __file__, "--eval", str(ch), out], check=True)
+            ev.update(json.load(open(out)))
+    return ev
+
+
 def main():
     t0 = time.time()
     inv = json.load(open(os.path.join(ROOT, "data", "book_inventory.json")))
     cases = {c.id: c for c in all_cases()}
+    EV = _eval_all()
     rows = []
     seen = set()
 
@@ -58,7 +84,7 @@ def main():
             rec.update(status=st, family="", engine="", vals=[], note="")
         else:
             seen.add(item_id)
-            r = evaluate(c)
+            r = EV[c.id] if c.id in EV else evaluate(c)
             st = r["status"]
             vals = []
             for row in r.get("rows", []):
@@ -176,4 +202,7 @@ def write_xlsx(rows, summ, meta):
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "--eval":
+        _eval_chapter(int(sys.argv[2]), sys.argv[3])
+    else:
+        main()
