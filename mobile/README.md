@@ -25,14 +25,14 @@ Mac'te: `npx cap open ios` → Xcode'da çalıştır.
 
 ## Codemagic kurulumu (bir kez)
 1. **Apple Developer Program** üyeliği (yıllık).
-2. **App Store Connect** → *Apps → +* → paket kimliği `com.hydrohub.fluidmechanics` (değiştirirsen
+2. **App Store Connect** → *Apps → +* → paket kimliği `com.zahiruddinshakiri.hydrohub` (değiştirirsen
    `capacitor.config.json`, `ios/App/App.xcodeproj` ve `codemagic.yaml` içinde de değiştir).
 3. **App Store Connect → Users and Access → Integrations → App Store Connect API** → *App Manager* yetkili anahtar
    oluştur; Issuer ID, Key ID ve `.p8` dosyasını al.
-4. **Codemagic** → *Team settings → Integrations → Developer Portal → Manage keys* → anahtarı **`HydroHub`** adıyla ekle.
+4. **Codemagic** → *Team settings → Integrations → Developer Portal → Manage keys* → anahtar adı `codemagic.yaml` içinde **Codemagicsamsung2026** (ekibin mevcut anahtarı).
 5. **Codemagic** → *Team settings → codemagic.yaml settings → Code signing identities*:
    *iOS certificates* → **Generate certificate** (Apple Distribution); *iOS provisioning profiles* → **Fetch profiles**
-   → `com.hydrohub.fluidmechanics` için App Store profili.
+   → `com.zahiruddinshakiri.hydrohub` için App Store profili.
 6. **Codemagic** → *Add application* → bu GitHub deposu → *codemagic.yaml* seç.
 7. *Start new build* → dal `claude/hydraulic-engineering-solvers-ids7hx` (veya main) → iş akışı **ios-appstore**.
 

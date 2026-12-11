@@ -1,24 +1,62 @@
 # Codemagic CI/CD — HydroHub iOS (Capacitor shell around the offline HydroHub engines in app/).
 # No automatic triggers: builds are started from the Codemagic UI or API.
-# One-time setup in Codemagic (see mobile/README.md):
-#   1. Add this repository as an application (codemagic.yaml is read from the repository root).
-#   2. Team settings → Integrations → Developer Portal: add an App Store Connect API key named exactly "HydroHub"
-#      (App Manager role).
-#   3. Team settings → codemagic.yaml settings → Code signing identities: generate (or upload) an Apple Distribution
-#      certificate and fetch the App Store provisioning profile for the bundle identifier below.
-#   4. App Store Connect: create the app record with the same bundle identifier.
+# App Store Connect API key: the team's existing integration "Codemagicsamsung2026".
+#
+#   ios-signing-setup  run once: creates the Bundle ID com.zahiruddinshakiri.hydrohub and an App Store
+#                      provisioning profile for the team's existing Apple Distribution certificate(s).
+#   ios-appstore       builds the signed .ipa and uploads it to TestFlight.
 workflows:
+  ios-signing-setup:
+    name: HydroHub iOS - one-time Bundle ID and App Store profile
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    integrations:
+      app_store_connect: Codemagicsamsung2026
+    environment:
+      vars:
+        BUNDLE_ID: com.zahiruddinshakiri.hydrohub
+        PROFILE_NAME: HydroHub App Store
+    scripts:
+      - name: Bundle ID
+        script: |
+          set -eu
+          app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --json > bid.json
+          if python3 -c 'import json,sys; sys.exit(0 if json.load(open("bid.json")) else 1)'; then
+            echo "Bundle ID already exists"
+          else
+            app-store-connect bundle-ids create "$BUNDLE_ID" --name HydroHub --platform IOS --json > /dev/null
+            app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --json > bid.json
+          fi
+          python3 -c 'import json; b=json.load(open("bid.json"))[0]; print(b["id"], b["attributes"]["identifier"])'
+      - name: App Store provisioning profile
+        script: |
+          set -eu
+          BID_RES=$(python3 -c 'import json; print(json.load(open("bid.json"))[0]["id"])')
+          app-store-connect bundle-ids profiles --bundle-ids "$BID_RES" --type IOS_APP_STORE --state ACTIVE --json > prof.json
+          if python3 -c 'import json,sys; sys.exit(0 if json.load(open("prof.json")) else 1)'; then
+            echo "Active App Store profile already exists:"
+            python3 -c 'import json; [print(" ", p["attributes"]["name"]) for p in json.load(open("prof.json"))]'
+          else
+            app-store-connect certificates list --type DISTRIBUTION --json > certs.json
+            app-store-connect certificates list --type IOS_DISTRIBUTION --json > certs2.json
+            CERTS=$(python3 -c 'import json; c=json.load(open("certs.json"))+json.load(open("certs2.json")); print(" ".join(sorted({x["id"] for x in c})))')
+            test -n "$CERTS" || { echo "No Apple Distribution certificate in the team"; exit 1; }
+            echo "Distribution certificates: $CERTS"
+            app-store-connect profiles create "$BID_RES" --type IOS_APP_STORE --name "$PROFILE_NAME" --certificate-ids $CERTS --json > /dev/null
+            echo "Created profile: $PROFILE_NAME"
+          fi
+
   ios-appstore:
-    name: HydroHub iOS → TestFlight / App Store
+    name: HydroHub iOS - TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 60
     working_directory: mobile
     integrations:
-      app_store_connect: HydroHub
+      app_store_connect: Codemagicsamsung2026
     environment:
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.hydrohub.fluidmechanics
+        bundle_identifier: com.zahiruddinshakiri.hydrohub
       vars:
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
@@ -42,9 +80,8 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
-      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
-        submit_to_app_store: false   # switch to true once the store listing (screenshots, description) is ready
+        submit_to_testflight: false   # internal TestFlight testers get the build without beta review
+        submit_to_app_store: false
