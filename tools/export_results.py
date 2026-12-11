@@ -162,10 +162,12 @@ def main():
     json.dump({"meta": meta, "summary": summ, "rows": rows}, open(os.path.join(ROOT, "app", "results.json"), "w"),
               ensure_ascii=False, separators=(",", ":"))
     write_xlsx(rows, summ, meta)
+    write_xlsx(rows, summ, meta, store=True)
     print(f"{len(rows)} items, {dict(tot)} in {time.time() - t0:.0f}s")
 
 
-def write_xlsx(rows, summ, meta):
+def write_xlsx(rows, summ, meta, store=False):
+    """store=True: App Store edition — no book question text (copyright), file HydroHub_Dogrulama_store.xlsx."""
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill, Alignment
     from openpyxl.utils import get_column_letter
@@ -199,12 +201,12 @@ def write_xlsx(rows, summ, meta):
     ws2 = wb.create_sheet("Tüm Sorular")
     header(ws2, ["Kimlik", "Bölüm", "Tür", "Soru tipi", "Durum", "Problem ailesi", "Motor", "Büyüklük",
                  "Motor sonucu", "Karşılaştırılan değer", "Karşılaştırma kaynağı", "Hata %", "Kitap cevap anahtarı",
-                 "Not", "Soru metni (kısaltılmış)"],
+                 "Not"] + ([] if store else ["Soru metni (kısaltılmış)"]),
            [13, 7, 9, 18, 22, 34, 24, 12, 15, 15, 20, 9, 26, 40, 70])
     for r in rows:
         base = [r["id"], r["ch"], r["kind"], TYPE_TR.get(r["type"], r["type"]), STATUS_TR.get(r["status"], r["status"]),
                 r["family"], r["engine"]]
-        tail = [r["answer"], r["note"], r["text"][:300]]
+        tail = [r["answer"], r["note"]] + ([] if store else [r["text"][:300]])
         vals = r["vals"] or [None]
         for v in vals:
             if v is None:
@@ -233,13 +235,16 @@ def write_xlsx(rows, summ, meta):
               ("HYE — Hidroloji", "Rasyonel, SCS-CN, birim hidrograf, Muskingum, seviye-havuz, Gumbel"),
               ("CFDE — HAD", "FV kanal ağ çalışması, kapak sürümlü boşluk (Ghia)")]:
         ws3.append(list(e))
-    out = os.path.join(ROOT, "dist", "HydroHub_Kitap_Dogrulama.xlsx")
+    out = os.path.join(ROOT, "dist", "HydroHub_Dogrulama_store.xlsx" if store else "HydroHub_Kitap_Dogrulama.xlsx")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     wb.save(out)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "--eval":
+    if len(sys.argv) > 1 and sys.argv[1] == "--store-xlsx":      # rebuild the store workbook from app/results.json
+        d = json.load(open(os.path.join(ROOT, "app", "results.json"), encoding="utf-8"))
+        write_xlsx(d["rows"], d["summary"], d["meta"], store=True)
+    elif len(sys.argv) > 1 and sys.argv[1] == "--eval":
         _eval_chapter(int(sys.argv[2]), sys.argv[3], set(sys.argv[4].split(",")) if len(sys.argv) > 4 else None)
     else:
         main()

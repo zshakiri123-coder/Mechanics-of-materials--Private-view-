@@ -1,0 +1,50 @@
+# Codemagic CI/CD — HydroHub iOS (Capacitor shell around the offline HydroHub engines in app/).
+# No automatic triggers: builds are started from the Codemagic UI or API.
+# One-time setup in Codemagic (see mobile/README.md):
+#   1. Add this repository as an application (codemagic.yaml is read from the repository root).
+#   2. Team settings → Integrations → Developer Portal: add an App Store Connect API key named exactly "HydroHub"
+#      (App Manager role).
+#   3. Team settings → codemagic.yaml settings → Code signing identities: generate (or upload) an Apple Distribution
+#      certificate and fetch the App Store provisioning profile for the bundle identifier below.
+#   4. App Store Connect: create the app record with the same bundle identifier.
+workflows:
+  ios-appstore:
+    name: HydroHub iOS → TestFlight / App Store
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: mobile
+    integrations:
+      app_store_connect: HydroHub
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.hydrohub.fluidmechanics
+      vars:
+        XCODE_PROJECT: ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Install Capacitor
+        script: npm ci
+      - name: Build the offline web bundle (engines, Pyodide, store data without book text)
+        script: npm run build
+      - name: Copy the bundle into the Xcode project
+        script: npx cap sync ios
+      - name: Code signing
+        script: xcode-project use-profiles --project "$XCODE_PROJECT"
+      - name: Build number (Codemagic's per-workflow counter)
+        script: |
+          cd ios/App
+          agvtool new-version -all "$BUILD_NUMBER"
+      - name: Build the .ipa
+        script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false   # switch to true once the store listing (screenshots, description) is ready

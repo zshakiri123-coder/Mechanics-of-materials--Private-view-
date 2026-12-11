@@ -714,7 +714,7 @@ function valsTable(vals){if(!vals||!vals.length)return"";return `<div class="scr
 function list(){const rows=filtered();$("#count").textContent=t("listing",{n:rows.length});
  $("#list").innerHTML=rows.slice(0,shown).map(r=>`<div class="item"><div class="head"><span class="id">${esc(r.id)}</span><span class="st ${r.status}">${esc(t(r.status))}</span>${r.family?`<span class="fam" data-tx="${esc(r.family)}">${esc(r.family)}</span>`:`<span class="fam">${esc(t("ty_"+(r.type||"").replace(/\W/g,"")))}</span>`}</div>
   ${r.engine?`<div class="hint">${t("engine_lbl")}: <span class="mono">${esc(r.engine)}</span></div>`:""}${valsTable(r.vals)}${r.note?`<div class="hint" data-tx="${esc(r.note)}">${esc(r.note)}</div>`:""}
-  <details><summary>${t("q_text")}${r.answer?t("and_key"):""}${r.vals&&r.vals.length?t("rerun_s"):""}</summary><p class="qtext" data-txl="${esc(r.text)}">${esc(r.text)}</p>${r.answer?`<p class="qtext"><b>${t("ans_key")}:</b> ${esc(r.answer)}</p>`:""}
+  <details><summary>${r.text?t("q_text")+(r.answer?t("and_key"):""):(r.answer?t("ans_key"):t("live"))}${r.vals&&r.vals.length?t("rerun_s"):""}</summary>${r.text?`<p class="qtext" data-txl="${esc(r.text)}">${esc(r.text)}</p>`:""}${r.answer?`<p class="qtext"><b>${t("ans_key")}:</b> ${esc(r.answer)}</p>`:""}
   ${r.vals&&r.vals.length?`<div class="row"><button class="ghost" data-rerun="${esc(r.id)}">${t("rerun_btn")}</button><span class="hint" data-live="${esc(r.id)}"></span></div>`:""}</details></div>`).join("")||`<p class="hint">${t("no_match")}</p>`;
  $("#more").hidden=rows.length<=shown;txScan($("#list"));
  document.querySelectorAll("#list details").forEach(d=>d.addEventListener("toggle",()=>{if(!d.open)return;const q=d.querySelector("[data-txl]");if(q&&!q.dataset.tx){q.dataset.tx=q.dataset.txl;txScan(d)}}));
@@ -1005,7 +1005,14 @@ async function saveReport(pname){if(!LAST){toast(t("s_none"));return}
 ${(LAST.checks||[]).length?`<h2>${t("verif")}</h2><ul>${LAST.checks.map(c=>`<li>${c.passed?"✔":"✘"} ${esc(c.name)} ${esc(c.detail||"")}</li>`).join("")}</ul>`:""}</body></html>`;
  const stamp=date.toISOString().slice(0,16).replace(/[:T]/g,"-");
  await saveBlob(`HydroHub_${(pname||MOD).replace(/[^\w.-]+/g,"_")}_${stamp}.html`,new Blob([html],{type:"text/html"}),toast)}
-async function saveBlob(filename,blob,say){try{const dl=window.claude&&await window.claude.use("downloads");if(!dl){say(t("s_unavail"));return}
+// native iOS/Android shell (Capacitor): write the file to the cache folder and open the system share sheet
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+async function nativeSave(filename,blob){const P=window.Capacitor.Plugins||{};if(!P.Filesystem||!P.Share)throw new Error("share unavailable");
+ const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]||"");fr.onerror=no;fr.readAsDataURL(blob)});
+ const w=await P.Filesystem.writeFile({path:filename,data:b64,directory:"CACHE"});
+ await P.Share.share({title:filename,files:[w.uri]})}
+async function saveBlob(filename,blob,say){if(NATIVE){try{await nativeSave(filename,blob);say(t("s_ok"))}catch(e){const m=String(e&&(e.message||e)||"");say(/cancel/i.test(m)?t("s_cancel"):t("s_fail")+": "+m)}return}
+ try{const dl=window.claude&&await window.claude.use("downloads");if(!dl){say(t("s_unavail"));return}
   await dl.save({filename,data:blob});say(t("s_ok"))}
  catch(e){say(e&&e.code==="declined"?t("s_cancel"):e&&e.code==="host_unavailable"?t("s_unavail"):t("s_fail")+": "+(e&&(e.message||e.code)||e))}}
 async function saveXlsx(say){say(t("s_prep"));try{const buf=await (await fetch("results.xlsx.wasm")).arrayBuffer();await saveBlob("HydroHub_Kitap_Dogrulama.xlsx",new Blob([buf]),say)}catch(e){say(t("s_fail"))}}

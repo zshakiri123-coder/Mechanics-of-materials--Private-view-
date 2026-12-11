@@ -1,0 +1,10 @@
+{
+  "appId": "com.hydrohub.fluidmechanics",
+  "appName": "HydroHub",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0f2a3d",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

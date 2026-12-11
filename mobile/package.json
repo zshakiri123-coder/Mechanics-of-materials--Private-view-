@@ -1,0 +1,19 @@
+{
+  "name": "hydrohub-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native iOS shell (Capacitor) for the HydroHub fluid-mechanics engines",
+  "scripts": {
+    "build": "node scripts/build-www.mjs",
+    "sync": "npm run build && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}
