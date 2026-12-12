@@ -284,11 +284,14 @@ def version_locs(src_ver, hh_ver, state):
     print("  existing locales:", list(have))
     for want in ("tr", "en-US"):
         if not any(lang_of(k) == lang_of(want) for k in have):
-            j = call("POST", "/v1/appStoreVersionLocalizations",
-                     {"data": {"type": "appStoreVersionLocalizations", "attributes": {"locale": want},
-                               "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": hh_ver["id"]}}}}})
-            have[want] = j["data"]
-            print("  created locale", want)
+            try:
+                j = call("POST", "/v1/appStoreVersionLocalizations",
+                         {"data": {"type": "appStoreVersionLocalizations", "attributes": {"locale": want},
+                                   "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": hh_ver["id"]}}}}})
+                have[want] = j["data"]
+                print("  created locale", want)
+            except ApiError as e:
+                print("  could not add locale", want, "-", str(e)[:160])
     state["version_locs"] = have
     for locale, l in have.items():
         lg = lang_of(locale)
@@ -318,10 +321,16 @@ def app_info_sec(src, hh):
     have = {l["attributes"]["locale"]: l for l in locs}
     for want in ("tr", "en-US"):
         if not any(lang_of(k) == lang_of(want) for k in have):
-            j = call("POST", "/v1/appInfoLocalizations",
-                     {"data": {"type": "appInfoLocalizations", "attributes": {"locale": want, "name": "HydroHub"},
-                               "relationships": {"appInfo": {"data": {"type": "appInfos", "id": hi["id"]}}}}})
-            have[want] = j["data"]
+            for nm in ("HydroHub", "HydroHub Fluid Mechanics", "HydroHub: Fluid Mechanics Lab"):
+                try:
+                    j = call("POST", "/v1/appInfoLocalizations",
+                             {"data": {"type": "appInfoLocalizations", "attributes": {"locale": want, "name": nm},
+                                       "relationships": {"appInfo": {"data": {"type": "appInfos", "id": hi["id"]}}}}})
+                    have[want] = j["data"]
+                    print(f"  created {want} name: {nm}")
+                    break
+                except ApiError as e:
+                    print(f"  name '{nm}' not available in {want}:", str(e)[:120])
     for locale, l in have.items():
         lg = lang_of(locale)
         p = pp.get(lg) or any_pp
@@ -341,7 +350,7 @@ def app_info_sec(src, hh):
 
 BOOL_RATING = {"gambling", "unrestrictedWebAccess", "lootBox", "messagingAndChat", "parentalControls",
                "ageAssurance", "userGeneratedContent", "advertising", "healthOrWellnessTopics",
-               "gamblingAndContests", "seventeenPlus"}
+               "gamblingAndContests", "seventeenPlus", "datingAndRelationships", "sharedLocation"}
 SKIP_RATING = {"kidsAgeBand", "developerAgeRatingInfoUrl", "ageRatingOverride", "ageRatingOverrideV2",
                "koreaAgeRatingOverride"}
 
@@ -366,8 +375,19 @@ def age_rating(src, hh):
             attrs[k] = sv
         elif v is None:
             attrs[k] = False if k in BOOL_RATING else "NONE"
-    call("PATCH", f"/v1/ageRatingDeclarations/{hd['id']}",
-         {"data": {"type": "ageRatingDeclarations", "id": hd["id"], "attributes": attrs}})
+    import re
+    for _ in range(4):
+        try:
+            call("PATCH", f"/v1/ageRatingDeclarations/{hd['id']}",
+                 {"data": {"type": "ageRatingDeclarations", "id": hd["id"], "attributes": attrs}})
+            break
+        except ApiError as e:
+            fix = re.findall(r"attribute '(\w+)'\. Expected a (\w+)", str(e))
+            if not fix:
+                raise
+            for k, typ in fix:
+                attrs[k] = False if typ == "BOOLEAN" else "NONE"
+            print("  retry with", fix)
     print("  answers:", ", ".join(f"{k}={v}" for k, v in sorted(attrs.items())))
 
 
@@ -436,11 +456,11 @@ def availability(src, hh):
             terr = [t["relationships"]["territory"]["data"]["id"] for t in ta if t["attributes"].get("available")]
         except (ApiError, KeyError) as e:
             print("  source availability not readable, using all territories:", e)
-    if not terr:
-        terr = [t["id"] for t in get_all("/v1/territories")]
-    terr = [t for t in terr if t not in SKIP_TERRITORIES]
-    inc = [{"type": "territoryAvailabilities", "id": f"${{t{i}}}", "attributes": {"available": True},
-            "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for i, t in enumerate(terr)]
+    every = [t["id"] for t in get_all("/v1/territories")]
+    on = set(terr or every) - SKIP_TERRITORIES
+    inc = [{"type": "territoryAvailabilities", "id": f"${{t{i}}}", "attributes": {"available": t in on},
+            "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for i, t in enumerate(every)]
+    terr = sorted(on)
     call("POST", "/v2/appAvailabilities", {
         "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": bool(new_terr)},
                  "relationships": {"app": {"data": {"type": "apps", "id": hh["id"]}},
@@ -556,8 +576,8 @@ def main():
     state = {}
     steps = [("review", lambda: review_detail(src_ver, hh_ver)),
              ("version", lambda: version_attrs(src_ver, hh_ver)),
-             ("locs", lambda: version_locs(src_ver, hh_ver, state)),
              ("info", lambda: app_info_sec(src, hh)),
+             ("locs", lambda: version_locs(src_ver, hh_ver, state)),
              ("age", lambda: age_rating(src, hh)),
              ("rights", lambda: content_rights(src, hh)),
              ("price", lambda: price(src, hh)),
