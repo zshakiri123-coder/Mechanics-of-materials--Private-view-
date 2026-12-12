@@ -594,6 +594,51 @@ def attach_build(hh, hh_ver):
     print("  attached build", ok[0]["attributes"]["version"])
 
 
+@section("TestFlight check + fix")
+def testflight_fix(hh, src):
+    builds = get_all("/v1/builds", **{"filter[app]": hh["id"], "sort": "-uploadedDate", "limit": 10})
+    valid = [b for b in builds if b["attributes"]["processingState"] == "VALID"]
+    for b in builds:
+        a = b["attributes"]
+        st = call("GET", f"/v1/builds/{b['id']}/buildBetaDetail", ok=(200, 404)).get("data", {}).get("attributes", {})
+        print("  build", a["version"], a["processingState"], "| expired", a.get("expired"),
+              "| encryption", a.get("usesNonExemptEncryption"), "| internal", st.get("internalBuildState"))
+    groups = get_all(f"/v1/apps/{hh['id']}/betaGroups")
+    for g in groups:
+        ga = g["attributes"]
+        print("  group", ga["name"], "| internal", ga.get("isInternalGroup"), "| allBuilds", ga.get("hasAccessToAllBuilds"))
+        gb = {b["id"] for b in get_all(f"/v1/betaGroups/{g['id']}/builds")}
+        missing = [b for b in valid if b["id"] not in gb]
+        if missing:
+            call("POST", f"/v1/betaGroups/{g['id']}/relationships/builds",
+                 {"data": [{"type": "builds", "id": b["id"]} for b in missing]})
+            print("    added builds", [b["attributes"]["version"] for b in missing])
+        testers = get_all(f"/v1/betaGroups/{g['id']}/betaTesters")
+        # testers already testing STRUCTURA (the Apple ID used in the TestFlight app) also go into this group
+        if src:
+            have = {t["attributes"].get("email", "").lower() for t in testers}
+            for t in get_all("/v1/betaTesters", **{"filter[apps]": src["id"]}):
+                em = (t["attributes"].get("email") or "").lower()
+                if em and em not in have:
+                    try:
+                        call("POST", f"/v1/betaGroups/{g['id']}/relationships/betaTesters",
+                             {"data": [{"type": "betaTesters", "id": t["id"]}]})
+                        print("    added STRUCTURA tester", mask(em))
+                    except ApiError as e:
+                        print("    could not add STRUCTURA tester", mask(em), str(e)[:160])
+            testers = get_all(f"/v1/betaGroups/{g['id']}/betaTesters")
+        for t in testers:
+            ta = t["attributes"]
+            print("    tester", mask(ta.get("email")), "| state", ta.get("state"), "| invite", ta.get("inviteType"))
+            try:
+                call("POST", "/v1/betaTesterInvitations", {"data": {"type": "betaTesterInvitations", "relationships": {
+                    "app": {"data": {"type": "apps", "id": hh["id"]}},
+                    "betaTester": {"data": {"type": "betaTesters", "id": t["id"]}}}}})
+                print("      invitation e-mail sent again")
+            except ApiError as e:
+                print("      invitation:", str(e)[:160])
+
+
 @section("Submit version 1.0 for App Review")
 def submit_for_review(hh, hh_ver):
     subs = get_all(f"/v1/apps/{hh['id']}/reviewSubmissions", **{"filter[platform]": "IOS"})
@@ -650,9 +695,10 @@ def main():
              ("shots", lambda: screenshots(state)),
              ("testflight", lambda: testflight_group(hh)),
              ("build", lambda: attach_build(hh, hh_ver)),
-             ("submit", lambda: submit_for_review(hh, hh_ver))]
+             ("submit", lambda: submit_for_review(hh, hh_ver)),
+             ("tfcheck", lambda: testflight_fix(hh, src))]
     for key, fn in steps:
-        if key == "submit" and "submit" not in only:
+        if key in ("submit", "tfcheck") and key not in only:
             continue
         if not only or key in only or (key == "locs" and "shots" in only):
             fn()
