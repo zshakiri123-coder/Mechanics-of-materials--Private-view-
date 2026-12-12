@@ -594,6 +594,32 @@ def attach_build(hh, hh_ver):
     print("  attached build", ok[0]["attributes"]["version"])
 
 
+@section("Submit version 1.0 for App Review")
+def submit_for_review(hh, hh_ver):
+    subs = get_all(f"/v1/apps/{hh['id']}/reviewSubmissions", **{"filter[platform]": "IOS"})
+    for x in subs:
+        print("  existing submission", x["id"], x["attributes"].get("state"))
+    if any(x["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW") for x in subs):
+        print("  already waiting for / in review")
+        return
+    sub = next((x for x in subs if x["attributes"].get("state") == "READY_FOR_REVIEW"), None)
+    if not sub:
+        sub = call("POST", "/v1/reviewSubmissions", {"data": {
+            "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+            "relationships": {"app": {"data": {"type": "apps", "id": hh["id"]}}}}})["data"]
+        print("  created submission", sub["id"])
+    items = get_all(f"/v1/reviewSubmissions/{sub['id']}/items")
+    if not items:
+        call("POST", "/v1/reviewSubmissionItems", {"data": {
+            "type": "reviewSubmissionItems",
+            "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
+                              "appStoreVersion": {"data": {"type": "appStoreVersions", "id": hh_ver["id"]}}}}})
+        print("  added iOS version", hh_ver["attributes"]["versionString"])
+    r = call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {
+        "type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
+    print("  SUBMITTED, state:", r["data"]["attributes"].get("state"))
+
+
 def main():
     miss = [k for k in ("APP_STORE_CONNECT_ISSUER_ID", "APP_STORE_CONNECT_KEY_IDENTIFIER",
                         "APP_STORE_CONNECT_PRIVATE_KEY") if not os.environ.get(k)]
@@ -623,8 +649,11 @@ def main():
              ("avail", lambda: availability(src, hh)),
              ("shots", lambda: screenshots(state)),
              ("testflight", lambda: testflight_group(hh)),
-             ("build", lambda: attach_build(hh, hh_ver))]
+             ("build", lambda: attach_build(hh, hh_ver)),
+             ("submit", lambda: submit_for_review(hh, hh_ver))]
     for key, fn in steps:
+        if key == "submit" and "submit" not in only:
+            continue
         if not only or key in only or (key == "locs" and "shots" in only):
             fn()
     print("\n=== SUMMARY")
