@@ -99,13 +99,39 @@ REVIEW_NOTES = (
 _tok = {"t": None, "exp": 0}
 
 
+def private_key():
+    """The key may be given as PEM text, '@file:<path>', '@env:<VAR>', with literal \\n, or base64."""
+    import base64, textwrap
+    k = os.environ["APP_STORE_CONNECT_PRIVATE_KEY"].strip()
+    for _ in range(3):
+        if k.startswith("@file:"):
+            k = open(os.path.expanduser(k[6:])).read().strip()
+        elif k.startswith("@env:"):
+            k = os.environ[k[5:]].strip()
+    k = k.replace("\\n", "\n").strip().strip('"').strip("'")
+    if "BEGIN" not in k:
+        try:
+            dec = base64.b64decode(k, validate=True).decode()
+            if "BEGIN" in dec:
+                k = dec
+        except Exception:
+            pass
+    if "BEGIN" not in k:
+        body = "".join(k.split())
+        k = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----"
+    elif "\n" not in k.strip():  # single line PEM: re-wrap the body
+        body = k.split("-----")[2].replace(" ", "")
+        k = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----"
+    return k
+
+
 def token():
     if time.time() > _tok["exp"] - 60:
         now = int(time.time())
         _tok["t"] = jwt.encode(
             {"iss": os.environ["APP_STORE_CONNECT_ISSUER_ID"], "iat": now, "exp": now + 1100,
              "aud": "appstoreconnect-v1"},
-            os.environ["APP_STORE_CONNECT_PRIVATE_KEY"], algorithm="ES256",
+            private_key(), algorithm="ES256",
             headers={"kid": os.environ["APP_STORE_CONNECT_KEY_IDENTIFIER"], "typ": "JWT"})
         _tok["exp"] = now + 1100
     return _tok["t"]
@@ -516,6 +542,9 @@ def main():
         sys.exit("Missing env: " + ", ".join(miss))
     for lg, t in TEXT.items():
         assert len(t["subtitle"]) <= 30 and len(t["keywords"]) <= 100 and len(t["promo"]) <= 170, lg
+    raw = os.environ["APP_STORE_CONNECT_PRIVATE_KEY"]
+    print("key shape: len", len(raw), "| BEGIN", "BEGIN" in raw, "| real newlines", "\n" in raw,
+          "| escaped newlines", "\\n" in raw, "| prefix", raw[:6] if raw.startswith("@") else "-")
     only = set(filter(None, os.environ.get("ONLY", "").split(","))) - {"all"}
     hh, src = find_apps()
     hh_ver = latest_version(hh["id"], editable=True)
