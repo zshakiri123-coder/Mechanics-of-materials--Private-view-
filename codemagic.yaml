@@ -100,3 +100,19 @@ workflows:
         auth: integration
         submit_to_testflight: false   # internal TestFlight testers get the build without beta review
         submit_to_app_store: false
+
+  asc-metadata:
+    name: HydroHub - App Store listing (copies STRUCTURA's account data, uploads screenshots)
+    instance_type: mac_mini_m2
+    max_build_duration: 20
+    integrations:
+      app_store_connect: Codemagicsamsung2026
+    environment:
+      vars:
+        SOURCE_APP: STRUCTURA
+        ONLY: ""          # e.g. "build" to only attach the newest processed build
+    scripts:
+      - name: Python packages
+        script: python3 -m pip install --quiet --user pyjwt cryptography requests || python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests
+      - name: Fill App Store Connect
+        script: python3 mobile/store/asc_metadata.py
