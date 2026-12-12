@@ -86,6 +86,10 @@ FEATURES
         whats_new="First release.",
     ),
 }
+sys.path.insert(0, HERE)
+from listing_i18n import EXTRA, FALLBACK_NAME, LOCALES  # noqa: E402
+TEXT.update(EXTRA)
+
 REVIEW_NOTES = (
     "HydroHub needs no account or sign-in. All calculations run on the device in a bundled Python "
     "engine (Pyodide/WebAssembly shipped inside the app); the app makes no network requests and "
@@ -194,7 +198,8 @@ def mask(s):
 
 
 def lang_of(locale):
-    return "tr" if locale.lower().startswith("tr") else "en"
+    p = locale.split("-")[0].lower()
+    return p if p in TEXT else "en"
 
 
 # ----------------------------------------------------------------------------- lookup
@@ -282,7 +287,7 @@ def version_locs(src_ver, hh_ver, state):
     locs = get_all(f"/v1/appStoreVersions/{hh_ver['id']}/appStoreVersionLocalizations")
     have = {l["attributes"]["locale"]: l for l in locs}
     print("  existing locales:", list(have))
-    for want in ("tr", "en-US"):
+    for want in LOCALES:
         if not any(lang_of(k) == lang_of(want) for k in have):
             try:
                 j = call("POST", "/v1/appStoreVersionLocalizations",
@@ -319,9 +324,9 @@ def app_info_sec(src, hh):
     any_pp = next((p for p in pp.values() if p.get("privacyPolicyUrl")), {})
     locs = get_all(f"/v1/appInfos/{hi['id']}/appInfoLocalizations")
     have = {l["attributes"]["locale"]: l for l in locs}
-    for want in ("tr", "en-US"):
+    for want in LOCALES:
         if not any(lang_of(k) == lang_of(want) for k in have):
-            for nm in ("HydroHub", "HydroHub Fluid Mechanics", "HydroHub: Fluid Mechanics Lab"):
+            for nm in ("HydroHub", FALLBACK_NAME[lang_of(want)]):
                 try:
                     j = call("POST", "/v1/appInfoLocalizations",
                              {"data": {"type": "appInfoLocalizations", "attributes": {"locale": want, "name": nm},
@@ -352,7 +357,7 @@ BOOL_RATING = {"gambling", "unrestrictedWebAccess", "lootBox", "messagingAndChat
                "ageAssurance", "userGeneratedContent", "advertising", "healthOrWellnessTopics",
                "gamblingAndContests", "seventeenPlus", "datingAndRelationships", "sharedLocation"}
 SKIP_RATING = {"kidsAgeBand", "developerAgeRatingInfoUrl", "ageRatingOverride", "ageRatingOverrideV2",
-               "koreaAgeRatingOverride"}
+               "koreaAgeRatingOverride", "gracRatingClassificationNumber"}
 
 
 @section("Age rating (copied from source)")
@@ -475,7 +480,11 @@ DISPLAY = {"iphone": "APP_IPHONE_67", "ipad": "APP_IPAD_PRO_3GEN_129"}
 @section("Screenshots")
 def screenshots(state):
     for locale, l in state.get("version_locs", {}).items():
-        folder = os.path.join(SHOTS, "tr" if lang_of(locale) == "tr" else "en-US")
+        lg = lang_of(locale)
+        folder = os.path.join(SHOTS, "en-US" if lg == "en" else lg)
+        if not os.path.isdir(folder):
+            print(f"  {locale}: no screenshots folder, App Store falls back to the primary language")
+            continue
         sets = {s["attributes"]["screenshotDisplayType"]: s
                 for s in get_all(f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets")}
         for dev, dtype in DISPLAY.items():
