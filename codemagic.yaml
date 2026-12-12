@@ -46,6 +46,21 @@ workflows:
             echo "Created profile: $PROFILE_NAME"
           fi
 
+  asc-apps-list:
+    name: Diagnostics - list App Store Connect apps (read-only)
+    instance_type: mac_mini_m2
+    max_build_duration: 10
+    integrations:
+      app_store_connect: Codemagicsamsung2026
+    scripts:
+      - name: Apps in App Store Connect
+        script: |
+          set -eu
+          app-store-connect apps list --json > apps.json
+          python3 -c 'import json; [print("APP", a["id"], a["attributes"].get("bundleId"), "|", a["attributes"].get("name")) for a in json.load(open("apps.json"))]'
+          app-store-connect bundle-ids list --bundle-id-identifier com.zahiruddinshakiri --json > bids.json
+          python3 -c 'import json; [print("BUNDLE", b["attributes"]["identifier"], "|", b["attributes"]["name"]) for b in json.load(open("bids.json"))]'
+
   ios-appstore:
     name: HydroHub iOS - TestFlight
     instance_type: mac_mini_m2
