@@ -110,7 +110,7 @@ workflows:
     environment:
       vars:
         SOURCE_APP: STRUCTURA
-        ONLY: ""          # e.g. "build" to only attach the newest processed build
+        ONLY: all         # or e.g. "build" to only attach the newest processed build
     scripts:
       - name: Python packages
         script: python3 -m pip install --quiet --user pyjwt cryptography requests || python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests

@@ -516,7 +516,7 @@ def main():
         sys.exit("Missing env: " + ", ".join(miss))
     for lg, t in TEXT.items():
         assert len(t["subtitle"]) <= 30 and len(t["keywords"]) <= 100 and len(t["promo"]) <= 170, lg
-    only = set(filter(None, os.environ.get("ONLY", "").split(",")))
+    only = set(filter(None, os.environ.get("ONLY", "").split(","))) - {"all"}
     hh, src = find_apps()
     hh_ver = latest_version(hh["id"], editable=True)
     if not hh_ver:
