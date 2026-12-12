@@ -405,12 +405,12 @@ def content_rights(src, hh):
     print("  contentRightsDeclaration:", v)
 
 
-@section("Price (copied from source)")
 def current_price(app_id):
     cur = call("GET", f"/v1/apps/{app_id}/appPriceSchedule", ok=(200, 404))
     if not cur.get("data"):
         return None
     mp = get(f"/v1/appPriceSchedules/{cur['data']['id']}/manualPrices", include="appPricePoint,territory")
+    print("  (schedule has", len(mp.get("data", [])), "manual price(s))")
     pts = {i["id"]: i for i in mp.get("included", []) if i["type"] == "appPricePoints"}
     for p in mp.get("data", []):
         if p["attributes"].get("endDate") is None:
@@ -421,6 +421,7 @@ def current_price(app_id):
     return None
 
 
+@section("Price")
 def price(src, hh):
     want = os.environ.get("PRICE_USD", "").strip()
     if want:
