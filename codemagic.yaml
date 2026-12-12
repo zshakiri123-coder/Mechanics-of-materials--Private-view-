@@ -110,9 +110,26 @@ workflows:
     environment:
       vars:
         SOURCE_APP: STRUCTURA
+        PRICE_USD: "9.99"   # HydroHub price (USD, base territory USA)
         ONLY: all         # or e.g. "build" to only attach the newest processed build
     scripts:
       - name: Python packages
         script: python3 -m pip install --quiet --user pyjwt cryptography requests || python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests
       - name: Fill App Store Connect
+        script: python3 mobile/store/asc_metadata.py
+
+  asc-price:
+    name: HydroHub - set App Store price only
+    instance_type: mac_mini_m2
+    max_build_duration: 10
+    integrations:
+      app_store_connect: Codemagicsamsung2026
+    environment:
+      vars:
+        PRICE_USD: "9.99"
+        ONLY: price
+    scripts:
+      - name: Python packages
+        script: python3 -m pip install --quiet --user pyjwt cryptography requests || python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests
+      - name: Set price
         script: python3 mobile/store/asc_metadata.py

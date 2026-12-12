@@ -406,7 +406,32 @@ def content_rights(src, hh):
 
 
 @section("Price (copied from source)")
+def current_price(app_id):
+    cur = call("GET", f"/v1/apps/{app_id}/appPriceSchedule", ok=(200, 404))
+    if not cur.get("data"):
+        return None
+    mp = get(f"/v1/appPriceSchedules/{cur['data']['id']}/manualPrices", include="appPricePoint,territory")
+    pts = {i["id"]: i for i in mp.get("included", []) if i["type"] == "appPricePoints"}
+    for p in mp.get("data", []):
+        if p["attributes"].get("endDate") is None:
+            pid = p["relationships"]["appPricePoint"]["data"]["id"]
+            terr = (p["relationships"].get("territory") or {}).get("data") or {}
+            if pid in pts:
+                return pts[pid]["attributes"]["customerPrice"], terr.get("id")
+    return None
+
+
 def price(src, hh):
+    want = os.environ.get("PRICE_USD", "").strip()
+    if want:
+        now = current_price(hh["id"])
+        print("  current price:", now, "| wanted USD", want)
+        if now and float(now[0]) == float(want) and now[1] in (None, "USA"):
+            print("  already", want, "USD")
+            return
+        set_price(hh, "USA", want)
+        print("  price now:", current_price(hh["id"]))
+        return
     cur = call("GET", f"/v1/apps/{hh['id']}/appPriceSchedule", ok=(200, 404))
     if cur.get("data"):
         try:
@@ -432,6 +457,10 @@ def price(src, hh):
         except (ApiError, KeyError, TypeError) as e:
             print("  source price not readable, using free:", e)
     print("  source base territory", base, "price", src_price)
+    set_price(hh, base, src_price)
+
+
+def set_price(hh, base, src_price):
     points = get_all(f"/v1/apps/{hh['id']}/appPricePoints", **{"filter[territory]": base})
     pick = next((p for p in points if float(p["attributes"]["customerPrice"]) == float(src_price)), None)
     if not pick:
